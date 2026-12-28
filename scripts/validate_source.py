@@ -99,7 +99,7 @@ def main() -> int:
         print("The Russian product label must be spelled АнтиРыжий.", file=sys.stderr)
         return 1
 
-    if "width: 500px" not in popup_css or ".profile-color-control" not in popup_css:
+    if "width:560px" not in popup_css or ".profile-color-control" not in popup_css:
         print("Popup width and custom color swatch layout must be present.", file=sys.stderr)
         return 1
     if "grid-template-columns: 112px minmax(0, 1fr)" not in popup_css or ".mask-card .profile-top" not in popup_css:
@@ -194,24 +194,29 @@ def main() -> int:
         if artwork.count("<rect") < 9 or artwork.count("<circle") < 50 or "<path" not in artwork:
             print(f"PCB wallpaper must contain chips, traces, and micro-components: {asset}", file=sys.stderr); return 1
     if manifest["version"] != "1.4.8": print("Manifest version must be 1.4.8 for the popup UI update.", file=sys.stderr); return 1
-    # UI-017: theme-aware PCB wallpaper and saturated, crisp section icons.
-    if '--pcb-wallpaper:url("pcb-light.svg")' not in popup_css or '--pcb-wallpaper:url("pcb-dark.svg")' not in popup_css:
-        print("Light and dark themes must select their matching PCB wallpaper assets.", file=sys.stderr); return 1
-    if "background-image: var(--pcb-wallpaper)" not in popup_css or "background-repeat: repeat" not in popup_css:
-        print("Popup must visibly tile the selected PCB wallpaper.", file=sys.stderr); return 1
-    for asset in ("pcb-light.svg", "pcb-dark.svg"):
-        if not (ROOT / "extension" / asset).is_file():
-            print(f"Missing theme PCB wallpaper asset: {asset}", file=sys.stderr); return 1
-    icon_rules = popup_css[popup_css.find(".fold-panel details > summary .tab-icon"):popup_css.find(".fold-panel details > summary::after")]
-    if "stroke-width: 2.1" not in icon_rules or "stroke: currentColor" not in icon_rules or "--icon-accent" not in icon_rules:
-        print("Section icons must use crisp, saturated per-section accent colors.", file=sys.stderr); return 1
-    if "drop-shadow(" in icon_rules or "filter:" in icon_rules:
-        print("Section icons must remain crisp without blurred glow.", file=sys.stderr); return 1
-    for theme_token in ("--icon-cyan:#087f9d", "--icon-cyan:#53dcf4", "--icon-amber:#ffd078", "--icon-coral:#ff907e", "--icon-blue:#91baff", "--icon-green:#62e2a5"):
-        if theme_token not in popup_css:
-            print(f"Popup theme wallpaper or saturated icon palette is missing: {theme_token}", file=sys.stderr); return 1
-    if manifest["version"] != "1.4.8":
-        print("Manifest version must be 1.4.8 for the PCB wallpaper and saturated icon update.", file=sys.stderr); return 1
+    # UI-019: large readable text, classic themes, separate settings, and toolbar master switch.
+    if manifest["version"] != "1.4.9":
+        print("Manifest version must be 1.4.9 for UI-019.", file=sys.stderr); return 1
+    settings_at = popup_html.find('class="fold-panel settings-panel"')
+    language_at = popup_html.find('class="fold-panel language-panel"')
+    if settings_at < 0 or language_at < 0 or settings_at > language_at:
+        print("General settings and language must be separate sections, with settings first.", file=sys.stderr); return 1
+    if 'data-setting="closeGaps"' not in popup_html[settings_at:language_at]:
+        print("The closeGaps option must be in general Settings, not inside Language.", file=sys.stderr); return 1
+    if 'id="language"' not in popup_html[language_at:]:
+        print("The separate Language section is missing its selector.", file=sys.stderr); return 1
+    if "background-image:none!important" not in popup_css or "--bg:#f1f3f6" not in popup_css or "--bg:#111827" not in popup_css:
+        print("Popup must use clean classic light/dark themes without the PCB wallpaper.", file=sys.stderr); return 1
+    if "--type-md:clamp(16px" not in popup_css or "width:560px" not in popup_css:
+        print("Popup typography and width must be increased for readability.", file=sys.stderr); return 1
+    if 'id="stop-sign"' not in (ROOT / "assets" / "anti-ryzhiy-on.svg").read_text(encoding="utf-8"):
+        print("Enabled toolbar/app icon must carry the stop sign.", file=sys.stderr); return 1
+    if 'id="stop-sign"' not in (ROOT / "assets" / "room-mute-hide.svg").read_text(encoding="utf-8"):
+        print("Windows installer icon must match the enabled app icon.", file=sys.stderr); return 1
+    if "default_popup" in action or "contextMenus" not in manifest.get("permissions", []):
+        print("Toolbar click must toggle the extension; settings must use the context menu.", file=sys.stderr); return 1
+    if "api.action.onClicked.addListener" not in background or "api.contextMenus.create" not in background or "room-mute-hide-open-settings" not in background:
+        print("Toolbar toggle and context-menu settings entry are not wired.", file=sys.stderr); return 1
     # INSTALLER-059: use the actual Inno Setup destination, with Desktop as the new-install default.
     helper = (ROOT / "installer" / "windows" / "InstallExtension.ps1").read_text(encoding="utf-8-sig")
     iss = (ROOT / "installer" / "windows" / "RoomMuteHide.iss").read_text(encoding="utf-8")
