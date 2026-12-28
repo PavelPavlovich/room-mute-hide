@@ -624,3 +624,14 @@ Inspect the latest workflow YAML and CRX3 builder after the latest commit, valid
 - Observable symptom addressed: hide/mask buttons no longer spill into an unintended desktop row, and mask names retain usable width instead of being squeezed into the color-picker column.
 - Verification status: the next CI build must pass. Browser popup rendering and interaction still require confirmation in the user's browser.
 - Prevention rule: define grid templates against the actual number and order of children for each component; do not share a grid template between card types with different leading controls.
+
+
+### UI-003 — add contextual help for masks and name rules
+
+- User requested click-to-open help for visual masks and the names list.
+- Source behavior verified before writing help: names are case-insensitive substring matches; syntax is `Name` or `Name = nickname` with spaces around equals; any match automatically mutes and hides; manual participant choices override automatic rules. Visual masks store local sampled video-tile signatures, compare zone/color histograms, require repeated matches, and have enabled/mute/hide/threshold controls. Frames are processed locally in the tab.
+- Correction: add compact modal help with a question-mark trigger beside the Masks and Names section headings. Explain the exact syntax, examples, matching behavior, mask creation, threshold, observe-only mode, and local effect. Apply a Monet/OriginOS-inspired tonal surface treatment while preserving popup sizing and browser-extension constraints. Bump version to 1.3.4.
+- The two exact character images were located and visually confirmed in the Library: “Стоп, рыжий!.png” (angry, no tears) and “Стоп, рыжий!(1).png” (angry with tears). Their integration as the enabled/disabled click control is still pending; no substitute illustration is to be generated.
+- Files changed: extension/popup.html, extension/popup.css, extension/popup.js, extension/i18n.js, extension/manifest.json, and this log.
+- Verification status: source syntax, both-language help rendering, click handlers, package contents, and CI build must pass. Character toggle remains pending until the two exact image assets are committed. Real popup interaction still requires user testing.
+- Prevention rule: help text must describe implemented matching semantics, not generic guesses. Reuse the user's exact character artwork; do not generate a substitute or display a broken image path.
