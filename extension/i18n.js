@@ -1,7 +1,7 @@
 // Texts of the controls. Both languages must have the same keys.
 globalThis.WB_TEXT = {
   en: {
-    title:'Room Mute & Hide',on:'On',inRoom:'In the room',reset:'Undo my choices',
+    title:'Room Mute & Hide',installed:'Extension running',version:'Version',on:'On',inRoom:'In the room',reset:'Undo my choices',
     themeAuto:'Theme: browser',themeLight:'Theme: light',themeDark:'Theme: dark',themeAutoTitle:'Follow browser theme',themeLightTitle:'Use light theme',themeDarkTitle:'Use dark theme',
     auto:'Remove automatically',screens:'Shared screens',embeds:'YouTube and other embedded apps',captions:'Live captions',
     profiles:'Color profiles',profilesHint:'Match a color in a participant video. Several profiles can run together.',
@@ -16,7 +16,7 @@ globalThis.WB_TEXT = {
     whyScreen:'Shared screen rule',whyProfiles:'Color profile',whyMasks:'Visual mask match',
   },
   ru: {
-    title:'Заглушить и скрыть',on:'Включено',inRoom:'В комнате',reset:'Отменить мой выбор',
+    title:'Заглушить и скрыть',installed:'Расширение запущено',version:'Версия',on:'Включено',inRoom:'В комнате',reset:'Отменить мой выбор',
     themeAuto:'Тема: браузер',themeLight:'Тема: день',themeDark:'Тема: ночь',themeAutoTitle:'Следовать теме браузера',themeLightTitle:'Включить дневную тему',themeDarkTitle:'Включить ночную тему',
     auto:'Автоматические правила',screens:'Демонстрации экрана',embeds:'YouTube и другие встроенные приложения',captions:'Субтитры',
     profiles:'Цветовые профили',profilesHint:'Распознавание выбранного цвета на видео участника. Можно включить несколько профилей.',
