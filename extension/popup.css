@@ -157,7 +157,7 @@ li button[aria-pressed="true"] { border-color: var(--accent); background: var(--
 .help-content p:last-child { margin-bottom: 0; }
 .help-content code { padding: 2px 5px; border-radius: 5px; background: var(--surface-tertiary); font: .9em ui-monospace, monospace; }
 input[type="checkbox"] {
-  appearance: none; -webkit-appearance: none; position: relative; flex: 0 0 36px;
+  appearance: none; -webkit-appearance: none; position: relative; order: 2; flex: 0 0 36px;
   width: 36px; height: 22px; margin: 0; border: 0; border-radius: 999px;
   background: #c7c7cc; cursor: pointer; transition: background-color .16s ease;
 }
