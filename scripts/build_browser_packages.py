@@ -97,6 +97,22 @@ def main():
     for target in (*CHROMIUM, "firefox"):
         filename = f"room-mute-hide-{target}." + ("xpi" if target == "firefox" else "zip")
         output = OUT / filename
+        target_manifest = browser_manifest(target, original)
+        firefox_source = OUT / "firefox-source"
+        if target == "firefox":
+            if firefox_source.exists():
+                shutil.rmtree(firefox_source)
+            firefox_source.mkdir()
+            for path in source_files:
+                rel = path.relative_to(SOURCE)
+                if rel.as_posix() != "manifest.json":
+                    destination = firefox_source / rel
+                    destination.parent.mkdir(parents=True, exist_ok=True)
+                    shutil.copy2(path, destination)
+            (firefox_source / "manifest.json").write_text(
+                json.dumps(target_manifest, ensure_ascii=False, indent=2) + "\n",
+                encoding="utf-8",
+            )
         with zipfile.ZipFile(output, "w", zipfile.ZIP_DEFLATED) as archive:
             for path in source_files:
                 rel = path.relative_to(SOURCE)
@@ -104,7 +120,7 @@ def main():
                     archive.write(path, rel.as_posix())
             archive.writestr(
                 "manifest.json",
-                json.dumps(browser_manifest(target, original), ensure_ascii=False, indent=2) + "\n",
+                json.dumps(target_manifest, ensure_ascii=False, indent=2) + "\n",
             )
         packages.append(output)
         installers.append(build_installer(target, original["version"]))
@@ -119,7 +135,7 @@ def main():
         "available_targets": [*CHROMIUM, "firefox"],
         "notes": {
             "chromium": "Browser-specific ZIP packages; unpack and load through the browser extension manager.",
-            "firefox": "XPI is unsigned in CI; temporary loading is possible, permanent distribution requires Mozilla signing.",
+            "firefox": "The CI creates a Mozilla-signable source directory. When AMO_JWT_ISSUER and AMO_JWT_SECRET are configured as repository Actions secrets, the workflow signs an unlisted XPI for permanent installation; otherwise the included XPI remains unsigned.",
             "installers": "Each standalone HTML installer downloads only its matching browser package and guides the user through browser-approved installation.",
         },
     }
