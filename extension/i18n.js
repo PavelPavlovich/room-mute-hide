@@ -2,6 +2,7 @@
 globalThis.WB_TEXT = {
   en: {
     title:'Room Mute & Hide',on:'On',inRoom:'In the room',reset:'Undo my choices',
+    themeAuto:'Theme: browser',themeLight:'Theme: light',themeDark:'Theme: dark',themeAutoTitle:'Follow browser theme',themeLightTitle:'Use light theme',themeDarkTitle:'Use dark theme',
     auto:'Remove automatically',screens:'Shared screens',embeds:'YouTube and other embedded apps',captions:'Live captions',
     profiles:'Color profiles',profilesHint:'Match a color in a participant video. Several profiles can run together.',
     masks:'Visual masks',masksHint:'Create a local pattern from a participant tile. New masks start in observe-only mode.',makeMask:'Create mask',maskCreated:'Mask saved — observe only',maskNoFrame:'No video frame yet. Try again in a moment.',maskSaveError:'Could not save mask',maskMute:'Mute on match',maskHide:'Hide on match',maskThreshold:'Match threshold',maskObserve:'Observe only',
@@ -16,6 +17,7 @@ globalThis.WB_TEXT = {
   },
   ru: {
     title:'Заглушить и скрыть',on:'Включено',inRoom:'В комнате',reset:'Отменить мой выбор',
+    themeAuto:'Тема: браузер',themeLight:'Тема: день',themeDark:'Тема: ночь',themeAutoTitle:'Следовать теме браузера',themeLightTitle:'Включить дневную тему',themeDarkTitle:'Включить ночную тему',
     auto:'Автоматические правила',screens:'Демонстрации экрана',embeds:'YouTube и другие встроенные приложения',captions:'Субтитры',
     profiles:'Цветовые профили',profilesHint:'Распознавание выбранного цвета на видео участника. Можно включить несколько профилей.',
     masks:'Визуальные маски',masksHint:'Создайте локальный шаблон по плитке участника. Новые маски сначала только наблюдают.',makeMask:'Создать маску',maskCreated:'Маска сохранена — режим наблюдения',maskNoFrame:'Кадр видео пока недоступен. Повторите через мгновение.',maskSaveError:'Не удалось сохранить маску',maskMute:'Заглушать при совпадении',maskHide:'Скрывать при совпадении',maskThreshold:'Порог совпадения',maskObserve:'Только наблюдение',

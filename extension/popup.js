@@ -5,6 +5,21 @@ const WHY = { name: 'whyName', screen: 'whyScreen', profiles: 'whyProfiles', mas
 const KIND = { screen: 'kindScreen', embed: 'kindEmbed' };
 let texts = globalThis.wbTexts('auto');
 let tabId, misses = 0, shown = '', currentSettings = null;
+const THEME_ORDER = ['auto','light','dark'];
+function applyTheme(theme) {
+  const value = THEME_ORDER.includes(theme) ? theme : 'auto';
+  document.documentElement.dataset.theme = value === 'auto' ? '' : value;
+  const key = value === 'light' ? 'themeLight' : value === 'dark' ? 'themeDark' : 'themeAuto';
+  const title = value === 'light' ? 'themeLightTitle' : value === 'dark' ? 'themeDarkTitle' : 'themeAutoTitle';
+  const button = $('themeToggle');
+  button.textContent = value === 'light' ? '☀ ' + texts[key] : value === 'dark' ? '☾ ' + texts[key] : '◐ ' + texts[key];
+  button.title = texts[title]; button.setAttribute('aria-label', texts[title]);
+}
+function cycleTheme() {
+  const current = currentSettings.theme || 'auto';
+  const next = THEME_ORDER[(THEME_ORDER.indexOf(current) + 1) % THEME_ORDER.length];
+  currentSettings.theme = next; applyTheme(next); api.storage.local.set({theme:next});
+}
 const ask = (id, msg) => Promise.race([
   api.tabs.sendMessage(id, msg).catch(() => null),
   new Promise(done => setTimeout(done, 3000, null)),
@@ -144,9 +159,10 @@ async function start() {
   currentSettings.profiles=(currentSettings.profiles||[]).map(normalizeProfile);
   currentSettings.masks=currentSettings.masks||[];
   for(const el of controls)el.disabled=false;
-  const setLanguage=value=>{texts=globalThis.wbTexts(value);globalThis.wbTranslate(root,texts);shown='';};
+  const setLanguage=value=>{texts=globalThis.wbTexts(value);globalThis.wbTranslate(root,texts);shown='';if(currentSettings)applyTheme(currentSettings.theme);};
   setLanguage(currentSettings.language);$('language').value=currentSettings.language;
   $('language').onchange=()=>{setLanguage($('language').value);save({language:$('language').value});};
+  applyTheme(currentSettings.theme || 'auto'); $('themeToggle').onclick=cycleTheme;
   for(const el of root.querySelectorAll('[data-setting]')){
     const key=el.dataset.setting;
     if(el.type==='checkbox'){el.checked=currentSettings[key];el.onchange=()=>save({[key]:el.checked});}

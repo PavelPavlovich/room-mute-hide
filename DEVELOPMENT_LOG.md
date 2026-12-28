@@ -154,3 +154,13 @@ This is the durable record of known bad builds, the cause found, and the commit 
 - **DO NOT USE** commit `a939119c7945ea3834fc95ef82753d3a3cf1d0f8` as a distributable icon build: the first manually transferred base64 payload was incomplete. Its Git blob must be replaced before packaging.
 - Cause: the binary payload was truncated while being transferred into the GitHub blob API.
 - Correction: replace the icon with a freshly quantized, complete 128×128 PNG generated from the exact recovered source image. Verify the PNG signature, dimensions, and terminal IEND chunk before considering the asset valid.
+
+
+### UI-015 — adaptive browser theme and manual day/night switch
+
+- Added a persistent three-state theme preference: **Auto**, **Light**, and **Dark**.
+- Auto follows the browser/OS `prefers-color-scheme`; manual Light/Dark choices override it and are stored in extension-local settings.
+- Added a compact header control with localized English/Russian labels. Switching cycles Auto → Light → Dark → Auto.
+- Reworked both palettes with soft lavender, mint, and warm neutral surfaces; strengthened text, muted-text, border, input, and danger-color contrast in both modes.
+- Preserved rem-based typography, existing compact layout, and native browser color-scheme for form controls.
+- Verification required: JavaScript syntax, manifest/package build CI, then visual inspection in Chromium and Firefox under both browser themes and manual overrides. No claim of visual/browser verification until those checks complete.
