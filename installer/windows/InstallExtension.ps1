@@ -234,7 +234,7 @@ try {
  } | Select-Object -First 1
   if(-not $visible){return $false}
   # Pass only the URL to Chromium. Its single-instance handler opens a tab in the existing profile.
-  # The --new-tab switch caused some browser builds to start a separate window.
+  # Avoid extra launch switches; let the browser route the URL through its running instance.
   if($Browser -eq 'firefox'){Start-Process -FilePath $BrowserExe -ArgumentList @('-new-tab',$info.Url) | Out-Null}
   else{Start-Process -FilePath $BrowserExe -ArgumentList @($info.Url) | Out-Null}
   return $true
