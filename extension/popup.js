@@ -4,7 +4,7 @@ const $ = id => root.getElementById(id);
 const WHY = { name: 'whyName', screen: 'whyScreen', profiles: 'whyProfiles', masks: 'whyMasks' };
 const KIND = { screen: 'kindScreen', embed: 'kindEmbed' };
 let texts = globalThis.wbTexts('auto');
-let tabId, misses = 0, shown = '', currentSettings = null;
+let tabId, misses = 0, shown = '', currentSettings = null, roomItems = [];
 const THEME_ORDER = ['auto','light','dark'];
 function applyTheme(theme) {
   const value = THEME_ORDER.includes(theme) ? theme : 'auto';
@@ -67,6 +67,12 @@ function render(state) {
   const focus = root.activeElement?.dataset.focus;
   const items = (state?.active ?? []).map(item => ({ ...item, name: item.name || texts[KIND[item.kind]] || texts.noName }))
     .sort((a,b) => a.name.localeCompare(b.name) || a.id.localeCompare(b.id));
+  roomItems = items;
+  const target = $('maskTarget'), previousTarget = target.value;
+  const maskable = items.filter(item => item.kind !== 'embed');
+  target.replaceChildren(new Option(texts.maskChoose, ''), ...maskable.map(item => new Option(item.name, item.id)));
+  target.value = maskable.some(item => item.id === previousTarget) ? previousTarget : '';
+  $('createMask').disabled = !target.value;
   $('count').textContent = items.length ? `(${items.length})` : '';
   $('reset').hidden = !state?.hasManual;
   $('status').textContent = !state ? texts.noRoom : items.length ? '' : texts.empty;
@@ -180,7 +186,7 @@ async function start() {
   currentSettings.profiles=(currentSettings.profiles||[]).map(normalizeProfile);
   currentSettings.masks=currentSettings.masks||[];
   for(const el of controls)el.disabled=false;
-  const setLanguage=value=>{texts=globalThis.wbTexts(value);globalThis.wbTranslate(root,texts);shown='';if(currentSettings)applyTheme(currentSettings.theme);};
+  const setLanguage=value=>{texts=globalThis.wbTexts(value);globalThis.wbTranslate(root,texts);shown='';if(currentSettings)applyTheme(currentSettings.theme);const first=$('maskTarget')?.options[0];if(first)first.textContent=texts.maskChoose;};
   setLanguage(currentSettings.language);$('language').value=currentSettings.language;
   const installedVersion = api.runtime.getManifest().version;
   $('extensionVersion').textContent = `${texts.installed} · ${texts.version} ${installedVersion}`;
@@ -197,6 +203,8 @@ async function start() {
   }
   $('names').value=currentSettings.names.join('\n');
   $('names').oninput=()=>save({names:$('names').value.split('\n').map(n=>n.trim()).filter(Boolean)});
+  $('maskTarget').onchange=()=>{$('createMask').disabled=!$('maskTarget').value;};
+  $('createMask').onclick=()=>{const item=roomItems.find(entry=>entry.id===$('maskTarget').value);if(item)makeMask(item,$('createMask'));};
   $('reset').onclick=()=>send({type:'reset'});
   $('addProfile').onclick=()=>{const all=[...currentSettings.profiles,normalizeProfile({name:texts.newProfile,color:'#ef4444'})];save({profiles:all});renderProfiles();};
   renderProfiles();renderMasks();
