@@ -90,11 +90,19 @@
   </details>
 </section>
 
-<section class="fold-panel">
+<section class="fold-panel settings-panel">
   <details>
-    <summary><svg class="tab-icon tab-icon-settings" aria-hidden="true"><use href="#icon-globe"/></svg><span data-t="language"></span> <span class="summary-note" data-t="settings"></span></summary>
+    <summary><svg class="tab-icon tab-icon-settings" aria-hidden="true"><use href="#icon-sliders"/></svg><span data-t="settings"></span><span class="tab-chevron" aria-hidden="true">›</span></summary>
     <div class="settings-grid settings-grid-single">
       <label><input type="checkbox" data-setting="closeGaps"> <span data-t="closeGaps"></span></label>
+    </div>
+  </details>
+</section>
+
+<section class="fold-panel language-panel">
+  <details>
+    <summary><svg class="tab-icon tab-icon-language" aria-hidden="true"><use href="#icon-globe"/></svg><span data-t="language"></span><span class="tab-chevron" aria-hidden="true">›</span></summary>
+    <div class="settings-grid settings-grid-single">
       <label class="row language-row"><span data-t="language"></span><select id="language">
         <option value="auto" data-t="languageAuto"></option>
         <option value="en" lang="en">English</option>
