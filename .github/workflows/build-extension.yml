@@ -154,8 +154,11 @@ jobs:
           foreach ($marker in @("Обновите страницу Whereby", "АнтиРыжий", "245,245,247", "0,122,255")) {
             if (-not $helper.Contains($marker)) { throw "Windows wizard is missing: $marker" }
           }
-          foreach ($marker in @("вернитесь на вкладку с комнатой Whereby", "обновите страницу", "#f5f5f7", "#007aff", "Скопировать адрес страницы")) {
+          foreach ($marker in @("вернитесь на вкладку с комнатой Whereby", "обновите страницу", "color-scheme:dark", "#26384b", "#65b8c2", "guideVisual", "Скопировать адрес страницы")) {
             if (-not $guide.Contains($marker)) { throw "Browser guide is missing: $marker" }
+          }
+          if ($guide.Contains("#f5f5f7") -or $guide.Contains("#007aff") -or $guide.Contains("#a855f7")) {
+            throw "Browser guide contains an obsolete or prohibited color palette."
           }
           foreach ($asset in @("assets/anti-ryzhiy-on.svg", "assets/anti-ryzhiy-off.svg")) {
             if (-not (Test-Path $asset)) { throw "Missing state icon source: $asset" }
