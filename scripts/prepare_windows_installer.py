@@ -30,7 +30,7 @@ def main():
             raise SystemExit(f"{target}: package version does not match source manifest")
         print(f"Prepared {target}: {len(list(target_dir.rglob('*')))} entries")
     include = ROOT / "installer" / "windows" / "version.issinc"
-    include.write_text(f'#define AppVersion "{version}"\\n', encoding="utf-8")
+    include.write_text(f'#define AppVersion "{version}"\n', encoding="utf-8")
     print(f"Prepared Windows installer payload for {version}")
 
 
