@@ -12,36 +12,56 @@
   "host_permissions": [
     "https://api.github.com/*"
   ],
-  "background": {
-    "service_worker": "background.js"
-  },
-  "action": {
-    "default_title": "Room Mute & Hide",
-    "default_popup": "popup.html",
-    "default_icon": {
-      "16": "icon128.png",
-      "48": "icon128.png",
-      "128": "icon128.png"
-    }
-  },
   "icons": {
     "16": "icon128.png",
     "48": "icon128.png",
     "128": "icon128.png"
   },
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Room Mute & Hide",
+    "default_icon": {
+      "16": "icon128.png",
+      "48": "icon128.png"
+    }
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
   "content_scripts": [
     {
-      "matches": ["https://*.whereby.com/*"],
-      "js": ["settings.js", "mask-engine.js", "content.js"],
+      "matches": [
+        "https://whereby.com/*",
+        "https://*.whereby.com/*"
+      ],
+      "js": [
+        "settings.js",
+        "mask-engine.js",
+        "content.js"
+      ],
       "run_at": "document_idle"
+    },
+    {
+      "matches": [
+        "https://whereby.com/*",
+        "https://*.whereby.com/*"
+      ],
+      "js": [
+        "page-layout.js"
+      ],
+      "run_at": "document_idle",
+      "world": "MAIN"
     }
   ],
+  "minimum_chrome_version": "111",
   "browser_specific_settings": {
     "gecko": {
-      "id": "room-mute-hide@example.com",
+      "id": "room-mute-hide@extension.local",
       "strict_min_version": "128.0",
       "data_collection_permissions": {
-        "required": ["none"]
+        "required": [
+          "none"
+        ]
       }
     },
     "gecko_android": {
