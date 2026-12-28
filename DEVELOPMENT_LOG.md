@@ -415,3 +415,17 @@ Inspect the latest workflow YAML and CRX3 builder after the latest commit, valid
 - Observable symptom addressed: accidental extra Enter could be delivered after the native picker closed; focus drift could send the path to the wrong application; localized picker titles could prevent recognition.
 - Verification status: source-level edit only at commit time. PowerShell parser, full CI, EXE compilation, artifact upload, and actual Yandex Browser runtime are pending and must be reported separately.
 - Prevention rule: never send a fallback keystroke after a dialog action without re-checking its HWND and foreground state; never treat SetFocus as proof of focus; leave browser security confirmation to the user.
+
+
+### INSTALLER-034 — fix PowerShell PID collision and duplicate Load unpacked click
+
+- User supplied the latest helper source after another failed installation attempt. Source review found two concrete defects in the folder-picker transition:
+  1. `Find-FolderPicker` assigned the window process ID to `$pid`. PowerShell variable names are case-insensitive and `$PID` is a read-only automatic variable. Assignment therefore throws; the surrounding broad catch silently suppresses the exception for every candidate window, making valid folder dialogs impossible to recognize and causing the picker search to time out.
+  2. The main flow invoked the `Load unpacked` UI element once, took the desktop-window snapshot only after that first invocation, then invoked the same UI element a second time. This can open and immediately dismiss/retrigger the picker, while the snapshot is taken too late to identify the original dialog.
+- Correction:
+  - Renamed the local process-ID variable to `$windowProcessId` and updated its comparison and diagnostic output.
+  - Moved the top-level window snapshot before the action and invoke `Load unpacked` exactly once.
+  - Kept the existing foreground-HWND checks and user-controlled final folder confirmation.
+- Observable symptom addressed: picker detection timing out despite a dialog appearing, or the picker being dismissed/replaced by the second click.
+- Verification status: source-level deterministic defects corrected and committed. Windows PowerShell parser, full CI, EXE compilation, artifact upload, and actual Yandex runtime still require separate verification. The user pasted the helper source, not the timestamped runtime log; the exact last runtime exception is therefore not independently confirmed.
+- Prevention rule: never use PowerShell automatic variable names (including case-insensitive variants such as `$pid`) for local variables; never invoke a UI action twice; snapshot state before the action that creates the state being detected.
