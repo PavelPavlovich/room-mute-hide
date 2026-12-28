@@ -169,14 +169,28 @@ def main() -> int:
         svg_path = ROOT / "extension" / asset
         if not svg_path.is_file() or "<svg" not in svg_path.read_text(encoding="utf-8"):
             print(f"Missing or invalid PCB wallpaper asset: {asset}", file=sys.stderr); return 1
-    # UI-014: saturated OLED-like accordion/tab icon treatments.
+    # UI-015: crisp saturated section icons, larger glyphs, and no edge glow.
     for icon_color in ("#ff9f0a", "#a855f7", "#06b6d4", "#fb4b61", "#3b82f6"):
         if icon_color not in popup_css:
             print("A saturated section icon color is missing.", file=sys.stderr); return 1
-    if "drop-shadow(0 0 4px" not in popup_css or ':root[data-theme="dark"] .fold-panel:nth-of-type(3) .tab-icon' not in popup_css:
-        print("Section icons need luminous contrast and dark-theme treatments.", file=sys.stderr); return 1
-    if manifest["version"] != "1.4.4":
-        print("Manifest version must be advanced for the OLED icon update.", file=sys.stderr); return 1
+    icon_rules = popup_css[popup_css.find(".fold-panel details > summary .tab-icon"):popup_css.find(".fold-panel details > summary::after")]
+    if "width: 24px; height: 24px" not in icon_rules or "stroke-width: 2.4" not in icon_rules:
+        print("Section icons must be slightly larger with a clearer stroke.", file=sys.stderr); return 1
+    if "drop-shadow(" in icon_rules:
+        print("Section icons must not have edge glow or drop shadows.", file=sys.stderr); return 1
+    if manifest["version"] != "1.4.5":
+        print("Manifest version must be advanced for the crisp icon update.", file=sys.stderr); return 1
+    # INSTALLER-059: use the actual Inno Setup destination, with Desktop as the new-install default.
+    helper = (ROOT / "installer" / "windows" / "InstallExtension.ps1").read_text(encoding="utf-8-sig")
+    iss = (ROOT / "installer" / "windows" / "RoomMuteHide.iss").read_text(encoding="utf-8")
+    if "$targetPath=[System.IO.Path]::GetFullPath($ExtensionPath)" not in helper:
+        print("Installer helper must use the exact destination passed by Inno Setup.", file=sys.stderr); return 1
+    if "Файлы находятся в выбранной папке установки:" not in helper:
+        print("Installer wizard must display its actual selected extension path.", file=sys.stderr); return 1
+    if "DesktopDirectory" in helper or "Remove-Item -LiteralPath $targetPath" in helper or "Copy-Item -Destination $targetPath" in helper:
+        print("Installer helper must not force Desktop, delete, or duplicate the selected destination.", file=sys.stderr); return 1
+    if "DefaultDirName={userdesktop}\\Room Mute & Hide" not in iss:
+        print("A first-time installation must offer the Desktop as the default destination.", file=sys.stderr); return 1
     print(
         f"Source validation passed: Manifest V{manifest['manifest_version']} "
         f"{manifest['version']}, {len(js_files)} JavaScript files, Python scripts."
