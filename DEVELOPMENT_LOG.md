@@ -1133,3 +1133,12 @@ Inspect the latest workflow YAML and CRX3 builder after the latest commit, valid
 - Correction: updated the Windows regression marker to the new explicit folder-selection step title.
 - Verification status: workflow and failure record updated together; a new complete CI run is required. Run #251 has no Windows installer artifact.
 - Prevention rule: when changing installer step titles or sequence, update every Windows workflow marker and source validator in the same commit, then verify the entire Windows job.
+
+
+### UI-021 — correct popup theme cascade and repair the folded-section CSS rule
+
+- Re-reviewed the exact feature-branch source at the current PR head before editing. The toolbar contract is already correct in source: Manifest V3 declares `action.default_popup = popup.html`; the background worker contains no toolbar click handler, dynamic toolbar icon update, or context-menu handler. The ginger-face button remains the in-popup enable/disable control, with colored/monochrome artwork and an accessible pressed state.
+- Found a theme inconsistency in the final UI-019 override: its dark palette had drifted to a blue-tinted navy set (`#111827` / `#1f2937`) instead of the requested neutral charcoal/slate palette. Normalized both the explicit Dark selection and Auto-dark media-query palette to the same charcoal values, with matching text, border, accent, status, and icon colors. Preserved the neutral light palette, three-state Auto/Light/Dark control, theme-specific PCB wallpapers, and responsive typography.
+- Repaired a literal escaped newline between two folded-section CSS rules, which could cause the following summary selector to be parsed incorrectly. No popup interaction, participant controls, or settings placement was changed.
+- Verification status: source updated; CI and package inspection are required. The source contract alone cannot prove what is installed in the user's browser; an older installed package or stale extension load may still explain a toolbar mismatch. No real-browser runtime test is claimed.
+- Prevention rule: keep explicit Dark and Auto-dark palettes byte-for-byte aligned in their semantic color values, and validate generated CSS text for escaped line-break artifacts before packaging. Preserve the separation between toolbar popup opening and the ginger-face state toggle.
