@@ -102,7 +102,7 @@ def main() -> int:
     if "width: 500px" not in popup_css or ".profile-color-control" not in popup_css:
         print("Popup width and custom color swatch layout must be present.", file=sys.stderr)
         return 1
-    if "grid-template-columns: 38px minmax(0, 1fr)" not in popup_css or ".mask-card .profile-top" not in popup_css:
+    if "grid-template-columns: 112px minmax(0, 1fr)" not in popup_css or ".mask-card .profile-top" not in popup_css:
         print("Profile and mask card controls must use non-overlapping responsive rows.", file=sys.stderr)
         return 1
     if "colorHex.textContent" not in popup_js or "color.oninput" not in popup_js:
