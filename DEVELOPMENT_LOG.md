@@ -269,3 +269,14 @@ Inspect the latest workflow YAML and CRX3 builder after the latest commit, valid
 - Corrected ExistingInstall detection to run after the selected browser is assigned; the previous page-change check ran before selection and could inspect an empty browser key.
 - Important limitation: this is a navigation/UI correction, not one-click installation. A local unpacked Chromium extension still requires the user to select its folder; Firefox requires a Mozilla-signed XPI for normal persistent installation. Yandex's local CRX workflow may still require a browser-controlled confirmation/drag-and-drop depending on the installed version. Do not describe this change as automatic installation.
 - Build/verification status at log entry: source committed; CI and actual browser behavior must be checked separately. Do not recommend a build until the latest workflow run and artifacts are verified.
+
+
+### INSTALLER-020 — explicit browser-specific navigation arguments (runtime test pending)
+
+- User confirmed that the previous installer opened a normal Yandex Browser window but did not navigate to the extension manager. The same launch code was shared by all browser targets.
+- Change in `installer/windows/RoomMuteHide.iss`: Chromium-family browsers (Yandex, Chrome, Edge, Brave, Opera, Vivaldi) now receive `--new-window "<browser-specific extensions URL>"`; Firefox receives its native `-new-tab "<about:addons URL>"` argument. A failed process launch now displays the error code and the target URL instead of silently continuing.
+- This is a targeted launch-argument correction, not proof that each browser navigates correctly. Inno Setup compilation is checked by CI; actual navigation still requires Windows runtime tests in each browser.
+- The browser's own folder chooser remains user-controlled: after the extension manager opens, Chromium users must enable Developer mode and click Load unpacked; Firefox uses its Add-on installation UI. The installer does not attempt brittle mouse/keyboard automation.
+- Previous failing behavior is retained: run #126 / commit `ffb32fbc9adadd9c37ab0a9172e96f66ea4799f0` opened a normal Yandex window without navigating to the extension manager. Do not treat that artifact as fixed.
+- Fix commit: `5e5d683103ec486a9a5eb9ea06342d76f6758b7a`.
+- Verification status at entry: source change committed and re-fetched; CI/runtime results pending.
