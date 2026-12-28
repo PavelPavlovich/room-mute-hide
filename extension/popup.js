@@ -66,8 +66,8 @@ function normalizeProfile(p) {
   return { id: p.id || `p-${Date.now()}-${Math.random().toString(16).slice(2,6)}`,
     name: p.name || texts.newProfile, color: /^#[0-9a-f]{6}$/i.test(p.color) ? p.color : '#22c55e',
     tolerance: Math.max(5,Math.min(60,Number(p.tolerance)||24)),
-    saturation: Math.max(0,Math.min(100,Number(p.saturation)||35)),
-    brightness: Math.max(0,Math.min(100,Number(p.brightness)||30)),
+    saturation: Math.max(0,Math.min(100,Number.isFinite(Number(p.saturation)) ? Number(p.saturation) : 35)),
+    brightness: Math.max(0,Math.min(100,Number.isFinite(Number(p.brightness)) ? Number(p.brightness) : 30)),
     level: Math.max(5,Math.min(100,Number(p.level)||60)),
     mute: p.mute !== false, hide: p.hide !== false, enabled: p.enabled !== false };
 }
@@ -90,7 +90,7 @@ function renderProfiles() {
       input.oninput=()=>{title.textContent=`${label}: ${input.value}${key==='tolerance'?'°':'%'}`;};
       input.onchange=()=>update(key,Number(input.value));wrap.append(title,input);controls.append(wrap);};
     const update=(key,value)=>{const all=currentSettings.profiles.map(normalizeProfile);all[index]={...all[index],[key]:value};save({profiles:all});};
-    color.oninput=()=>update('color',color.value); name.onchange=()=>update('name',name.value.trim()||texts.newProfile);
+    color.onchange=()=>update('color',color.value); name.onchange=()=>update('name',name.value.trim()||texts.newProfile);
     check.onchange=()=>update('enabled',check.checked);
     makeRange('tolerance',texts.tolerance,5,60);makeRange('saturation',texts.minSaturation,0,100,5);
     makeRange('brightness',texts.minBrightness,0,100,5);makeRange('level',texts.colorShare,5,100,5);
