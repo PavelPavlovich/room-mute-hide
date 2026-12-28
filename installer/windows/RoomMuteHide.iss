@@ -43,6 +43,7 @@ var
   SelectedBrowser: String;
   SelectedBrowserExe: String;
   ExistingInstall: Boolean;
+  FirefoxSigningStatus: String;
 
 function ExistingFile(Path: String): String;
 begin
@@ -228,12 +229,21 @@ begin
       ActionText := 'Файлы расширения подготовлены.';
 
     if SelectedBrowser = 'firefox' then begin
-      MsgBox(ActionText + #13#10 + #13#10 +
-        'Открыт менеджер дополнений Firefox.' + #13#10 +
-        'Нажмите кнопку с шестерёнкой → «Установить дополнение из файла…» и выберите room-mute-hide-firefox.xpi из папки:' + #13#10 +
-        ExpandConstant('{app}\browsers\firefox') + #13#10 + #13#10 +
-        'Для постоянной установки XPI должен быть подписан Mozilla. Неподписанная сборка не устанавливается как обычное постоянное дополнение.',
-        mbInformation, MB_OK);
+      FirefoxSigningStatus := 'UNSIGNED';
+      LoadStringFromFile(ExpandConstant('{app}\browsers\firefox\firefox-signing-status.txt'), FirefoxSigningStatus);
+      if Pos('SIGNED_BY_MOZILLA', FirefoxSigningStatus) > 0 then
+        MsgBox(ActionText + #13#10 + #13#10 +
+          'Пакет Firefox подписан Mozilla и подходит для обычной постоянной установки.' + #13#10 +
+          'В открытом Firefox выберите «Установить дополнение из файла…», укажите:' + #13#10 +
+          ExpandConstant('{app}\browsers\firefox\room-mute-hide-firefox.xpi') + #13#10 +
+          'и подтвердите добавление дополнения.',
+          mbInformation, MB_OK)
+      else
+        MsgBox(ActionText + #13#10 + #13#10 +
+          'Пакет Firefox пока не подписан Mozilla.' + #13#10 +
+          'Обычная постоянная установка недоступна. Этот XPI можно использовать только для временной загрузки через about:debugging.' + #13#10 +
+          'Чтобы получить постоянную установку, настройте секреты AMO_JWT_ISSUER и AMO_JWT_SECRET в GitHub Actions и пересоберите установщик.',
+          mbInformation, MB_OK);
     end else begin
       MsgBox(ActionText + #13#10 + #13#10 +
         'Открыта страница расширений выбранного браузера.' + #13#10 +
