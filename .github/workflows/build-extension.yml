@@ -169,7 +169,7 @@ jobs:
         shell: pwsh
         run: |
           $log = Get-Content "DEVELOPMENT_LOG.md" -Raw
-          foreach ($entry in @("INSTALLER-051", "INSTALLER-052", "INSTALLER-053", "INSTALLER-054", "INSTALLER-055", "INSTALLER-056", "INSTALLER-057")) {
+          foreach ($entry in @("INSTALLER-051", "INSTALLER-052", "INSTALLER-053", "INSTALLER-054", "INSTALLER-055", "INSTALLER-056", "INSTALLER-057", "INSTALLER-059")) {
             if (-not $log.Contains($entry)) { throw "Required installer regression history is missing: $entry" }
           }
           $helperBytes = [System.IO.File]::ReadAllBytes("installer/windows/InstallExtension.ps1")
@@ -188,8 +188,14 @@ jobs:
         run: |
           $helper = Get-Content "installer/windows/InstallExtension.ps1" -Raw
           $iss = Get-Content "installer/windows/RoomMuteHide.iss" -Raw
-          foreach ($marker in @("DesktopDirectory", "Room Mute & Hide", "Load unpacked", "about:addons", "about:debugging", "Выполнил", "Завершить", "ShowDialog", "firefox-signed.marker")) {
+          foreach ($marker in @('$targetPath=[System.IO.Path]::GetFullPath($ExtensionPath)', "Файлы находятся в выбранной папке установки:", "Load unpacked", "about:addons", "about:debugging", "Выполнил", "Завершить", "ShowDialog", "firefox-signed.marker")) {
             if (-not $helper.Contains($marker)) { throw "Guided installer is missing marker: $marker" }
+          }
+          if ($helper.Contains("DesktopDirectory") -or $helper.Contains("Remove-Item -LiteralPath $targetPath") -or $helper.Contains("Copy-Item -Destination $targetPath")) {
+            throw "Installer must use the actual Inno destination without deleting or duplicating it."
+          }
+          if (-not $iss.Contains("DefaultDirName={userdesktop}\Room Mute & Hide")) {
+            throw "First-time installer must offer Desktop as the default destination."
           }
           foreach ($browser in @("chrome", "edge", "brave", "opera", "vivaldi", "yandex", "firefox")) {
             if (-not $iss.Contains("'" + $browser + "'")) { throw "Installer does not support browser: $browser" }
