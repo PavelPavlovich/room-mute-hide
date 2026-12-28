@@ -183,6 +183,8 @@ begin
     end else begin
       SelectedBrowser := BrowserKeys[BrowserPage.SelectedValueIndex];
       SelectedBrowserExe := BrowserPaths[BrowserPage.SelectedValueIndex];
+      ExistingInstall := FileExists(ExpandConstant('{app}\\browsers\\' + SelectedBrowser + '\\manifest.json')) or
+        FileExists(ExpandConstant('{app}\\browsers\\firefox\\room-mute-hide-firefox.xpi'));
       if ExistingInstall then
         Result := MsgBox('Обнаружена существующая установка Room Mute & Hide.' + #13#10 +
           'Обновить файлы расширения до версии ' + '{#AppVersion}' + '?', mbConfirmation, MB_YESNO) = IDYES;
