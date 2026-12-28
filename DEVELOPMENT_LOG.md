@@ -562,3 +562,14 @@ Inspect the latest workflow YAML and CRX3 builder after the latest commit, valid
 - Files changed: installer/windows/InstallExtension.ps1, .github/workflows/build-extension.yml, and this log.
 - Verification status: source-level regression assertions, Windows PowerShell 5.1 startup test, and Inno Setup compilation must pass in the next CI run. These checks do not prove that Yandex exposes the expected live UIA elements; a real Yandex Browser installation must still be observed through the final Room Mute & Hide extension card. No installer artifact is considered user-ready until that runtime verification is complete.
 - Prevention rule: before automating Chromium web content through UI Automation, explicitly enable renderer accessibility and the UIA provider at process startup; never infer that a successful URL navigation means the page controls are available. Never pass startup-only flags to an already-running browser and then claim the configuration was applied.
+
+
+### INSTALLER-049 — reuse an already-running browser instead of refusing installation
+
+- User-provided runtime log from 2026-12-28 shows the installer exits immediately when Yandex Browser is already open, listing 21 browser/renderer PIDs. This is the expected normal user state, not an installation error.
+- Root cause: INSTALLER-048 added a hard refusal for any matching browser process because startup-only accessibility flags cannot be applied to an existing process. That decision contradicted the required workflow and unnecessarily forced the user to close their browser.
+- Correction: detect whether the selected browser is already running. If it is, invoke its executable with only the target extensions URL; Chromium's existing process singleton receives the URL and opens it as a tab in the existing browser window. Do not pass --new-window and do not stop the installation. If the browser is closed, launch it with the accessibility startup switches and the target URL, then continue with the same window discovery, URL verification, and UI Automation sequence.
+- Files changed: installer/windows/InstallExtension.ps1, .github/workflows/build-extension.yml, and this log.
+- Observable symptom addressed: the previous immediate error listing all browser PIDs is removed; an open browser is reused, while a closed browser is started normally.
+- Verification status: source-level regression assertions and the next Windows PowerShell 5.1/installer CI run must pass. CI does not emulate an interactive Yandex session; the actual existing-window/new-tab behavior and subsequent Yandex UI Automation still require runtime confirmation.
+- Prevention rule: an already-running browser is a supported state. Never require users to close it merely to run an installer; forward the requested internal URL to the existing browser process and reserve startup-only flags for the closed-browser launch path.
