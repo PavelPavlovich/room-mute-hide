@@ -70,7 +70,7 @@ def main() -> None:
         if not zip_path.is_file():
             raise SystemExit(f"Missing browser ZIP: {zip_path}")
         archive = zip_path.read_bytes()
-        signed_input = signature_input + archive
+        signed_input = signature_prefix + archive
         signature = private_key.sign(signed_input, padding.PKCS1v15(), hashes.SHA256())
         proof = field_bytes(1, public_der) + field_bytes(2, signature)
         header = signed_header + field_bytes(2, proof)
