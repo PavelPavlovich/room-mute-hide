@@ -1,132 +1,62 @@
-name: Build browser extension
+name: Build browser extensions
 
 on:
-  workflow_dispatch:
-    inputs:
-      repository:
-        description: "GitHub repository in owner/name format"
-        required: true
-        default: "PavelPavlovich/room-mute-hide"
-        type: string
-      ref:
-        description: "Branch, tag, or commit to package"
-        required: true
-        default: "main"
-        type: string
-      extension_path:
-        description: "Folder containing manifest.json"
-        required: true
-        default: "extension"
-        type: string
   push:
     branches: [main]
-    paths:
-      - "extension/**"
-      - ".github/workflows/build-extension.yml"
+    tags: ["v*"]
+  workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
-  group: extension-build-${{ github.workflow }}-${{ github.ref }}
+  group: browser-build-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
-  package:
-    name: Validate and package extension
+  build:
+    name: Build browser packages
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout builder workflow repository
+      - name: Checkout source
         uses: actions/checkout@v4
         with:
-          path: builder
-
-      - name: Checkout extension source
-        uses: actions/checkout@v4
-        with:
-          repository: ${{ github.event.inputs.repository || github.repository }}
-          ref: ${{ github.event.inputs.ref || github.ref_name }}
-          path: source
           persist-credentials: false
 
-      - name: Validate manifest and create ZIP/XPI
-        env:
-          EXTENSION_PATH: ${{ github.event.inputs.extension_path || 'extension' }}
-          SOURCE_DIR: source
-          OUTPUT_DIR: ${{ runner.temp }}/extension-artifacts
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Validate release tag
+        if: startsWith(github.ref, 'refs/tags/v')
         run: |
-          python3 - <<'PY'
-          import json, os, pathlib, zipfile, shutil, sys
-
-          source = pathlib.Path(os.environ["SOURCE_DIR"]).resolve()
-          relative = pathlib.PurePosixPath(os.environ["EXTENSION_PATH"])
-          if relative.is_absolute() or ".." in relative.parts:
-              raise SystemExit("ERROR: extension_path must be a relative path without '..'")
-
-          root = (source / pathlib.Path(*relative.parts)).resolve()
-          if source not in root.parents or not root.is_dir():
-              raise SystemExit(f"ERROR: extension folder not found: {relative}")
-
-          manifest_path = root / "manifest.json"
-          if not manifest_path.is_file():
-              raise SystemExit(f"ERROR: manifest.json not found in {relative}")
-
-          try:
-              manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
-          except Exception as exc:
-              raise SystemExit(f"ERROR: invalid manifest.json: {exc}")
-
-          if manifest.get("manifest_version") not in (2, 3):
-              raise SystemExit("ERROR: manifest_version must be 2 or 3")
-          for field in ("name", "version"):
-              if not isinstance(manifest.get(field), str) or not manifest[field].strip():
-                  raise SystemExit(f"ERROR: manifest field '{field}' is missing")
-
-          files = sorted(p for p in root.rglob("*") if p.is_file() and not p.is_symlink())
-          if not files:
-              raise SystemExit("ERROR: extension folder is empty")
-
-          out = pathlib.Path(os.environ["OUTPUT_DIR"])
-          out.mkdir(parents=True, exist_ok=True)
-          stem = "browser-extension"
-          archive = out / f"{stem}.zip"
-
-          with zipfile.ZipFile(archive, "w", zipfile.ZIP_DEFLATED) as zf:
-              for file in files:
-                  zf.write(file, file.relative_to(root).as_posix())
-
-          xpi = out / f"{stem}.xpi"
-          shutil.copy2(archive, xpi)
-
-          report = {
-              "repository": os.environ.get("GITHUB_REPOSITORY", ""),
-              "extension_path": relative.as_posix(),
-              "name": manifest["name"],
-              "version": manifest["version"],
-              "manifest_version": manifest["manifest_version"],
-              "files": len(files),
-              "zip": archive.name,
-              "xpi": xpi.name,
-              "note": "XPI is an unsigned ZIP package; Firefox permanent installation may require Mozilla signing."
-          }
-          (out / "build-report.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
-          print(json.dumps(report, indent=2))
-          with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as summary:
-              summary.write("# Extension build completed\n\n")
-              summary.write(f"- **Name:** {manifest['name']}\n")
-              summary.write(f"- **Version:** {manifest['version']}\n")
-              summary.write(f"- **Manifest:** {manifest['manifest_version']}\n")
-              summary.write(f"- **Files packaged:** {len(files)}\n")
-              summary.write("- **Artifacts:** browser-extension.zip, browser-extension.xpi, build-report.json\n")
-              summary.write("- **Note:** XPI is unsigned.\n")
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+          version = json.loads(Path("extension/manifest.json").read_text())["version"]
+          tag = os.environ["GITHUB_REF_NAME"]
+          if tag != "v" + version:
+              raise SystemExit(f"Tag {tag} does not match manifest version v{version}")
+          print(f"Release version verified: {tag}")
           PY
 
-      - name: Upload build artifacts
+      - name: Build browser-specific packages
+        run: python scripts/build_browser_packages.py
+
+      - name: Upload packages
         uses: actions/upload-artifact@v4
         with:
-          name: browser-extension-${{ github.run_number }}
-          path: ${{ runner.temp }}/extension-artifacts/
+          name: room-mute-hide-browser-packages
+          path: dist/*
           if-no-files-found: error
           retention-days: 30
 
-# Trigger a verification run after initial setup.
+      - name: Publish GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "${GITHUB_REF_NAME}" dist/* \
+            --title "Room Mute & Hide ${GITHUB_REF_NAME}" \
+            --generate-notes
