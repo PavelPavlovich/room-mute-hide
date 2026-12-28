@@ -164,3 +164,12 @@ This is the durable record of known bad builds, the cause found, and the commit 
 - Reworked both palettes with soft lavender, mint, and warm neutral surfaces; strengthened text, muted-text, border, input, and danger-color contrast in both modes.
 - Preserved rem-based typography, existing compact layout, and native browser color-scheme for form controls.
 - Verification required: JavaScript syntax, manifest/package build CI, then visual inspection in Chromium and Firefox under both browser themes and manual overrides. No claim of visual/browser verification until those checks complete.
+
+### UI-016 — show the actually loaded extension version in the popup
+
+- Added a persistent popup status line that reads the installed extension version from `runtime.getManifest().version`; it is not a manually duplicated version string.
+- Added localized Russian and English status labels. The popup itself confirms that the extension UI is running; the displayed version identifies the loaded package after the browser has reloaded/updated it.
+- Bumped the manifest version from 1.3.1 to 1.3.2 so the test build is visibly distinguishable.
+- An intermediate manifest edit accidentally omitted existing metadata. **Do not use the intermediate manifest commits**; the final manifest was restored from the pre-change baseline and only its version field was changed. The final source diff against that baseline contains one manifest-line change.
+- Verification boundary: the version is read from the running extension at popup-open time. This does not independently query a remote release server or claim that a newer release is available; it shows which version is currently loaded by the browser.
+- CI and browser-side visual verification are pending.
