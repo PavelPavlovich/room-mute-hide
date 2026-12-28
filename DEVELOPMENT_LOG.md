@@ -1,0 +1,49 @@
+# Development and failure log
+
+This file is the durable record of known bad builds, the cause found, and the commit that corrected each problem. Do not delete failed entries when a fix is merged. A green GitHub Actions result means the build steps completed; it does **not** prove installation or runtime behavior on a user's computer.
+
+## Current baseline
+
+- Repository: `PavelPavlovich/room-mute-hide`
+- Current branch: `main`
+- Current source commit: `49ca0ddf4925080901a75188dcccc607b957b94e`
+- Extension manifest version: `1.2.3`
+- Latest checked workflow: [run #80](https://github.com/PavelPavlovich/room-mute-hide/actions/runs/52208591637) — **CI success**.
+- Current run artifacts:
+  - Browser packages: [artifact 18016135064](https://github.com/PavelPavlovich/room-mute-hide/actions/runs/52208591637)
+  - Windows installer: [artifact 18015116950](https://github.com/PavelPavlovich/room-mute-hide/actions/runs/52208591637)
+- Runtime status: the corrected installer has compiled successfully in CI. It has not yet been executed on the user's Windows machine, so browser detection and installation are not marked as runtime-verified.
+
+## Failed or superseded attempts
+
+### F-001 — browser detection missed Yandex Browser
+
+- A previous Windows installer build detected Chrome and Edge but did not detect the user's Yandex Browser installation.
+- Status: **DO NOT USE the affected older installer**.
+- Cause: detection relied on a limited set of registry entries and standard installation paths.
+- Correction: commit [c82f82c](https://github.com/PavelPavlovich/room-mute-hide/commit/c82f82c0b43961f4c6ea031ec616eda3d6bce78d) expands App Paths registry lookup and checks additional per-user and system installation locations, including Yandex Browser.
+- Verification limit: CI confirmed the installer compiles; it cannot confirm the exact registry/path layout on the user's PC.
+
+### F-002 — installer failed at startup while expanding `{app}`
+
+- Affected build: workflow run #79, artifact `room-mute-hide-windows-installer` (artifact ID `18014717004`). CI was green, but the user reported an Inno Setup startup error: “An attempt to expand the `{app}` constant failed.”
+- Status: **DO NOT USE this installer artifact**.
+- Cause: the first browser-page implementation evaluated `ExpandConstant('{app}')` inside `InitializeWizard`, before the directory selection page had initialized the application directory.
+- Correction: commit [49ca0dd](https://github.com/PavelPavlovich/room-mute-hide/commit/49ca0ddf4925080901a75188dcccc607b957b94e) initializes the existing-install flag to false and checks `{app}` only when the wizard reaches the browser-selection page, after directory selection.
+- Verification: workflow run #80 compiled successfully after the correction. Runtime launch on Windows remains unverified.
+
+## Upstream comparison
+
+- Original repository checked: [vtitushyn/room-mute-hide](https://github.com/vtitushyn/room-mute-hide), `main` at `e199b98787d1b7822163c20f8b6b3225a0ce938b`.
+- The fork shares history through `d5545dc44a862d3b64005f50d93d717619849bd8`; upstream is one commit ahead of that common point. The upstream-only commit is the 1.2.2 release update.
+- Reviewed upstream changes: quick userscript installation instructions, Windows command installer, userscript auto-update metadata, README links, and manifest version 1.2.2.
+- These changes were not copied wholesale: this fork has its own browser-specific package pipeline, Windows Inno Setup installer, update flow, and manifest version 1.2.3. The upstream commit's manifest version is older than this fork's current version. Safari/userscript support remains intentionally outside the current release scope.
+- The extension's original Whereby behavior remains the baseline. Fork-specific changes include configurable HSV color profiles and browser packaging/update infrastructure. Changes to the core content script should continue to be reviewed against upstream before each release.
+
+## Release and verification rules
+
+1. Never delete or rewrite a failed-build entry. Append a new entry with the failure, affected run/artifact, root cause, and fixing commit.
+2. Mark an artifact **DO NOT USE** as soon as a user-visible defect is confirmed, even if GitHub Actions reports success.
+3. Keep separate statuses: source review, CI build, installer launch, browser detection, extension load, and live Whereby behavior. Do not promote one status based on another.
+4. Before publishing a release, compare the fork with upstream, inspect changed files, validate JSON and JavaScript syntax, build every browser package, compile the Windows installer, and record any checks that cannot be run in CI.
+5. Keep Beta-only diagnostic bridge code and permissions out of public Release packages. Never commit private Beta source in plaintext.
