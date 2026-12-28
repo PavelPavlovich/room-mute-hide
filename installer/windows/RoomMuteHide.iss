@@ -34,7 +34,7 @@ Source: "..\..\installer-payload\vivaldi\*"; DestDir: "{app}\browsers\vivaldi"; 
 Source: "..\..\installer-payload\yandex\*"; DestDir: "{app}\browsers\yandex"; Flags: ignoreversion recursesubdirs createallsubdirs; Check: IsBrowserSelected('yandex')
 
 Source: "..\..\installer-payload\firefox\room-mute-hide-firefox.xpi"; DestDir: "{app}\browsers\firefox"; Flags: ignoreversion; Check: IsBrowserSelected('firefox')
-
+Source: "..\..\installer-payload\firefox\firefox-signing-status.txt"; DestDir: "{app}\browsers\firefox"; Flags: ignoreversion; Check: IsBrowserSelected('firefox')
 [Code]
 var
   BrowserPage: TInputOptionWizardPage;
