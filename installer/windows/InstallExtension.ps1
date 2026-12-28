@@ -503,18 +503,18 @@ try {
     }
     Write-InstallLog "Диалог выбора папки активен: '$($dialog.Current.Name)'; HWND=$dialogHandle"
 
-    # Ctrl+L focuses the location field in the Windows folder picker. Clipboard
-    # paste preserves special characters in the installation path.
-    [System.Windows.Forms.Clipboard]::SetText($ExtensionPath)
+    # Type the path directly. Escape SendKeys metacharacters so paths with
+    # spaces, ampersands, parentheses, or other symbols remain literal.
+    $escapedExtensionPath = [regex]::Replace($ExtensionPath, '([+^%~(){}])', '{$1}')
     if ([RoomMuteHideWindowApi]::GetForegroundWindow() -ne $dialogHandle) {
         throw 'Фокус окна выбора папки потерян перед вводом пути.'
     }
     [System.Windows.Forms.SendKeys]::SendWait('^l')
     Start-Sleep -Milliseconds 200
     if ([RoomMuteHideWindowApi]::GetForegroundWindow() -ne $dialogHandle) {
-        throw 'Фокус окна выбора папки потерян перед вставкой пути.'
+        throw 'Фокус окна выбора папки потерян перед вводом пути.'
     }
-    [System.Windows.Forms.SendKeys]::SendWait('^v')
+    [System.Windows.Forms.SendKeys]::SendWait($escapedExtensionPath)
     Start-Sleep -Milliseconds 250
     if ([RoomMuteHideWindowApi]::GetForegroundWindow() -ne $dialogHandle) {
         throw 'Фокус окна выбора папки потерян до перехода по пути.'
