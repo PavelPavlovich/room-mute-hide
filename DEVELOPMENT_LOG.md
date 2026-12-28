@@ -136,3 +136,14 @@ This is the durable record of known bad builds, the cause found, and the commit 
 - Correction commit: [1cbd81b](https://github.com/PavelPavlovich/room-mute-hide/commit/1cbd81b050bef851beab2ef5bc63370279e31a60) uses an explicit zero-overlap reference vector while still checking both colorful and achromatic frame capture.
 - Verification: [run #105](https://github.com/PavelPavlovich/room-mute-hide/actions/runs/52211750610) passed source validation, mask unit tests, browser package generation, CRX3 self-test, and Windows setup compilation.
 - This unit test does not claim that a real bot image is separable from a real participant. That remains an in-room validation requirement.
+
+
+### F-013 — Windows setup opened the browser but did not show a native install prompt
+
+- User-observed behavior: the setup executable opened the selected browser's extensions page, but the browser did not display a native **Install** prompt.
+- Status: this is expected for an unpacked developer-mode extension. The previous installer did open the unpacked extension folder and displayed a message, but its wording did not make sufficiently clear that the extension was still **not installed**.
+- Cause: browser security policy does not allow an ordinary third-party EXE to silently add an unpacked extension or force a native installation prompt. Store-signed distribution or a browser-supported installation channel is required for a native flow.
+- Correction in the current feature branch: the completion message now explicitly says that installation is not complete, explains the three manual steps (enable Developer mode, choose **Load unpacked**, select the opened `extension` folder), and distinguishes this from a browser installation prompt. The selected browser page and extension folder continue to open.
+- Icon update: recovered the user's latest approved image from the previous conversation, generated the 128×128 app icon asset from that exact image, and pointed all manifest icon sizes to the same high-resolution source so the browser can downscale it.
+- Manifest version advanced to 1.3.1.
+- Verification boundary: this source change must pass CI and the resulting EXE must be tested on Windows. It does not create store signing, publisher approval, or a native silent-install capability.
