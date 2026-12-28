@@ -5,7 +5,7 @@ AppId={{A8F0D8C1-6F4A-4E28-9D8B-2D2A5E9A41C7}
 AppName=Room Mute & Hide
 AppVersion={#AppVersion}
 AppPublisher=Room Mute & Hide
-DefaultDirName={localappdata}\Programs\Room Mute & Hide
+DefaultDirName={userdesktop}\Room Mute & Hide
 DefaultGroupName=Room Mute & Hide
 DisableProgramGroupPage=yes
 PrivilegesRequired=lowest
@@ -172,7 +172,12 @@ var
   Description: String;
 begin
   if (BrowserPage <> nil) and (CurPageID = BrowserPage.ID) then begin
-    ExistingInstall := FileExists(ExpandConstant('{app}\browsers\' + SelectedBrowser + '\manifest.json')) or FileExists(ExpandConstant('{app}\browsers\firefox\room-mute-hide-firefox.xpi'));
+    if GetArrayLength(BrowserKeys) > 0 then
+      SelectedBrowser := BrowserKeys[BrowserPage.SelectedValueIndex];
+    if SelectedBrowser = 'firefox' then
+      ExistingInstall := FileExists(ExpandConstant('{app}\browsers\firefox\room-mute-hide-firefox.xpi'))
+    else
+      ExistingInstall := FileExists(ExpandConstant('{app}\browsers\' + SelectedBrowser + '\manifest.json'));
     if ExistingInstall then
       Description := 'Найдена ранее подготовленная папка расширения. При продолжении установщик обновит её файлы до версии ' + '{#AppVersion}' + '.'
     else
@@ -191,8 +196,10 @@ begin
     end else begin
       SelectedBrowser := BrowserKeys[BrowserPage.SelectedValueIndex];
       SelectedBrowserExe := BrowserPaths[BrowserPage.SelectedValueIndex];
-      ExistingInstall := FileExists(ExpandConstant('{app}\browsers\' + SelectedBrowser + '\manifest.json')) or
-        FileExists(ExpandConstant('{app}\browsers\firefox\room-mute-hide-firefox.xpi'));
+      if SelectedBrowser = 'firefox' then
+        ExistingInstall := FileExists(ExpandConstant('{app}\browsers\firefox\room-mute-hide-firefox.xpi'))
+      else
+        ExistingInstall := FileExists(ExpandConstant('{app}\browsers\' + SelectedBrowser + '\manifest.json'));
       if ExistingInstall then
         Result := MsgBox('Обнаружена существующая установка Room Mute & Hide.' + #13#10 +
           'Обновить файлы расширения до версии ' + '{#AppVersion}' + '?', mbConfirmation, MB_YESNO) = IDYES;
