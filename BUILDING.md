@@ -5,7 +5,7 @@ Workflow: `.github/workflows/build-extension.yml`.
 ## Что собирается
 - Chrome, Edge, Brave, Opera, Vivaldi и Яндекс Браузер — отдельные ZIP с Chromium-манифестом.
 - Firefox — XPI с Gecko metadata и без Chromium-only поля `minimum_chrome_version`.
-- Safari пока не собирается в Linux CI: нужны macOS, Apple's Safari Web Extension Converter, Xcode и подпись.
+- Safari в текущую сборку не входит.
 
 ## Запуск
 Откройте Actions → **Build browser extensions** → **Run workflow**. Скачайте artifact `room-mute-hide-browser-packages`.
