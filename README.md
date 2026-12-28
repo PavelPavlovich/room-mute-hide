@@ -29,6 +29,7 @@ Individual browser packages and guided installers remain available in the [lates
 - **Mute or hide a participant** individually.
 - **Remove shared screens, embedded apps and live captions** automatically.
 - **Detect mostly green video tiles** and mute/hide them.
+- **Use configurable color profiles** to detect video tiles by HSV color range.
 - **Maintain a name list** of people to hide, with optional nicknames.
 - **Reflow the layout** so remaining tiles fill available space.
 - **English and Russian interface.**
@@ -43,6 +44,7 @@ The extension checks GitHub Releases once per day. If a newer version is publish
 - [Инструкция по установке — русский](docs/INSTALL.ru.md)
 - [Browser support and limitations](docs/BROWSER_SUPPORT.md)
 - [Building and publishing](docs/BUILDING.md)
+- [Development and failure log](DEVELOPMENT_LOG.md)
 
 ## Browser support
 
@@ -56,11 +58,7 @@ A daily GitHub Actions workflow checks the original project at [vtitushyn/room-m
 
 ## Development
 
-The source of the browser extension is in `extension/`. The userscript is generated from that source:
-
-```bash
-node build-userscript.js
-```
+The source of the browser extension is in `extension/`. A userscript generator is retained in the repository, but userscript/Safari packages are not part of the current release pipeline.
 
 For package builds and releases, see [Building and publishing](docs/BUILDING.md).
 
