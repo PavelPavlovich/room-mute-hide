@@ -54,6 +54,9 @@ def main() -> int:
             print(f"Missing mask selector localization: {marker}", file=sys.stderr)
             return 1
 
+    if not all((SOURCE / name).is_file() for name in ("icons/on16.png", "icons/on48.png", "icons/on128.png", "icons/off16.png", "icons/off48.png", "icons/off128.png")):
+        print("Both colored and monochrome toolbar icon sizes must be generated.", file=sys.stderr)
+        return 1
     if "mask-engine.js" not in referenced:
         print("The local visual mask engine must be loaded by a content script.", file=sys.stderr)
         return 1
@@ -88,6 +91,13 @@ def main() -> int:
     if mask_test.returncode:
         return mask_test.returncode
 
+    background = (ROOT / "extension" / "background.js").read_text(encoding="utf-8")
+    if "api.action.setIcon" not in background or "changes.enabled" not in background:
+        print("Toolbar icon must follow the enabled setting.", file=sys.stderr)
+        return 1
+    if "АнтиРыжий" not in (ROOT / "extension" / "popup.html").read_text(encoding="utf-8"):
+        print("The Russian product label must be spelled АнтиРыжий.", file=sys.stderr)
+        return 1
     print(
         f"Source validation passed: Manifest V{manifest['manifest_version']} "
         f"{manifest['version']}, {len(js_files)} JavaScript files, Python scripts."
