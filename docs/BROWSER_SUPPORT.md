@@ -1,10 +1,24 @@
 # Browser support
 
-All packages are built from the shared source in `extension/`. Separate Chromium archives are provided for convenience; they currently use the same runtime code and equivalent Chromium manifests.
+All browser packages are built from the shared source in `extension/`. Chromium packages currently use the same runtime code with browser-specific manifests.
 
-## Browser packages and installers
+## Windows automatic setup
 
-| Browser | Package | Standalone installer |
+The release includes `Room-Mute-Hide-Setup.exe`. It detects installed supported Chromium browsers, lets the user choose one, copies the matching unpacked extension into the user's local application folder, and opens both the browser's extension manager and the extension folder.
+
+The browser still requires one manual confirmation: enable Developer mode and use **Load unpacked**. This is a browser security requirement; the installer does not bypass browser policies or silently modify managed browser settings. Run the setup again to install into another detected browser.
+
+Supported by the Windows setup:
+- Yandex Browser
+- Google Chrome
+- Microsoft Edge
+- Brave
+- Opera
+- Vivaldi
+
+## Browser packages and guided installers
+
+| Browser | Package | Guided installer |
 |---|---|---|
 | Chrome | `room-mute-hide-chrome.zip` | `Install-Room-Mute-Hide-Chrome.html` |
 | Edge | `room-mute-hide-edge.zip` | `Install-Room-Mute-Hide-Edge.html` |
@@ -14,11 +28,10 @@ All packages are built from the shared source in `extension/`. Separate Chromium
 | Yandex Browser | `room-mute-hide-yandex.zip` | `Install-Room-Mute-Hide-Yandex.html` |
 | Firefox | `room-mute-hide-firefox.xpi` | `Install-Room-Mute-Hide-Firefox.html` |
 
-Each installer is a self-contained HTML file. It downloads only its matching package and shows browser-specific installation steps.
-
 ## Known limitations
 
-- Chromium ZIP packages must be extracted and loaded through the browser's extension manager. The HTML installer cannot bypass browser security controls.
+- The Windows setup supports Chromium browsers only and installs to one detected browser per run.
+- Chromium still requires the user to confirm **Load unpacked**.
 - Firefox XPI built by CI is unsigned. It can be loaded temporarily; permanent distribution requires Mozilla signing.
 - Chromium packages share the same runtime source. Separate browser-specific live testing is still required.
 - Safari is intentionally excluded.
