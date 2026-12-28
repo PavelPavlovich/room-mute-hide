@@ -1,0 +1,6 @@
+# Private Beta material must never be committed in plaintext.
+beta/private-src/
+beta/unpacked/
+beta/room-mute-hide-beta.7z
+__pycache__/
+*.py[cod]
