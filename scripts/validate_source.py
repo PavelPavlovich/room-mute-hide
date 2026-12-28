@@ -174,26 +174,23 @@ def main() -> int:
     for browser in ("Google Chrome","Microsoft Edge","Brave","Opera","Vivaldi","Яндекс Браузер","Mozilla Firefox"):
         if browser not in (ROOT / "docs" / "INSTALL.ru.md").read_text(encoding="utf-8"):
             print(f"Russian browser-specific guide is missing: {browser}", file=sys.stderr); return 1
-    # UI-013: theme-aware original PCB wallpaper assets.
-    if "pcb-light.svg" not in popup_css or "pcb-dark.svg" not in popup_css:
-        print("Popup must use separate light and dark PCB wallpaper assets.", file=sys.stderr); return 1
-    if "--pcb-wallpaper: url('pcb-light.svg')" not in popup_css or popup_css.count("--pcb-wallpaper: url('pcb-dark.svg')") < 2:
-        print("PCB wallpaper must follow explicit and automatic light/dark themes.", file=sys.stderr); return 1
-    for asset in ("pcb-light.svg", "pcb-dark.svg"):
-        svg_path = ROOT / "extension" / asset
-        if not svg_path.is_file() or "<svg" not in svg_path.read_text(encoding="utf-8"):
-            print(f"Missing or invalid PCB wallpaper asset: {asset}", file=sys.stderr); return 1
-    # UI-015: crisp saturated section icons, larger glyphs, and no edge glow.
-    for icon_color in ("#ff9f0a", "#a855f7", "#06b6d4", "#fb4b61", "#3b82f6"):
-        if icon_color not in popup_css:
-            print("A saturated section icon color is missing.", file=sys.stderr); return 1
+    # UI-016: clean, wallpaper-free mobile-style popup surfaces and consistent SVG iconography.
+    if "--pcb-wallpaper" in popup_css or "background-image: var(--pcb-wallpaper)" in popup_css:
+        print("Popup must use clean solid surfaces without PCB wallpaper or repeating background images.", file=sys.stderr); return 1
+    if "background: var(--bg); color: var(--text);" not in popup_css:
+        print("Popup body must use the solid theme background.", file=sys.stderr); return 1
+    if "pcb-light.svg" in popup_css or "pcb-dark.svg" in popup_css:
+        print("Legacy PCB artwork must not be referenced by the active popup stylesheet.", file=sys.stderr); return 1
     icon_rules = popup_css[popup_css.find(".fold-panel details > summary .tab-icon"):popup_css.find(".fold-panel details > summary::after")]
-    if "width: 24px; height: 24px" not in icon_rules or "stroke-width: 2.4" not in icon_rules:
-        print("Section icons must be slightly larger with a clearer stroke.", file=sys.stderr); return 1
-    if "drop-shadow(" in icon_rules:
-        print("Section icons must not have edge glow or drop shadows.", file=sys.stderr); return 1
-    if manifest["version"] != "1.4.5":
-        print("Manifest version must be advanced for the crisp icon update.", file=sys.stderr); return 1
+    if "stroke-width: 1.9" not in icon_rules or "stroke: currentColor" not in icon_rules or "background: var(--surface-secondary)" not in icon_rules:
+        print("Section icons must share one restrained SVG line style and neutral tile surface.", file=sys.stderr); return 1
+    if "linear-gradient(" in icon_rules or "drop-shadow(" in icon_rules:
+        print("Section icons must not use multicolor gradients or glow.", file=sys.stderr); return 1
+    for theme_token in ("--bg: #f3f5f8", "--surface: #ffffff", "--accent: #2878e5", "--bg: #141a22", "--surface: #1e2732", "--accent: #69a8ff"):
+        if theme_token not in popup_css:
+            print(f"Popup light/dark mobile palette is missing: {theme_token}", file=sys.stderr); return 1
+    if manifest["version"] != "1.4.6":
+        print("Manifest version must be advanced for the wallpaper-free mobile-style popup update.", file=sys.stderr); return 1
     # INSTALLER-059: use the actual Inno Setup destination, with Desktop as the new-install default.
     helper = (ROOT / "installer" / "windows" / "InstallExtension.ps1").read_text(encoding="utf-8-sig")
     iss = (ROOT / "installer" / "windows" / "RoomMuteHide.iss").read_text(encoding="utf-8")
