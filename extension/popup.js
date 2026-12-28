@@ -161,6 +161,8 @@ async function start() {
   for(const el of controls)el.disabled=false;
   const setLanguage=value=>{texts=globalThis.wbTexts(value);globalThis.wbTranslate(root,texts);shown='';if(currentSettings)applyTheme(currentSettings.theme);};
   setLanguage(currentSettings.language);$('language').value=currentSettings.language;
+  const installedVersion = api.runtime.getManifest().version;
+  $('extensionVersion').textContent = `${texts.installed} · ${texts.version} ${installedVersion}`;
   $('language').onchange=()=>{setLanguage($('language').value);save({language:$('language').value});};
   applyTheme(currentSettings.theme || 'auto'); $('themeToggle').onclick=cycleTheme;
   for(const el of root.querySelectorAll('[data-setting]')){
