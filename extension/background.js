@@ -21,13 +21,18 @@
 
   // Open the full settings page from the toolbar icon's context menu.
   api.runtime.onInstalled.addListener(() => {
-    api.contextMenus.removeAll(() => {
-      api.contextMenus.create({
-        id: "room-mute-hide-open-settings",
-        title: "Открыть настройки АнтиРыжего",
-        contexts: ["action"]
-      });
-    });
+    const menu = {
+      id: "room-mute-hide-open-settings",
+      title: "Открыть настройки АнтиРыжего",
+      contexts: ["action"]
+    };
+    if (globalThis.browser) {
+      api.contextMenus.removeAll()
+        .then(() => api.contextMenus.create(menu))
+        .catch(error => console.warn("АнтиРыжий: context menu setup failed", error));
+    } else {
+      api.contextMenus.removeAll(() => api.contextMenus.create(menu));
+    }
   });
   api.contextMenus.onClicked.addListener(info => {
     if (info.menuItemId === "room-mute-hide-open-settings") {
