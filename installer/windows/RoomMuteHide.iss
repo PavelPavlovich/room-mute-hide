@@ -23,17 +23,17 @@ Name: "russian"; MessagesFile: "compiler:Languages\Russian.isl"
 Name: "english"; MessagesFile: "compiler:Default.isl"
 
 [InstallDelete]
-Type: filesandordirs; Name: "{app}\extension"
+Type: filesandordirs; Name: "{app}\browsers"
 
 [Files]
-Source: "..\..\installer-payload\chrome\*"; DestDir: "{app}\extension"; Flags: ignoreversion recursesubdirs createallsubdirs; Check: IsBrowserSelected('chrome')
-Source: "..\..\installer-payload\edge\*"; DestDir: "{app}\extension"; Flags: ignoreversion recursesubdirs createallsubdirs; Check: IsBrowserSelected('edge')
-Source: "..\..\installer-payload\brave\*"; DestDir: "{app}\extension"; Flags: ignoreversion recursesubdirs createallsubdirs; Check: IsBrowserSelected('brave')
-Source: "..\..\installer-payload\opera\*"; DestDir: "{app}\extension"; Flags: ignoreversion recursesubdirs createallsubdirs; Check: IsBrowserSelected('opera')
-Source: "..\..\installer-payload\vivaldi\*"; DestDir: "{app}\extension"; Flags: ignoreversion recursesubdirs createallsubdirs; Check: IsBrowserSelected('vivaldi')
-Source: "..\..\installer-payload\yandex\*"; DestDir: "{app}\extension"; Flags: ignoreversion recursesubdirs createallsubdirs; Check: IsBrowserSelected('yandex')
+Source: "..\..\installer-payload\chrome\*"; DestDir: "{app}\browsers\chrome"; Flags: ignoreversion recursesubdirs createallsubdirs; Check: IsBrowserSelected('chrome')
+Source: "..\..\installer-payload\edge\*"; DestDir: "{app}\browsers\edge"; Flags: ignoreversion recursesubdirs createallsubdirs; Check: IsBrowserSelected('edge')
+Source: "..\..\installer-payload\brave\*"; DestDir: "{app}\browsers\brave"; Flags: ignoreversion recursesubdirs createallsubdirs; Check: IsBrowserSelected('brave')
+Source: "..\..\installer-payload\opera\*"; DestDir: "{app}\browsers\opera"; Flags: ignoreversion recursesubdirs createallsubdirs; Check: IsBrowserSelected('opera')
+Source: "..\..\installer-payload\vivaldi\*"; DestDir: "{app}\browsers\vivaldi"; Flags: ignoreversion recursesubdirs createallsubdirs; Check: IsBrowserSelected('vivaldi')
+Source: "..\..\installer-payload\yandex\*"; DestDir: "{app}\browsers\yandex"; Flags: ignoreversion recursesubdirs createallsubdirs; Check: IsBrowserSelected('yandex')
 
-Source: "..\\..\\installer-payload\\firefox\\room-mute-hide-firefox.xpi"; DestDir: "{app}\\browsers\\firefox"; Flags: ignoreversion; Check: IsBrowserSelected('firefox')
+Source: "..\..\installer-payload\firefox\room-mute-hide-firefox.xpi"; DestDir: "{app}\browsers\firefox"; Flags: ignoreversion; Check: IsBrowserSelected('firefox')
 
 [Code]
 var
