@@ -1014,3 +1014,11 @@ Inspect the latest workflow YAML and CRX3 builder after the latest commit, valid
 - Correction: select the Promise path when the `browser` namespace is present and retain the callback path for Chromium. Added a regression assertion for both paths.
 - No failed CI run is associated with this correction; it was made before a workflow result was available.
 - Prevention rule: do not pass Chrome-style callbacks to Promise-only WebExtension APIs when the shared bridge selects `browser` before `chrome`.
+
+
+### UI-019 localization correction — add the missing Settings section title
+
+- A post-edit locale review found that the existing translation table did not define a standalone `settings` key; it only had a Language key. The new general Settings heading would therefore have rendered without a label.
+- Added the Settings title in English, Russian, and Ukrainian and added an explicit regression assertion for all three translations.
+- Detected before CI; no failed workflow or artifact is associated with this correction.
+- Prevention rule: verify that every newly referenced `data-t` key exists in every locale, not merely that the old language selector labels remain translated.
