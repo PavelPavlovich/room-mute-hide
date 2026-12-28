@@ -369,65 +369,45 @@ try {
         throw "В manifest.json отсутствует имя расширения: $manifestPath"
     }
     
-    # Yandex documents local CRX3 installation through browser://tune and drag-and-drop.
-    # Do not automate its Chromium developer-mode UI: its accessibility tree is not
-    # exposed reliably and the previous UIA loop wasted up to 50 seconds before failing.
-    if ($Browser -eq 'yandex') {
-        $crxPath = Join-Path $ExtensionPath 'room-mute-hide-yandex.crx'
-        if (-not (Test-Path -LiteralPath $crxPath -PathType Leaf)) {
-            throw "Подписанный пакет CRX3 для Яндекс Браузера не найден: $crxPath"
-        }
-
-        $crxHeader = [System.IO.File]::ReadAllBytes($crxPath)
-        if ($crxHeader.Length -lt 12 -or
-            [System.Text.Encoding]::ASCII.GetString($crxHeader, 0, 4) -ne 'Cr24' -or
-            [BitConverter]::ToUInt32($crxHeader, 4) -ne 3) {
-            throw "Файл Яндекс Браузера не является корректным контейнером CRX3: $crxPath"
-        }
-
-        Write-InstallLog "Yandex CRX3 проверен: $crxPath"
-        Write-InstallLog 'Открываю browser://tune и выделяю CRX3 в Проводнике.'
-        Start-Process -FilePath $BrowserExe -ArgumentList 'browser://tune' | Out-Null
-        Start-Sleep -Seconds 2
-
-        $explorerPath = Join-Path $env:WINDIR 'explorer.exe'
-        $selectArgument = '/select,"' + $crxPath + '"'
-        Start-Process -FilePath $explorerPath -ArgumentList $selectArgument | Out-Null
-
-        [System.Windows.Forms.MessageBox]::Show(
-            ("Яндекс Браузер открыт на странице browser://tune, а файл расширения выделен в Проводнике.`r`n`r`n" +
-             "Перетащите файл room-mute-hide-yandex.crx из Проводника в окно Яндекс Браузера и подтвердите установку в самом браузере.`r`n`r`n" +
-             "Это штатный способ установки локального CRX3, описанный Яндексом. Установка завершится только после подтверждения браузера."),
-            'Room Mute & Hide — завершение установки в Яндекс Браузере',
-            [System.Windows.Forms.MessageBoxButtons]::OK,
-            [System.Windows.Forms.MessageBoxIcon]::Information
-        ) | Out-Null
-
-        Write-InstallLog 'Yandex: browser://tune открыт; CRX3 выделен; требуется штатное перетаскивание и подтверждение пользователя.'
-        exit 0
-    }
-
     Write-InstallLog "Проверки пройдены; процессы браузера: $($processNames -join ', '); запускаю: $BrowserExe -> $extensionsUrl"
-    # First ask the selected browser to open a fresh window at its extension manager.
-    # A Chromium single-instance process may forward this request to an already-running
-    # browser and exit, so the process returned by Start-Process is not used as the window.
+    # Open the exact management URL as a browser command-line argument. Do not
+    # report navigation based on SendKeys alone: Yandex may leave the startup page
+    # active if the wrong Chromium window receives simulated keyboard input.
+    Write-InstallLog "Запускаю $Browser на странице расширений: $extensionsUrl"
     Start-Process -FilePath $BrowserExe -ArgumentList @('--new-window', $extensionsUrl) | Out-Null
 
-    $window = Get-BrowserWindow -ProcessNames $processNames
+    $window = Get-BrowserWindow -ProcessNames $processNames -TimeoutSeconds 15
     Write-InstallLog "Окно браузера найдено; HWND=$($window.Handle); PID=$($window.ProcessId)"
     Focus-BrowserWindow -Window $window
+    Start-Sleep -Milliseconds 1200
 
-    # Explicitly navigate the selected browser's foreground window. This also covers
-    # the single-instance case where the initial launcher process immediately exits.
-    [System.Windows.Forms.SendKeys]::SendWait('^l')
-    Start-Sleep -Milliseconds 150
-    [System.Windows.Forms.SendKeys]::SendWait($extensionsUrl)
-    [System.Windows.Forms.SendKeys]::SendWait('{ENTER}')
-    Start-Sleep -Seconds 4
-    Write-InstallLog "Переход на страницу расширений выполнен: $extensionsUrl"
-
-    $window = Get-BrowserWindow -ProcessNames $processNames
-    Focus-BrowserWindow -Window $window
+    # Verify the real address bar before looking for page controls. Preserve and
+    # restore the user's clipboard; a wrong/start page must fail immediately.
+    $clipboardBackup = $null
+    $actualUrl = ''
+    try {
+        $clipboardBackup = [System.Windows.Forms.Clipboard]::GetDataObject()
+        [System.Windows.Forms.SendKeys]::SendWait('^l')
+        Start-Sleep -Milliseconds 100
+        [System.Windows.Forms.SendKeys]::SendWait('^c')
+        Start-Sleep -Milliseconds 200
+        $actualUrl = [System.Windows.Forms.Clipboard]::GetText()
+    }
+    finally {
+        if ($clipboardBackup) {
+            [System.Windows.Forms.Clipboard]::SetDataObject($clipboardBackup, $true)
+        }
+        else {
+            [System.Windows.Forms.Clipboard]::Clear()
+        }
+        [System.Windows.Forms.SendKeys]::SendWait('{ESC}')
+    }
+    $normalizedActualUrl = $actualUrl.Trim().TrimEnd('/')
+    $normalizedExpectedUrl = $extensionsUrl.Trim().TrimEnd('/')
+    if ($normalizedActualUrl -ne $normalizedExpectedUrl) {
+        throw "Браузер не открыл страницу расширений. Ожидался адрес '$extensionsUrl', фактически в адресной строке: '$actualUrl'. Автоматизация остановлена."
+    }
+    Write-InstallLog "Переход подтверждён адресной строкой: $actualUrl"
     $root = [System.Windows.Automation.AutomationElement]::FromHandle($window.Handle)
 
     $developerNames = @(
@@ -438,7 +418,7 @@ try {
     )
 
     $developer = $null
-    $deadline = (Get-Date).AddSeconds(25)
+    $deadline = (Get-Date).AddSeconds(8)
     while ((Get-Date) -lt $deadline -and -not $developer) {
         $root = [System.Windows.Automation.AutomationElement]::FromHandle($window.Handle)
         $developer = Find-NamedElement -Root $root -Names $developerNames -ControlType ([System.Windows.Automation.ControlType]::CheckBox)
@@ -448,10 +428,10 @@ try {
         if (-not $developer) {
             $developer = Find-NamedElement -Root $root -Names $developerNames
         }
-        if (-not $developer) {
-            $developer = Find-NamedElementInBrowserProcesses -ProcessNames $processNames -Names $developerNames
-        }
-        if (-not $developer) { Start-Sleep -Milliseconds 500 }
+        if (-not $developer) { Start-Sleep -Milliseconds 350 }
+    }
+    if (-not $developer) {
+        $developer = Find-NamedElementInBrowserProcesses -ProcessNames $processNames -Names $developerNames
     }
 
     if (-not $developer) {
@@ -505,7 +485,7 @@ try {
     Write-InstallLog 'Кнопка загрузки расширения найдена; нажимаю один раз.'
     Invoke-UIElement -Element $loadButton
 
-    $dialog = Find-FolderPicker -BrowserProcessId $browserProcessId -BrowserHandle $browserHandle -KnownHandles $knownWindowHandles -TimeoutSeconds 25
+    $dialog = Find-FolderPicker -BrowserProcessId $browserProcessId -BrowserHandle $browserHandle -KnownHandles $knownWindowHandles -TimeoutSeconds 12
     $dialogHandle = [IntPtr]$dialog.Current.NativeWindowHandle
     if ($dialogHandle -eq [IntPtr]::Zero) {
         throw 'Окно выбора папки найдено, но Windows не предоставила его HWND.'
@@ -594,7 +574,7 @@ try {
     # A closed folder picker is not proof of installation. Confirm that the browser
     # actually exposes the extension card before reporting success.
     $installed = $false
-    $verifyDeadline = (Get-Date).AddSeconds(25)
+    $verifyDeadline = (Get-Date).AddSeconds(10)
     while ((Get-Date) -lt $verifyDeadline -and -not $installed) {
         $root = [System.Windows.Automation.AutomationElement]::FromHandle($window.Handle)
         $card = Find-NamedElement -Root $root -Names @($extensionDisplayName, 'Room Mute & Hide')
