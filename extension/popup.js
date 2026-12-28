@@ -19,7 +19,7 @@ function updateGingerToggle() {
   const enabled = currentSettings?.enabled !== false;
   const button = $('gingerToggle'), face = $('gingerFace');
   if (!button || !face) return;
-  face.src = enabled ? 'assets/ginger-off.webp' : 'assets/ginger-on.webp';
+  face.src = enabled ? 'assets/ginger-on.webp' : 'assets/ginger-off.webp';
   button.setAttribute('aria-pressed', String(enabled));
   button.setAttribute('aria-label', enabled ? texts.gingerEnabledLabel : texts.gingerDisabledLabel);
   $('gingerState').textContent = enabled ? texts.gingerEnabled : texts.gingerDisabled;

@@ -655,3 +655,13 @@ Inspect the latest workflow YAML and CRX3 builder after the latest commit, valid
 - Files changed: extension/popup.html, extension/popup.css, extension/popup.js, extension/i18n.js, extension/manifest.json, extension/assets/ginger-off.webp, extension/assets/ginger-on.webp, and this log.
 - Verification status: source syntax, image dimensions/paths, both-language labels, toggle state persistence wiring, package inclusion, and CI build must pass. Real popup rendering and click behavior still require browser runtime testing; CI alone does not establish those.
 - Prevention rule: keep the exact two-state image mapping stable (no tears = enabled; tears = disabled), make the face itself the toggle target, and never describe the browser runtime as tested without observing it.
+
+
+### UI-006 — correct the ginger face state mapping
+
+- User corrected the intended semantics: **no tears = extension OFF; tears = extension ON**.
+- Cause: UI-005 inverted the requested mapping when assigning the two existing exact image assets to the enabled state.
+- Correction: when the global setting is enabled, show `assets/ginger-on.webp` (tears); when disabled, show `assets/ginger-off.webp` (no tears). The face remains the click target and toggles the same persisted global `enabled` setting. Bump extension version to 1.3.6.
+- Observable symptom: the previous build displayed the no-tears face while enabled and the tears face while disabled.
+- Verification status: source mapping corrected; CI syntax/package build and artifact checks are required. Actual visual state and click persistence still require browser runtime confirmation.
+- Prevention rule: preserve the user's exact semantic mapping in code and tests: no tears = OFF; tears = ON. Do not reinterpret it.
