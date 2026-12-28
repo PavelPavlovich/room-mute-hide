@@ -145,12 +145,13 @@ jobs:
           }
           Write-Host "Manual-only browser navigation, prominent copy control, step-by-step folder selection, and GDI+ vector wizard checks passed."
 
-      - name: Verify warm guide, refresh instruction, and АнтиРыжий state icons
+      - name: Verify install guide, refresh instruction, and toolbar popup behavior
         shell: pwsh
         run: |
           $helper = Get-Content "installer/windows/InstallExtension.ps1" -Raw
           $guide = Get-Content "installer/browser-installer-template.html" -Raw
           $background = Get-Content "extension/background.js" -Raw
+          $manifest = Get-Content "extension/manifest.json" -Raw | ConvertFrom-Json
           foreach ($marker in @("Обновите страницу Whereby", "АнтиРыжий", "245,245,247", "0,122,255")) {
             if (-not $helper.Contains($marker)) { throw "Windows wizard is missing: $marker" }
           }
@@ -164,10 +165,13 @@ jobs:
           foreach ($asset in @("assets/anti-ryzhiy-on.svg", "assets/anti-ryzhiy-off.svg")) {
             if (-not (Test-Path $asset)) { throw "Missing state icon source: $asset" }
           }
-          if (-not $background.Contains("api.action.setIcon") -or -not $background.Contains("changes.enabled")) {
-            throw "Toolbar icon state is not synchronized with the enabled setting."
+          if ($manifest.action.default_popup -ne "popup.html" -or $manifest.permissions -contains "contextMenus") {
+            throw "Clicking the toolbar icon must open popup.html; contextMenus is not a substitute."
           }
-          Write-Host "Extension-matched neutral palette, copyable browser URL, Whereby refresh, exact brand spelling, and state icon checks passed."
+          foreach ($forbidden in @("api.action.onClicked", "api.action.setIcon", "api.contextMenus")) {
+            if ($background.Contains($forbidden)) { throw "Toolbar icon must not toggle enabled state or change its icon: $forbidden" }
+          }
+          Write-Host "Install guide, copyable browser URL, Whereby refresh, and normal toolbar popup behavior checks passed."
 
       - name: Review installer regression history and encoding
         shell: pwsh

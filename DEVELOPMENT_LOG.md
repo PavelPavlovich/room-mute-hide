@@ -1104,3 +1104,22 @@ Inspect the latest workflow YAML and CRX3 builder after the latest commit, valid
 - Correction: changed the new assertion to use the exact Settings and Language section class strings and validate their order.
 - Verification status: validator and this chronological failure record updated together; a new complete CI run is required. Run #249 has no usable artifacts.
 - Prevention rule: use the exact class selectors from the current HTML and avoid duplicating a second, weaker selector when an existing canonical section-order check is already present.
+
+
+### BUILD-UI020-003 — update the Windows workflow's obsolete toolbar-toggle assertion
+
+- Assistant-introduced CI failure: run #250 (ID 52260735400), commit `e3c2f73ab2d3099d473b9545db007bec6260ed1a`.
+- Observable symptom: browser package validation and packaging passed, but the Windows job stopped at `Verify warm guide, refresh instruction, and АнтиРыжий state icons`; installer checks and compilation were skipped.
+- Exact cause: the workflow still required `api.action.setIcon` and `changes.enabled`, even though the user explicitly requested restoring the popup and removing toolbar enable/disable behavior.
+- Correction: changed the Windows regression gate to require `manifest.action.default_popup = popup.html`, reject the unused contextMenus permission and reject background toolbar click, dynamic icon, or context-menu handlers. Preserved static asset existence checks.
+- Verification status: workflow and failure record updated together; a new complete CI run is required. Run #250 has no Windows installer artifact.
+- Prevention rule: search both Python source validators and platform-specific workflow assertions when changing toolbar behavior; the Windows job must test the same popup contract as source validation.
+
+### TOOLING-ASSISTANT-001 — restore the repository tree after an incomplete Git tree update
+
+- Assistant-introduced repository update error during UI-020: the first Git tree creation omitted the base tree SHA and briefly pointed the feature branch at a tree containing only five edited files.
+- Observable symptom: the temporary branch head did not contain the rest of the repository. No build was started from that temporary head and no release or merge occurred.
+- Exact cause: created a new root tree instead of applying the five file updates on top of the existing commit tree.
+- Correction: immediately reconstructed the complete tree using the original parent commit's tree SHA, committed the five intended file updates on top of the full repository, and advanced the branch with an expected-head check. The next PR workflow checked out and validated the complete repository, confirming the full tree was restored.
+- Verification status: branch restored; run #250 validated the source and produced browser packages. Windows job later exposed a separate stale workflow assertion, recorded above.
+- Prevention rule: every partial Git tree update must specify the verified base tree SHA from the exact parent commit; inspect the resulting commit's changed-file list before advancing a branch.
