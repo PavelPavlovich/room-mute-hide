@@ -48,6 +48,9 @@ public static class RoomMuteHideWindowApi
 
     [DllImport("user32.dll")]
     public static extern uint GetWindowThreadProcessId(IntPtr hWnd, out uint processId);
+
+    [DllImport("user32.dll")]
+    public static extern bool IsWindow(IntPtr hWnd);
 }
 '@
     }
@@ -189,28 +192,58 @@ function Focus-BrowserWindow {
     }
 }
 
+function Get-TopLevelWindowHandles {
+    $result = @()
+    $windows = [System.Windows.Automation.AutomationElement]::RootElement.FindAll(
+        [System.Windows.Automation.TreeScope]::Children,
+        [System.Windows.Automation.Condition]::TrueCondition
+    )
+    foreach ($candidate in $windows) {
+        try {
+            $handle = [int]$candidate.Current.NativeWindowHandle
+            if ($handle -ne 0) { $result += $handle }
+        }
+        catch {}
+    }
+    return ,$result
+}
+
 function Find-FolderPicker {
-    param([int]$TimeoutSeconds = 20)
+    param(
+        [int]$BrowserProcessId,
+        [IntPtr]$BrowserHandle,
+        [int[]]$KnownHandles = @(),
+        [int]$TimeoutSeconds = 25
+    )
 
     $deadline = (Get-Date).AddSeconds($TimeoutSeconds)
     $titlePattern = '(?i)(select|choose|browse).*(folder|directory|extension)|folder.*(select|browse)|browse for folder|выберите.*(папк|каталог)|выбор.*(папк|каталог)|папка расширения'
-
     while ((Get-Date) -lt $deadline) {
         $windows = [System.Windows.Automation.AutomationElement]::RootElement.FindAll(
             [System.Windows.Automation.TreeScope]::Children,
             [System.Windows.Automation.Condition]::TrueCondition
         )
-
-        foreach ($window in $windows) {
+        $foreground = [RoomMuteHideWindowApi]::GetForegroundWindow()
+        foreach ($candidate in $windows) {
             try {
-                if ($window.Current.Name -match $titlePattern) {
-                    return $window
+                $handle = [int]$candidate.Current.NativeWindowHandle
+                $pid = [int]$candidate.Current.ProcessId
+                $className = [string]$candidate.Current.ClassName
+                $title = [string]$candidate.Current.Name
+                if ($handle -eq 0 -or $handle -eq [int]$BrowserHandle) { continue }
+
+                $isNew = $KnownHandles -notcontains $handle
+                $titleMatch = ($title -match $titlePattern)
+                $nativeDialogMatch = ($isNew -and $pid -eq $BrowserProcessId -and $className -eq '#32770')
+                $foregroundDialogMatch = ($isNew -and $foreground -eq [IntPtr]$handle -and $className -match '(?i)(#32770|dialog|window)')
+                if ($titleMatch -or $nativeDialogMatch -or $foregroundDialogMatch) {
+                    Write-InstallLog ("Диалог-кандидат: title='$title'; class='$className'; pid=$pid; hwnd=$handle; new=$isNew; foreground=$($foreground -eq [IntPtr]$handle)")
+                    return $candidate
                 }
             }
             catch {}
         }
-
-        Start-Sleep -Milliseconds 300
+        Start-Sleep -Milliseconds 250
     }
 
     $topWindows = [System.Windows.Automation.AutomationElement]::RootElement.FindAll(
@@ -220,14 +253,13 @@ function Find-FolderPicker {
     $names = @()
     foreach ($candidate in $topWindows) {
         try {
-            $names += ("'{0}' (class={1}, pid={2})" -f $candidate.Current.Name, $candidate.Current.ClassName, $candidate.Current.ProcessId)
+            $names += ("'{0}' (class={1}, pid={2}, hwnd={3})" -f $candidate.Current.Name, $candidate.Current.ClassName, $candidate.Current.ProcessId, $candidate.Current.NativeWindowHandle)
         }
         catch {}
     }
     Write-InstallLog ("Окна верхнего уровня при поиске диалога: " + ($names -join '; '))
-    throw 'Не удалось распознать системный диалог выбора папки. Список доступных окон записан в журнал.'
+    throw 'После нажатия «Загрузить распакованное» не появилось распознаваемое новое окно выбора папки.'
 }
-
 try {
     Write-InstallLog 'Инициализация завершена; проверка браузера и пакета.'
     if (-not (Test-Path -LiteralPath $BrowserExe -PathType Leaf)) {
@@ -351,36 +383,94 @@ try {
     Write-InstallLog 'Кнопка загрузки расширения найдена; нажимаю.'
     Invoke-UIElement -Element $loadButton
 
-    $dialog = Find-FolderPicker -TimeoutSeconds 20
-    Write-InstallLog "Системный диалог выбора папки найден: $($dialog.Current.Name)"
-    $dialog.SetFocus()
-    Start-Sleep -Milliseconds 250
+    # Snapshot top-level windows before opening the native picker. This lets us
+    # distinguish the browser-owned folder dialog from unrelated desktop windows.
+    $knownWindowHandles = @(Get-TopLevelWindowHandles)
+    $browserProcessId = [int]$window.ProcessId
+    $browserHandle = [IntPtr]$window.Handle
 
-    # Clipboard paste avoids SendKeys interpreting characters such as %, + or braces
-    # in a Windows username or installation path as keyboard modifiers.
+    Write-InstallLog 'Кнопка загрузки расширения найдена; нажимаю.'
+    Invoke-UIElement -Element $loadButton
+
+    $dialog = Find-FolderPicker -BrowserProcessId $browserProcessId -BrowserHandle $browserHandle -KnownHandles $knownWindowHandles -TimeoutSeconds 25
+    $dialogHandle = [IntPtr]$dialog.Current.NativeWindowHandle
+    if ($dialogHandle -eq [IntPtr]::Zero) {
+        throw 'Окно выбора папки найдено, но Windows не предоставила его HWND.'
+    }
+
+    # Never type into the desktop based only on SetFocus(). Confirm the native
+    # picker itself is the foreground window before every keyboard operation.
+    [void][RoomMuteHideWindowApi]::ShowWindowAsync($dialogHandle, 9)
+    [void][RoomMuteHideWindowApi]::SetForegroundWindow($dialogHandle)
+    try { $dialog.SetFocus() } catch {}
+    Start-Sleep -Milliseconds 350
+    if ([RoomMuteHideWindowApi]::GetForegroundWindow() -ne $dialogHandle) {
+        throw 'Окно выбора папки найдено, но не стало активным. Ввод остановлен, чтобы не отправить путь в другое приложение.'
+    }
+    Write-InstallLog "Диалог выбора папки активен: '$($dialog.Current.Name)'; HWND=$dialogHandle"
+
+    # Ctrl+L focuses the location field in the Windows folder picker. Clipboard
+    # paste preserves special characters in the installation path.
     [System.Windows.Forms.Clipboard]::SetText($ExtensionPath)
+    if ([RoomMuteHideWindowApi]::GetForegroundWindow() -ne $dialogHandle) {
+        throw 'Фокус окна выбора папки потерян перед вводом пути.'
+    }
     [System.Windows.Forms.SendKeys]::SendWait('^l')
-    Start-Sleep -Milliseconds 250
+    Start-Sleep -Milliseconds 200
+    if ([RoomMuteHideWindowApi]::GetForegroundWindow() -ne $dialogHandle) {
+        throw 'Фокус окна выбора папки потерян перед вставкой пути.'
+    }
     [System.Windows.Forms.SendKeys]::SendWait('^v')
     Start-Sleep -Milliseconds 250
+    if ([RoomMuteHideWindowApi]::GetForegroundWindow() -ne $dialogHandle) {
+        throw 'Фокус окна выбора папки потерян до перехода по пути.'
+    }
     [System.Windows.Forms.SendKeys]::SendWait('{ENTER}')
-    Start-Sleep -Seconds 1
+    Start-Sleep -Seconds 2
 
+    if (-not [RoomMuteHideWindowApi]::IsWindow($dialogHandle)) {
+        throw 'Окно выбора папки закрылось при переходе по пути. Невозможно подтвердить, что выбрана нужная папка.'
+    }
+    if ([RoomMuteHideWindowApi]::GetForegroundWindow() -ne $dialogHandle) {
+        throw 'После перехода по пути окно выбора папки потеряло фокус. Подтверждение остановлено.'
+    }
+
+    $dialog = [System.Windows.Automation.AutomationElement]::FromHandle($dialogHandle)
     $selectNames = @(
         'Select Folder',
         'Select folder',
+        'Select directory',
+        'Choose Folder',
         'Выбрать папку',
         'Выбрать каталог',
+        'Выбрать папку расширения',
         'Открыть'
     )
-    $selectButton = Find-NamedElement -Root $dialog -Names $selectNames -ControlType ([System.Windows.Automation.ControlType]::Button)
-    if ($selectButton) {
-        Invoke-UIElement -Element $selectButton
+    $selectButton = $null
+    $buttonDeadline = (Get-Date).AddSeconds(8)
+    while ((Get-Date) -lt $buttonDeadline -and -not $selectButton) {
+        $selectButton = Find-NamedElement -Root $dialog -Names $selectNames -ControlType ([System.Windows.Automation.ControlType]::Button)
+        if (-not $selectButton) { Start-Sleep -Milliseconds 300 }
+    }
+    if (-not $selectButton) {
+        Write-InstallLog 'Кнопка финального подтверждения не представлена в UI Automation; диалог оставлен открытым для ручного нажатия.'
     }
     else {
-        # In some Windows folder pickers Enter confirms the current folder.
-        [System.Windows.Forms.SendKeys]::SendWait('{ENTER}')
+        Write-InstallLog ("Путь вставлен. Кнопка финального подтверждения найдена: '$($selectButton.Current.Name)'. Ожидаю нажатия пользователем.")
     }
+
+    # The user performs exactly one final confirmation click in the browser-owned
+    # picker. Do not synthesize Enter/click here: that previously risked sending a
+    # second Enter to the browser after the dialog had already closed.
+    $confirmDeadline = (Get-Date).AddSeconds(120)
+    while ((Get-Date) -lt $confirmDeadline -and [RoomMuteHideWindowApi]::IsWindow($dialogHandle)) {
+        Start-Sleep -Milliseconds 250
+    }
+    if ([RoomMuteHideWindowApi]::IsWindow($dialogHandle)) {
+        throw 'Окно выбора папки осталось открытым. Подтверди выбор папки в самом окне; автоматизация не будет нажимать кнопку за тебя.'
+    }
+    Write-InstallLog 'Пользователь подтвердил выбор папки; окно выбора закрылось.'
+
 
     # Leave the browser visible on its extensions page; do not replace the requested
     # browser workflow with a success/instruction popup.
