@@ -13,6 +13,13 @@ If the extensions page does not open automatically, press **Ctrl+L**, paste the 
 ## Google Chrome
 
 ![Google Chrome installation diagram](illustrations/chrome.svg)
+> **STEP 1 · KEYBOARD — OPEN THE EXTENSIONS PAGE**  
+> Press <kbd>Ctrl</kbd> + <kbd>L</kbd> → paste the address below (<kbd>Ctrl</kbd> + <kbd>V</kbd>) → press <kbd>Enter</kbd>.  
+>  
+> **ADDRESS TO PASTE:** `chrome://extensions/`  
+>  
+> **THEN USE THE MOUSE:** turn on Developer mode, click the load button, and select the folder or file.
+
 1. Open Chrome.
 2. Enter `chrome://extensions/` in the address bar and press Enter.
 3. Turn on **Developer mode** in the top-right corner.
@@ -22,6 +29,13 @@ If the extensions page does not open automatically, press **Ctrl+L**, paste the 
 ## Microsoft Edge
 
 ![Microsoft Edge installation diagram](illustrations/edge.svg)
+> **STEP 1 · KEYBOARD — OPEN THE EXTENSIONS PAGE**  
+> Press <kbd>Ctrl</kbd> + <kbd>L</kbd> → paste the address below (<kbd>Ctrl</kbd> + <kbd>V</kbd>) → press <kbd>Enter</kbd>.  
+>  
+> **ADDRESS TO PASTE:** `edge://extensions/`  
+>  
+> **THEN USE THE MOUSE:** turn on Developer mode, click the load button, and select the folder or file.
+
 1. Open Edge.
 2. Enter `edge://extensions/` and press Enter.
 3. Turn on **Developer mode** in the left sidebar.
@@ -31,6 +45,13 @@ If the extensions page does not open automatically, press **Ctrl+L**, paste the 
 ## Brave
 
 ![Brave installation diagram](illustrations/brave.svg)
+> **STEP 1 · KEYBOARD — OPEN THE EXTENSIONS PAGE**  
+> Press <kbd>Ctrl</kbd> + <kbd>L</kbd> → paste the address below (<kbd>Ctrl</kbd> + <kbd>V</kbd>) → press <kbd>Enter</kbd>.  
+>  
+> **ADDRESS TO PASTE:** `brave://extensions/`  
+>  
+> **THEN USE THE MOUSE:** turn on Developer mode, click the load button, and select the folder or file.
+
 1. Open Brave.
 2. Enter `brave://extensions/` and press Enter.
 3. Turn on **Developer mode** in the top-right corner.
@@ -40,6 +61,13 @@ If the extensions page does not open automatically, press **Ctrl+L**, paste the 
 ## Opera
 
 ![Opera installation diagram](illustrations/opera.svg)
+> **STEP 1 · KEYBOARD — OPEN THE EXTENSIONS PAGE**  
+> Press <kbd>Ctrl</kbd> + <kbd>L</kbd> → paste the address below (<kbd>Ctrl</kbd> + <kbd>V</kbd>) → press <kbd>Enter</kbd>.  
+>  
+> **ADDRESS TO PASTE:** `opera://extensions/`  
+>  
+> **THEN USE THE MOUSE:** turn on Developer mode, click the load button, and select the folder or file.
+
 1. Open Opera.
 2. Enter `opera://extensions/` and press Enter.
 3. Turn on **Developer mode** in the top-right corner.
@@ -49,6 +77,13 @@ If the extensions page does not open automatically, press **Ctrl+L**, paste the 
 ## Vivaldi
 
 ![Vivaldi installation diagram](illustrations/vivaldi.svg)
+> **STEP 1 · KEYBOARD — OPEN THE EXTENSIONS PAGE**  
+> Press <kbd>Ctrl</kbd> + <kbd>L</kbd> → paste the address below (<kbd>Ctrl</kbd> + <kbd>V</kbd>) → press <kbd>Enter</kbd>.  
+>  
+> **ADDRESS TO PASTE:** `vivaldi://extensions/`  
+>  
+> **THEN USE THE MOUSE:** turn on Developer mode, click the load button, and select the folder or file.
+
 1. Open Vivaldi Menu → **Tools** → **Extensions**, or enter `vivaldi://extensions/`.
 2. Turn on **Developer mode** in the top-right corner.
 3. Click **Load unpacked**.
@@ -57,6 +92,13 @@ If the extensions page does not open automatically, press **Ctrl+L**, paste the 
 ## Yandex Browser
 
 ![Yandex Browser installation diagram](illustrations/yandex.svg)
+> **STEP 1 · KEYBOARD — OPEN THE EXTENSIONS PAGE**  
+> Press <kbd>Ctrl</kbd> + <kbd>L</kbd> → paste the address below (<kbd>Ctrl</kbd> + <kbd>V</kbd>) → press <kbd>Enter</kbd>.  
+>  
+> **ADDRESS TO PASTE:** `browser://extensions/`  
+>  
+> **THEN USE THE MOUSE:** turn on Developer mode, click the load button, and select the folder or file.
+
 1. Open Yandex Browser.
 2. Enter `browser://extensions/` and press Enter.
 3. Turn on **Developer mode** in the top-right corner.
@@ -66,6 +108,13 @@ If the extensions page does not open automatically, press **Ctrl+L**, paste the 
 ## Mozilla Firefox
 
 ![Mozilla Firefox installation diagram](illustrations/firefox.svg)
+> **STEP 1 · KEYBOARD — OPEN THE EXTENSIONS PAGE**  
+> Press <kbd>Ctrl</kbd> + <kbd>L</kbd> → paste the address below (<kbd>Ctrl</kbd> + <kbd>V</kbd>) → press <kbd>Enter</kbd>.  
+>  
+> **ADDRESS TO PASTE:** `about:debugging#/runtime/this-firefox`  
+>  
+> **THEN USE THE MOUSE:** turn on Developer mode, click the load button, and select the folder or file.
+
 1. Open Firefox.
 2. Enter `about:debugging#/runtime/this-firefox` and press Enter.
 3. Select **This Firefox** in the left menu.
