@@ -22,6 +22,9 @@ ArchitecturesInstallIn64BitMode=x64
 Name: "russian"; MessagesFile: "compiler:Languages\Russian.isl"
 Name: "english"; MessagesFile: "compiler:Default.isl"
 
+[InstallDelete]
+Type: filesandordirs; Name: "{app}\extension"
+
 [Files]
 Source: "..\..\installer-payload\chrome\*"; DestDir: "{app}\extension"; Flags: ignoreversion recursesubdirs createallsubdirs; Check: IsBrowserSelected('chrome')
 Source: "..\..\installer-payload\edge\*"; DestDir: "{app}\extension"; Flags: ignoreversion recursesubdirs createallsubdirs; Check: IsBrowserSelected('edge')
@@ -37,6 +40,25 @@ var
   BrowserPaths: TArrayOfString;
   SelectedBrowser: String;
   SelectedBrowserExe: String;
+  ExistingInstall: Boolean;
+
+function ExistingFile(Path: String): String;
+begin
+  Result := '';
+  if FileExists(Path) then Result := Path;
+end;
+
+function RegistryAppPath(ExeName: String): String;
+var
+  Candidate: String;
+  Key: String;
+begin
+  Result := '';
+  Key := 'Software\Microsoft\Windows\CurrentVersion\App Paths\' + ExeName;
+  if RegQueryStringValue(HKCU, Key, '', Candidate) and FileExists(Candidate) then Result := Candidate;
+  if (Result = '') and RegQueryStringValue(HKLM, Key, '', Candidate) and FileExists(Candidate) then Result := Candidate;
+  if (Result = '') and RegQueryStringValue(HKLM32, Key, '', Candidate) and FileExists(Candidate) then Result := Candidate;
+end;
 
 function FindBrowserPath(Key: String): String;
 var
@@ -51,51 +73,41 @@ begin
   PF86 := ExpandConstant('{autopf32}');
 
   if Key = 'chrome' then begin
-    if RegQueryStringValue(HKCU, 'Software\Microsoft\Windows\CurrentVersion\App Paths\chrome.exe', '', Candidate) then Result := Candidate;
-    if (Result = '') and RegQueryStringValue(HKLM, 'Software\Microsoft\Windows\CurrentVersion\App Paths\chrome.exe', '', Candidate) then Result := Candidate;
-    if Result = '' then begin
-      Candidate := Local + '\Google\Chrome\Application\chrome.exe';
-      if FileExists(Candidate) then Result := Candidate;
-      Candidate := PF + '\Google\Chrome\Application\chrome.exe';
-      if (Result = '') and FileExists(Candidate) then Result := Candidate;
-    end;
+    Result := RegistryAppPath('chrome.exe');
+    if Result = '' then Result := ExistingFile(Local + '\Google\Chrome\Application\chrome.exe');
+    if Result = '' then Result := ExistingFile(PF + '\Google\Chrome\Application\chrome.exe');
+    if Result = '' then Result := ExistingFile(PF86 + '\Google\Chrome\Application\chrome.exe');
   end else if Key = 'edge' then begin
-    if RegQueryStringValue(HKCU, 'Software\Microsoft\Windows\CurrentVersion\App Paths\msedge.exe', '', Candidate) then Result := Candidate;
-    if (Result = '') and RegQueryStringValue(HKLM, 'Software\Microsoft\Windows\CurrentVersion\App Paths\msedge.exe', '', Candidate) then Result := Candidate;
-    if Result = '' then begin
-      Candidate := PF + '\Microsoft\Edge\Application\msedge.exe';
-      if FileExists(Candidate) then Result := Candidate;
-      Candidate := PF86 + '\Microsoft\Edge\Application\msedge.exe';
-      if (Result = '') and FileExists(Candidate) then Result := Candidate;
-    end;
+    Result := RegistryAppPath('msedge.exe');
+    if Result = '' then Result := ExistingFile(PF + '\Microsoft\Edge\Application\msedge.exe');
+    if Result = '' then Result := ExistingFile(PF86 + '\Microsoft\Edge\Application\msedge.exe');
+    if Result = '' then Result := ExistingFile(Local + '\Microsoft\Edge\Application\msedge.exe');
   end else if Key = 'brave' then begin
-    if RegQueryStringValue(HKCU, 'Software\Microsoft\Windows\CurrentVersion\App Paths\brave.exe', '', Candidate) then Result := Candidate;
-    if (Result = '') and RegQueryStringValue(HKLM, 'Software\Microsoft\Windows\CurrentVersion\App Paths\brave.exe', '', Candidate) then Result := Candidate;
-    if Result = '' then begin
-      Candidate := Local + '\BraveSoftware\Brave-Browser\Application\brave.exe';
-      if FileExists(Candidate) then Result := Candidate;
-      Candidate := PF + '\BraveSoftware\Brave-Browser\Application\brave.exe';
-      if (Result = '') and FileExists(Candidate) then Result := Candidate;
-    end;
+    Result := RegistryAppPath('brave.exe');
+    if Result = '' then Result := ExistingFile(Local + '\BraveSoftware\Brave-Browser\Application\brave.exe');
+    if Result = '' then Result := ExistingFile(PF + '\BraveSoftware\Brave-Browser\Application\brave.exe');
+    if Result = '' then Result := ExistingFile(PF86 + '\BraveSoftware\Brave-Browser\Application\brave.exe');
   end else if Key = 'opera' then begin
-    Candidate := Local + '\Programs\Opera\opera.exe';
-    if FileExists(Candidate) then Result := Candidate;
-    Candidate := PF + '\Opera\launcher.exe';
-    if (Result = '') and FileExists(Candidate) then Result := Candidate;
+    Result := RegistryAppPath('launcher.exe');
+    if Result = '' then Result := ExistingFile(Local + '\Programs\Opera\launcher.exe');
+    if Result = '' then Result := ExistingFile(Local + '\Programs\Opera\opera.exe');
+    if Result = '' then Result := ExistingFile(PF + '\Opera\launcher.exe');
+    if Result = '' then Result := ExistingFile(PF86 + '\Opera\launcher.exe');
+    if Result = '' then Result := ExistingFile(Local + '\Programs\Opera GX\launcher.exe');
+    if Result = '' then Result := ExistingFile(PF + '\Opera GX\launcher.exe');
   end else if Key = 'vivaldi' then begin
-    Candidate := Local + '\Vivaldi\Application\vivaldi.exe';
-    if FileExists(Candidate) then Result := Candidate;
-    Candidate := PF + '\Vivaldi\Application\vivaldi.exe';
-    if (Result = '') and FileExists(Candidate) then Result := Candidate;
+    Result := RegistryAppPath('vivaldi.exe');
+    if Result = '' then Result := ExistingFile(Local + '\Vivaldi\Application\vivaldi.exe');
+    if Result = '' then Result := ExistingFile(Local + '\Programs\Vivaldi\Application\vivaldi.exe');
+    if Result = '' then Result := ExistingFile(PF + '\Vivaldi\Application\vivaldi.exe');
+    if Result = '' then Result := ExistingFile(PF86 + '\Vivaldi\Application\vivaldi.exe');
   end else if Key = 'yandex' then begin
-    Candidate := Local + '\Yandex\YandexBrowser\Application\browser.exe';
-    if FileExists(Candidate) then Result := Candidate;
-    Candidate := Local + '\YandexBrowser\Application\browser.exe';
-    if (Result = '') and FileExists(Candidate) then Result := Candidate;
-    Candidate := PF + '\Yandex\YandexBrowser\Application\browser.exe';
-    if (Result = '') and FileExists(Candidate) then Result := Candidate;
-    if Result = '' then
-      if RegQueryStringValue(HKCU, 'Software\Microsoft\Windows\CurrentVersion\App Paths\browser.exe', '', Candidate) then Result := Candidate;
+    Result := RegistryAppPath('browser.exe');
+    if Result = '' then Result := ExistingFile(Local + '\Yandex\YandexBrowser\Application\browser.exe');
+    if Result = '' then Result := ExistingFile(Local + '\Programs\Yandex\YandexBrowser\Application\browser.exe');
+    if Result = '' then Result := ExistingFile(Local + '\YandexBrowser\Application\browser.exe');
+    if Result = '' then Result := ExistingFile(PF + '\Yandex\YandexBrowser\Application\browser.exe');
+    if Result = '' then Result := ExistingFile(PF86 + '\Yandex\YandexBrowser\Application\browser.exe');
   end;
 end;
 
@@ -116,20 +128,31 @@ begin
 end;
 
 procedure InitializeWizard;
+var
+  Description: String;
 begin
+  ExistingInstall := FileExists(ExpandConstant('{app}\extension\manifest.json'));
   BrowserPage := CreateInputOptionPage(wpSelectDir,
     'Выбор браузера',
     'Выберите браузер, в который нужно установить Room Mute & Hide.',
-    'Установщик автоматически нашёл следующие браузеры на этом компьютере:',
+    'Установщик проверяет реестр Windows и стандартные каталоги установки. Обнаруженные браузеры:',
     True, False);
+
   AddDetectedBrowser('yandex', 'Яндекс Браузер');
   AddDetectedBrowser('chrome', 'Google Chrome');
   AddDetectedBrowser('edge', 'Microsoft Edge');
   AddDetectedBrowser('brave', 'Brave');
   AddDetectedBrowser('opera', 'Opera');
   AddDetectedBrowser('vivaldi', 'Vivaldi');
+
   if GetArrayLength(BrowserKeys) > 0 then
     BrowserPage.SelectedValueIndex := 0;
+
+  if ExistingInstall then
+    Description := 'Найдена ранее подготовленная папка расширения. При продолжении установщик обновит её файлы до версии ' + '{#AppVersion}' + '.'
+  else
+    Description := 'После выбора браузера установщик подготовит файлы расширения.';
+  BrowserPage.Description := Description;
 end;
 
 function NextButtonClick(CurPageID: Integer): Boolean;
@@ -137,11 +160,14 @@ begin
   Result := True;
   if (BrowserPage <> nil) and (CurPageID = BrowserPage.ID) then begin
     if GetArrayLength(BrowserKeys) = 0 then begin
-      MsgBox('Поддерживаемые Chromium-браузеры не обнаружены. Установите браузер и запустите установщик снова.', mbError, MB_OK);
+      MsgBox('Поддерживаемые Chromium-браузеры не обнаружены. Проверьте установку браузера или переустановите его в стандартный каталог.', mbError, MB_OK);
       Result := False;
     end else begin
       SelectedBrowser := BrowserKeys[BrowserPage.SelectedValueIndex];
       SelectedBrowserExe := BrowserPaths[BrowserPage.SelectedValueIndex];
+      if ExistingInstall then
+        Result := MsgBox('Обнаружена существующая установка Room Mute & Hide.' + #13#10 +
+          'Обновить файлы расширения до версии ' + '{#AppVersion}' + '?', mbConfirmation, MB_YESNO) = IDYES;
     end;
   end;
 end;
@@ -155,6 +181,7 @@ procedure CurStepChanged(CurStep: TSetupStep);
 var
   ErrorCode: Integer;
   PageUrl: String;
+  ActionText: String;
 begin
   if CurStep = ssPostInstall then begin
     PageUrl := 'chrome://extensions';
@@ -166,11 +193,17 @@ begin
 
     ShellExec('', SelectedBrowserExe, '--new-window "' + PageUrl + '"', '', SW_SHOWNORMAL, ewNoWait, ErrorCode);
     ShellExec('open', ExpandConstant('{app}\extension'), '', '', SW_SHOWNORMAL, ewNoWait, ErrorCode);
-    MsgBox('Файлы расширения подготовлены. Остался один обязательный шаг в браузере:' + #13#10 + #13#10 +
+
+    if ExistingInstall then
+      ActionText := 'Файлы расширения обновлены.'
+    else
+      ActionText := 'Файлы расширения подготовлены.';
+
+    MsgBox(ActionText + ' Остался один обязательный шаг в браузере:' + #13#10 + #13#10 +
       '1. Включите «Режим разработчика» на открывшейся странице.' + #13#10 +
       '2. Нажмите «Загрузить распакованное расширение».' + #13#10 +
       '3. Выберите открытую папку extension.' + #13#10 + #13#10 +
-      'Это ограничение безопасности браузеров; установщик не может выполнить этот шаг вместо вас.',
+      'Если расширение уже было загружено из этой папки, браузер применит обновлённые файлы после перезагрузки расширения или вкладки. Установщик не обходит защиту браузера.',
       mbInformation, MB_OK);
   end;
 end;
