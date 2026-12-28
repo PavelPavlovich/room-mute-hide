@@ -34,8 +34,19 @@ def main():
         raise SystemExit(f"Missing Firefox XPI package: {firefox_archive}")
     firefox_dir = PAYLOAD / "firefox"
     firefox_dir.mkdir()
-    shutil.copy2(firefox_archive, firefox_dir / firefox_archive.name)
-    print("Prepared Firefox XPI (unsigned; temporary loading only)")
+    signed_firefox = DIST / "room-mute-hide-firefox-signed.xpi"
+    if signed_firefox.is_file():
+        shutil.copy2(signed_firefox, firefox_dir / "room-mute-hide-firefox.xpi")
+        (firefox_dir / "firefox-signing-status.txt").write_text(
+            "SIGNED_BY_MOZILLA\\n", encoding="utf-8"
+        )
+        print("Prepared Mozilla-signed Firefox XPI for normal persistent installation")
+    else:
+        shutil.copy2(firefox_archive, firefox_dir / "room-mute-hide-firefox.xpi")
+        (firefox_dir / "firefox-signing-status.txt").write_text(
+            "UNSIGNED\\n", encoding="utf-8"
+        )
+        print("Prepared unsigned Firefox XPI; permanent installation requires AMO signing credentials")
 
     yandex_crx = DIST / "room-mute-hide-yandex.crx"
     if not yandex_crx.is_file():
