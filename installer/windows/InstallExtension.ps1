@@ -57,7 +57,7 @@ try {
  if(!$dev){throw "Не найден переключатель «Режим разработчика». Браузер мог изменить интерфейс или не предоставить его через UI Automation."}
  try {
   $state=$dev.GetCurrentPattern([System.Windows.Automation.TogglePattern]::Pattern).Current.ToggleState
-  if($state -ne[System.Windows.Automation.ToggleState]::On){ClickUI $dev}
+  if($state -ne [System.Windows.Automation.ToggleState]::On){ClickUI $dev}
  } catch {ClickUI $dev}
  Start-Sleep -Seconds 2
  $root=[System.Windows.Automation.AutomationElement]::FromHandle($w.P.MainWindowHandle)
