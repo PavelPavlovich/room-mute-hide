@@ -59,8 +59,11 @@
     }
   }
   if (state === "installed") {
-    $("title").textContent = "Обновление установлено";
-    $("message").textContent = "Room Mute & Hide обновлено до версии " + api.runtime.getManifest().version + ". Перезагрузите открытые вкладки Whereby.";
+    const firstInstall = params.get("reason") === "install";
+    $("title").textContent = firstInstall ? "Расширение установлено" : "Обновление установлено";
+    $("message").textContent = (firstInstall ? "Room Mute & Hide версии " : "Room Mute & Hide обновлено до версии ") +
+      api.runtime.getManifest().version + ". Перезагрузите открытые вкладки Whereby, чтобы расширение заработало.";
+    $("available").hidden = true;
     $("installed").hidden = false;
   } else {
     showAvailableUpdate();
