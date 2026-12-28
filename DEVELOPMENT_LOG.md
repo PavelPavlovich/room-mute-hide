@@ -108,3 +108,12 @@ This is the durable record of known bad builds, the cause found, and the commit 
 - Included the engine in Manifest V3 content scripts and the generated userscript pipeline.
 - Updated source validation to ensure the engine is actually loaded. Manifest version advanced to 1.3.0.
 - Verification boundary: CI syntax/packaging checks do not prove that the visual signature distinguishes real bot patterns in a live Whereby room. A visual mask can also match a legitimate participant with a similar image; observe-only is the default for this reason. Structural/behavioral detectors remain a later extension once stable distinguishing signals can be verified from the page's actual DOM/media behavior.
+
+
+### F-010 — first visual-mask CI fixture did not produce a sufficiently distinct negative sample
+
+- Affected validation run: [#100](https://github.com/PavelPavlovich/room-mute-hide/actions/runs/52211378316), commit `26e32432d2bc77259299a859b8acf35b18ffea10`.
+- Status: **DO NOT USE run #100 as verification of the visual-mask feature**; source validation stopped at the new negative-sample assertion before packaging.
+- Cause: the synthetic test's rotated hue sequence was not a sufficiently robust negative fixture in the CI test environment. This was a test-fixture defect; the failure did not establish a defect in the browser detector.
+- Correction: replace the rotated sequence with a uniform-color negative sample that differs from the spatially varied reference in five of six regions. Keep the positive identical-frame test and the unavailable-frame test.
+- The correction must pass a new CI run before the mask implementation is considered CI-verified.
