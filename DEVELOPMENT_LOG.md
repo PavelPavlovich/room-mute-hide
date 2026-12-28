@@ -665,3 +665,14 @@ Inspect the latest workflow YAML and CRX3 builder after the latest commit, valid
 - Observable symptom: the previous build displayed the no-tears face while enabled and the tears face while disabled.
 - Verification status: source mapping corrected; CI syntax/package build and artifact checks are required. Actual visual state and click persistence still require browser runtime confirmation.
 - Prevention rule: preserve the user's exact semantic mapping in code and tests: no tears = OFF; tears = ON. Do not reinterpret it.
+
+
+### INSTALLER-053 — prevent browser URL from being typed into the active web page
+
+- User observed that launching the installer caused the literal `browser://extensions/` to arrive as a message in the active ChatGPT conversation instead of being navigated to locally by the installer.
+- Root cause confirmed in `installer/windows/InstallExtension.ps1`: after already passing the extensions URL to the browser executable with `Start-Process`, the helper redundantly used desktop-level `SendKeys` (`Ctrl+L`, URL text, Enter) to navigate again. If focus changed between the foreground-window check and keystroke delivery, the URL was entered into the active page's text field. The user's observation is consistent with this unsafe second navigation path.
+- Correction: remove all synthetic keyboard input from browser navigation. The helper now relies exclusively on the URL argument passed directly to the selected browser executable (which forwards it to the running browser instance when applicable). Keep keyboard automation only for the native folder picker, where the script verifies the picker HWND is foreground before each keystroke.
+- Files changed: `installer/windows/InstallExtension.ps1`, `.github/workflows/build-extension.yml`, and this log.
+- Observable symptom addressed: launching the installer must not type `browser://extensions/` into ChatGPT, another web page, or any other active application; the URL must be opened by the browser process itself.
+- Verification status: source correction and CI guard added. A successful CI build is still required; actual Yandex runtime behavior must be confirmed on the installation machine. Do not claim runtime verification based on CI.
+- Prevention rule: never use desktop-level `SendKeys` to navigate a browser. Pass internal browser URLs as process arguments and reserve keyboard automation for a verified native dialog with foreground-window checks.
