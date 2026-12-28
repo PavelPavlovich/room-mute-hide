@@ -4,25 +4,11 @@
 
 The extension changes only what you see and hear in your browser. It does not affect other people in the room and is not affiliated with Whereby.
 
-## Install on Windows
+## Installation status
 
-Download and run the [Room Mute & Hide Setup](https://github.com/PavelPavlovich/room-mute-hide/releases/latest/download/Room-Mute-Hide-Setup.exe).
+**The current Windows EXE and browser ZIP files are development packages, not finished browser installers. Do not use them as a one-click installation/update solution.** The EXE only copies unpacked files and opens the browser's extension page; the user must still complete manual loading. This does not meet the intended installation experience.
 
-The setup program detects supported Chromium browsers, lets you choose one, prepares the extension files, opens that browser's extensions page, and opens the exact folder to load. One final browser confirmation is required: enable Developer mode, click **Load unpacked**, and select the opened `extension` folder. This confirmation is required by browser security; the setup program cannot bypass it.
-
-The setup currently supports:
-- Яндекс Браузер
-- Google Chrome
-- Microsoft Edge
-- Brave
-- Opera
-- Vivaldi
-
-You can run the setup again to prepare the extension for another detected browser.
-
-### Other installation options
-
-Individual browser packages and guided installers remain available in the [latest release](https://github.com/PavelPavlovich/room-mute-hide/releases/latest). Firefox is distributed separately as an unsigned XPI for temporary testing; permanent Firefox installation requires Mozilla signing.
+Browser-specific installation packages are being redesigned around each browser's supported distribution method: signed CRX3 where direct CRX installation is supported, official store distribution where required, and Mozilla-signed XPI for permanent Firefox installation. The replacement installer will be published only after the required signing and distribution steps are in place and the target-specific flows have been verified.
 
 ## What it does
 
