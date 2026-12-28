@@ -29,6 +29,14 @@ def main():
         if packaged_manifest.get("version") != version:
             raise SystemExit(f"{target}: package version does not match source manifest")
         print(f"Prepared {target}: {len(list(target_dir.rglob('*')))} entries")
+    firefox_archive = DIST / "room-mute-hide-firefox.xpi"
+    if not firefox_archive.is_file():
+        raise SystemExit(f"Missing Firefox XPI package: {firefox_archive}")
+    firefox_dir = PAYLOAD / "firefox"
+    firefox_dir.mkdir()
+    shutil.copy2(firefox_archive, firefox_dir / firefox_archive.name)
+    print("Prepared Firefox XPI (unsigned; temporary loading only)")
+
     include = ROOT / "installer" / "windows" / "version.issinc"
     include.write_text(f'#define AppVersion "{version}"\n', encoding="utf-8")
     print(f"Prepared Windows installer payload for {version}")
