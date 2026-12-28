@@ -24,7 +24,7 @@ function Write-InstallLog {
 }
 
 try {
-    Set-Content -LiteralPath $LogPath -Value ("[{0:yyyy-MM-dd HH:mm:ss.fff}] START" -f (Get-Date)) -Encoding UTF8
+    Write-InstallLog 'HELPER START'
     Write-InstallLog "Параметры: Browser=$Browser; BrowserExe=$BrowserExe; ExtensionPath=$ExtensionPath"
     Add-Type -AssemblyName System.Windows.Forms
     Add-Type -AssemblyName UIAutomationClient
