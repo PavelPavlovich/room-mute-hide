@@ -25,7 +25,7 @@ try {
  Write-InstallLog "Browser=$Browser; BrowserExe=$BrowserExe; ExtensionPath=$ExtensionPath"
  Add-Type -AssemblyName System.Windows.Forms
  Add-Type -AssemblyName System.Drawing
- if ($SelfTest) { Write-InstallLog 'SELF-TEST: PowerShell WinForms wizard dependencies loaded.'; exit 0 }
+ if ($SelfTest) { if ($PSVersionTable.PSVersion.Major -ne 5 -or $PSVersionTable.PSVersion.Minor -ne 1) { throw ('Self-test requires Windows PowerShell 5.1; found ' + $PSVersionTable.PSVersion) }; Write-InstallLog ('SELF-TEST: Windows PowerShell ' + $PSVersionTable.PSVersion + '; WinForms dependencies loaded.'); exit 0 }
  if (-not (Test-Path -LiteralPath $BrowserExe -PathType Leaf)) { throw "Исполняемый файл браузера не найден: $BrowserExe" }
  if (-not (Test-Path -LiteralPath $ExtensionPath -PathType Container)) { throw "Папка пакета расширения не найдена: $ExtensionPath" }
  $info=Get-BrowserInfo

@@ -167,26 +167,31 @@ jobs:
           }
           Write-Host "Desktop payload staging and browser-specific guided wizard source checks passed."
       - name: Test helper launch under Windows PowerShell 5.1
-        # Exercise the same cmd.exe redirection used by Inno Setup, including log sharing.
+        # Pass the same raw cmd.exe argument string used by Inno Setup; avoid PowerShell 7 native-argument re-quoting.
         shell: pwsh
         run: |
           $helper = (Resolve-Path "installer/windows/InstallExtension.ps1").Path
           $log = Join-Path (Split-Path $helper) "InstallExtension.log"
-          $powershell = Join-Path $env:WINDIR "System32/WindowsPowerShell/v1.0/powershell.exe"
           Remove-Item -LiteralPath $log -Force -ErrorAction SilentlyContinue
-          $command = '""{0}" -NoLogo -NoProfile -ExecutionPolicy Bypass -STA -File "{1}" -Browser "yandex" -BrowserExe "{2}" -ExtensionPath "{3}" -SelfTest >> "{4}" 2>&1"' -f $powershell, $helper, $env:ComSpec, (Get-Location).Path, $log
-          & $env:ComSpec /D /S /C $command
-          if ($LASTEXITCODE -ne 0) {
-            Get-Content -LiteralPath $log -ErrorAction SilentlyContinue
-            throw "Windows PowerShell 5.1 helper startup failed with exit code $LASTEXITCODE."
+          $command = '/D /S /C ""powershell.exe" -NoLogo -NoProfile -ExecutionPolicy Bypass -STA -File "' + $helper + '" -Browser "yandex" -BrowserExe "' + $env:ComSpec + '" -ExtensionPath "' + (Get-Location).Path + '" -SelfTest >> "' + $log + '" 2>&1"'
+          $psi = New-Object System.Diagnostics.ProcessStartInfo
+          $psi.FileName = $env:ComSpec
+          $psi.Arguments = $command
+          $psi.WorkingDirectory = (Get-Location).Path
+          $psi.UseShellExecute = $false
+          $process = [System.Diagnostics.Process]::Start($psi)
+          $process.WaitForExit()
+          if ($process.ExitCode -ne 0) {
+            $content = Get-Content -LiteralPath $log -Raw -ErrorAction SilentlyContinue
+            if ($content) { Write-Host $content }
+            throw "Windows PowerShell 5.1 helper startup failed with exit code $($process.ExitCode)."
           }
-          $content = Get-Content -LiteralPath $log -Raw
-          if ($content -notmatch "HELPER START" -or $content -notmatch "SELF-TEST: Windows PowerShell startup") {
-            throw "Helper startup markers are missing from the shared installer log. Log: $content"
+          $content = Get-Content -LiteralPath $log -Raw -ErrorAction SilentlyContinue
+          if ($content -notmatch "HELPER START" -or $content -notmatch "SELF-TEST: Windows PowerShell 5.1") {
+            throw "Windows PowerShell 5.1 startup markers are missing or incorrect. Log: $content"
           }
           Remove-Item -LiteralPath $log -Force
-          Write-Host "Windows PowerShell 5.1 helper startup and shared-log redirection passed."
-
+          Write-Host "Windows PowerShell 5.1 helper startup and Inno-compatible cmd.exe logging passed."
       - name: Verify uninstall removes runtime log
         shell: pwsh
         run: |

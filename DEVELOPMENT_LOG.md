@@ -709,3 +709,16 @@ Inspect the latest workflow YAML and CRX3 builder after the latest commit, valid
 - Observable symptom addressed: the helper must parse and launch under the actual Windows PowerShell 5.1 runtime used by the installer, with Russian text intact.
 - Verification status: source encoding and CI regression guard have been corrected in this commit. The next CI run must pass the preflight, Windows PowerShell 5.1 self-test, uninstall-log check, Inno Setup compilation, and Windows artifact upload. No real browser installation has been performed by CI; cross-browser runtime testing remains the user's next test.
 - Prevention rule: before every installer change or build, read the latest `DEVELOPMENT_LOG.md` failure entries and inspect the corresponding current GitHub source/workflow. Check encoding explicitly, test scripts under Windows PowerShell 5.1 (not only PowerShell 7), and make CI enforce known regression-prevention rules before compiling or publishing any artifact. Never treat a successful source-only check as a successful installer build.
+
+
+### INSTALLER-056 — correct the Windows PowerShell 5.1 CI launch test
+
+- Failure observed in CI run 195 (workflow run 52238852624): browser packages built successfully, but the Windows installer job failed in “Test helper launch under Windows PowerShell 5.1”; no Windows setup executable was produced.
+- Root causes confirmed by reviewing the failed job log and the exact Inno Setup invocation:
+  1. The CI test invoked `cmd.exe` as a native command with separately bound PowerShell arguments. PowerShell 7 re-serializes native arguments, so the test did not reliably pass the raw `/D /S /C` command line that Inno Setup supplies through `ShellExec`. The redirected helper log was empty, and the test failed before it could inspect startup output.
+  2. The workflow expected the marker `SELF-TEST: Windows PowerShell startup`, but the helper emitted a different marker (`SELF-TEST: PowerShell WinForms wizard dependencies loaded.`). The expected and actual strings could never match.
+- Correction: build a `ProcessStartInfo` for `cmd.exe` and assign the exact raw command-line string to its `Arguments` property, matching the Inno Setup quoting/redirection form without PowerShell 7 argument re-quoting. Make the helper self-test explicitly require Windows PowerShell 5.1 and emit a stable version-specific marker; make CI assert that exact marker. Print the captured log on process failure.
+- Files changed: `installer/windows/InstallExtension.ps1`, `.github/workflows/build-extension.yml`, and this log.
+- Observable symptom addressed: CI must exercise the helper under the actual Windows PowerShell 5.1 executable, capture its shared log, and fail with the real helper output if startup fails.
+- Verification status: source correction committed; CI run must pass this test, uninstall-log validation, Inno Setup compilation, and Windows artifact upload before the installer is considered ready. No real browser installation has been performed by CI.
+- Prevention rule: when testing an Inno Setup `cmd.exe /C` invocation from PowerShell, pass the raw command line through `ProcessStartInfo.Arguments` rather than relying on PowerShell native-argument serialization. Keep CI marker strings identical to the helper's emitted text and test the actual required PowerShell version.
