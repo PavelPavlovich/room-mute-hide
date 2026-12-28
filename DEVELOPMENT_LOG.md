@@ -1123,3 +1123,13 @@ Inspect the latest workflow YAML and CRX3 builder after the latest commit, valid
 - Correction: immediately reconstructed the complete tree using the original parent commit's tree SHA, committed the five intended file updates on top of the full repository, and advanced the branch with an expected-head check. The next PR workflow checked out and validated the complete repository, confirming the full tree was restored.
 - Verification status: branch restored; run #250 validated the source and produced browser packages. Windows job later exposed a separate stale workflow assertion, recorded above.
 - Prevention rule: every partial Git tree update must specify the verified base tree SHA from the exact parent commit; inspect the resulting commit's changed-file list before advancing a branch.
+
+
+### BUILD-UI020-004 — update the browser-specific installer gate for the renamed folder-selection step
+
+- Assistant-introduced CI failure: run #251 (ID 52260972101), commit `4bfe394de6ea943ea8a31736498aca48363e8f13`.
+- Observable symptom: browser packages, manual navigation checks, popup behavior checks, installer history/encoding, and the guide checks passed; the Windows job stopped at the browser-specific guided install-flow assertion before PowerShell 5.1 and Inno Setup compilation.
+- Exact cause: the wizard step was correctly renamed from `Обновите или загрузите расширение` to `Выберите папку установки расширения` to explain the actual folder-picker action, but the workflow still required the old title string.
+- Correction: updated the Windows regression marker to the new explicit folder-selection step title.
+- Verification status: workflow and failure record updated together; a new complete CI run is required. Run #251 has no Windows installer artifact.
+- Prevention rule: when changing installer step titles or sequence, update every Windows workflow marker and source validator in the same commit, then verify the entire Windows job.
