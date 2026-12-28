@@ -143,8 +143,12 @@ jobs:
           }
           $payload = "installer-payload/yandex/manifest.json"
           if (-not (Test-Path $payload)) { throw "Prepared Yandex unpacked extension folder is missing manifest.json." }
-          foreach ($marker in @("browser://extensions/", "--force-renderer-accessibility=complete", "--enable-features=UiaProvider", '$browserAlreadyRunning', "Браузер уже работает", "Браузер не запущен", "Команда перехода на страницу расширений отправлена в выбранное окно", "Загрузить распакованное расширение", "Find-FolderPicker", "ExtensionPath")) {
+          foreach ($marker in @("browser://extensions/", "--force-renderer-accessibility=complete", "--enable-features=UiaProvider", '$browserAlreadyRunning', "Браузер уже работает", "Браузер не запущен", "Переход на страницу расширений выполнен запуском браузера с URL", "Загрузить распакованное расширение", "Find-FolderPicker", "ExtensionPath")) {
             if (-not $helper.Contains($marker)) { throw "Yandex unpacked install flow is missing marker: $marker" }
+          }
+          $navigationBlock = ($helper -split '# The extensions URL was passed directly to the browser process above\.', 2)[1] -split '\$root = \[System\.Windows\.Automation\.AutomationElement\]::FromHandle\(\$window\.Handle\)', 2 | Select-Object -First 1
+          if (-not $navigationBlock -or $navigationBlock.Contains('SendKeys')) {
+            throw "Browser navigation must pass the URL to the browser process and must not type into the active page."
           }
           if ($helper.Contains("'--new-window'")) {
             throw "Installer must reuse the existing browser window instead of forcing a new window."
