@@ -137,6 +137,10 @@ def main() -> int:
     if "navigator.language" not in i18n_js:
         print("Browser-locale language detection is missing.", file=sys.stderr); return 1
     guide = (ROOT / "installer" / "browser-installer-template.html").read_text(encoding="utf-8")
+    if "color-scheme:dark" not in guide or "#26384b" not in guide or "#65b8c2" not in guide or "guideVisual" not in guide:
+        print("Browser guide must use the responsive slate/teal dark theme and visual diagram.", file=sys.stderr); return 1
+    if "#f5f5f7" in guide or "#007aff" in guide or "#a855f7" in guide:
+        print("Browser guide contains an obsolete or prohibited color palette.", file=sys.stderr); return 1
     guide_script = guide.split("<script>", 1)[1].split("</script>", 1)[0]
     guide_js_check = subprocess.run(["node", "--check", "-"], input=guide_script, text=True, capture_output=True, cwd=ROOT)
     if guide_js_check.returncode:
