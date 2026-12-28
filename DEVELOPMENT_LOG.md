@@ -844,3 +844,12 @@ Inspect the latest workflow YAML and CRX3 builder after the latest commit, valid
 - Files changed: `extension/popup.css`, `extension/manifest.json`, `extension/pcb-light.svg`, `extension/pcb-dark.svg`, `scripts/validate_source.py`, and this log.
 - Verification status: source changes committed; CI must verify both SVG assets, light/dark theme mapping, JavaScript syntax, existing regression checks, browser packages, and Windows installer compilation. No real-browser popup rendering has yet been confirmed.
 - Prevention rule: keep separate authored wallpaper variants for light and dark themes and test both explicit theme choices and automatic OS theme selection. Keep the pattern subtle and behind opaque controls; never replace interface surfaces with a low-contrast transparent layer.
+
+
+### UI-013 correction — update the legacy wallpaper assertion for the new PCB theme
+
+- CI run [#213](https://github.com/PavelPavlovich/room-mute-hide/actions/runs/52246540305) failed during source validation before browser package generation.
+- Root cause: the existing validator required the old `biomech-pattern.svg` filename to remain referenced directly by `popup.css`. The new PCB wallpaper correctly replaced that CSS reference, but the validator had not been updated to distinguish retaining the legacy asset from using it as the active background.
+- Correction: keep the legacy SVG file intact for compatibility/history, but change the old assertion to verify the asset remains present without requiring it to be the active wallpaper. The new UI-013 assertions separately require both PCB variants and all explicit/automatic theme mappings.
+- Verification status: correction committed; CI must rerun source validation, browser package generation, Windows PowerShell 5.1 checks, installer compilation, and artifact upload. Run #213 stopped before package generation and produced no artifacts.
+- Prevention rule: when replacing a visual asset, update both positive assertions for the new implementation and legacy assertions that encoded the old implementation. Do not remove historical assets merely to satisfy a stale check.
