@@ -69,7 +69,7 @@ def main():
             rel = path.relative_to(SOURCE)
             if rel.as_posix() != "manifest.json":
                 archive.write(path, rel.as_posix())
-        archive.writestr("manifest.json", json.dumps(safari_manifest, ensure_ascii=False, indent=2) + "\\n")
+        archive.writestr("manifest.json", json.dumps(safari_manifest, ensure_ascii=False, indent=2) + "\n")
     packages.append(safari_source)
 
     # Optional universal installer bundle; users can instead download only one browser package.
