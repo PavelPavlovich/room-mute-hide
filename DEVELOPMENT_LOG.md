@@ -133,4 +133,6 @@ This is the durable record of known bad builds, the cause found, and the commit 
 - Status: **DO NOT USE run #104 as verification**; source validation again stopped in the synthetic negative-sample assertion.
 - The negative frame fixture passed a local Node check but continued to fail under the hosted Node 24 runner. The unit test was incorrectly assuming the mock canvas frame source behaved identically across environments.
 - Correction: keep real frame-capture checks for both colorful and achromatic frames, verify identical signatures score 1, and test the zero-overlap scoring boundary with an explicit zero reference vector. This removes a brittle mock-canvas assumption without weakening the mathematical boundary check.
+- Correction commit: [1cbd81b](https://github.com/PavelPavlovich/room-mute-hide/commit/1cbd81b050bef851beab2ef5bc63370279e31a60) uses an explicit zero-overlap reference vector while still checking both colorful and achromatic frame capture.
+- Verification: [run #105](https://github.com/PavelPavlovich/room-mute-hide/actions/runs/52211750610) passed source validation, mask unit tests, browser package generation, CRX3 self-test, and Windows setup compilation.
 - This unit test does not claim that a real bot image is separable from a real participant. That remains an in-room validation requirement.
