@@ -2,29 +2,24 @@
 
 All packages are built from the shared source in `extension/`. Separate Chromium archives are provided for convenience; they currently use the same runtime code and equivalent Chromium manifests.
 
-## Available packages
+## Browser packages and installers
 
-| Browser | Package | Packaging status |
+| Browser | Package | Standalone installer |
 |---|---|---|
-| Chrome | `room-mute-hide-chrome.zip` | Chromium ZIP |
-| Edge | `room-mute-hide-edge.zip` | Chromium ZIP |
-| Brave | `room-mute-hide-brave.zip` | Chromium ZIP |
-| Opera | `room-mute-hide-opera.zip` | Chromium ZIP |
-| Vivaldi | `room-mute-hide-vivaldi.zip` | Chromium ZIP |
-| Yandex Browser | `room-mute-hide-yandex.zip` | Chromium ZIP |
-| Firefox | `room-mute-hide-firefox.xpi` | Gecko metadata; unsigned |
+| Chrome | `room-mute-hide-chrome.zip` | `Install-Room-Mute-Hide-Chrome.html` |
+| Edge | `room-mute-hide-edge.zip` | `Install-Room-Mute-Hide-Edge.html` |
+| Brave | `room-mute-hide-brave.zip` | `Install-Room-Mute-Hide-Brave.html` |
+| Opera | `room-mute-hide-opera.zip` | `Install-Room-Mute-Hide-Opera.html` |
+| Vivaldi | `room-mute-hide-vivaldi.zip` | `Install-Room-Mute-Hide-Vivaldi.html` |
+| Yandex Browser | `room-mute-hide-yandex.zip` | `Install-Room-Mute-Hide-Yandex.html` |
+| Firefox | `room-mute-hide-firefox.xpi` | `Install-Room-Mute-Hide-Firefox.html` |
 
-These are packaging targets, not a claim that every browser/version has passed a separate live-room test. Compatibility should be verified in each target browser.
-
-## Additional release files
-
-- `room-mute-hide-universal-installer.zip` — optional static browser picker.
-- `release-info.json` — machine-readable release contents and notes.
-- `SHA256SUMS.txt` — SHA-256 checksums for release files.
+Each installer is a self-contained HTML file. It downloads only its matching package and shows browser-specific installation steps.
 
 ## Known limitations
 
-- Chromium ZIPs have separate filenames but share the same extension runtime.
-- The Firefox XPI produced by CI is unsigned. Mozilla signing is required for normal permanent distribution.
-- Safari is intentionally excluded from this build pipeline for now.
-- The universal installer reads assets from the latest GitHub Release. It cannot show downloadable packages before the first release exists.
+- Chromium ZIP packages must be extracted and loaded through the browser's extension manager. The HTML installer cannot bypass browser security controls.
+- Firefox XPI built by CI is unsigned. It can be loaded temporarily; permanent distribution requires Mozilla signing.
+- Chromium packages share the same runtime source. Separate browser-specific live testing is still required.
+- Safari is intentionally excluded.
+- These are packaging targets, not a claim that every browser/version has passed a separate live-room test.
