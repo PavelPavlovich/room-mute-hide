@@ -131,7 +131,7 @@ procedure InitializeWizard;
 var
   Description: String;
 begin
-  ExistingInstall := FileExists(ExpandConstant('{app}\extension\manifest.json'));
+  ExistingInstall := False;
   BrowserPage := CreateInputOptionPage(wpSelectDir,
     'Выбор браузера',
     'Выберите браузер, в который нужно установить Room Mute & Hide.',
@@ -148,11 +148,21 @@ begin
   if GetArrayLength(BrowserKeys) > 0 then
     BrowserPage.SelectedValueIndex := 0;
 
-  if ExistingInstall then
-    Description := 'Найдена ранее подготовленная папка расширения. При продолжении установщик обновит её файлы до версии ' + '{#AppVersion}' + '.'
-  else
-    Description := 'После выбора браузера установщик подготовит файлы расширения.';
-  BrowserPage.Description := Description;
+  BrowserPage.Description := 'После выбора браузера установщик подготовит файлы расширения.';
+end;
+
+procedure CurPageChanged(CurPageID: Integer);
+var
+  Description: String;
+begin
+  if (BrowserPage <> nil) and (CurPageID = BrowserPage.ID) then begin
+    ExistingInstall := FileExists(ExpandConstant('{app}\extension\manifest.json'));
+    if ExistingInstall then
+      Description := 'Найдена ранее подготовленная папка расширения. При продолжении установщик обновит её файлы до версии ' + '{#AppVersion}' + '.'
+    else
+      Description := 'После выбора браузера установщик подготовит файлы расширения.';
+    BrowserPage.Description := Description;
+  end;
 end;
 
 function NextButtonClick(CurPageID: Integer): Boolean;
