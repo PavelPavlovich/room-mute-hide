@@ -146,8 +146,8 @@ jobs:
           if ($helper.Contains("'--new-window'")) {
             throw "Installer must reuse the existing browser window instead of forcing a new window."
           }
-          if ($helper.Contains("SetDataObject")) {
-            throw "Browser navigation must not restore clipboard data after address-bar verification."
+          if ($helper.Contains("[System.Windows.Forms.Clipboard]") -or $helper.Contains("SetDataObject")) {
+            throw "Installer navigation and folder selection must not depend on the shared Windows clipboard."
           }
           foreach ($obsolete in @("browser://tune", "room-mute-hide-yandex.crx", "Перетащите файл")) {
             if ($helper.Contains($obsolete)) { throw "Obsolete Yandex CRX drag-and-drop flow remains: $obsolete" }
