@@ -153,22 +153,26 @@ jobs:
         run: |
           python scripts/prepare_windows_installer.py
 
-      - name: Validate PowerShell installer helper syntax
-        # Parser validation is not a substitute for real browser UI automation testing.
+      - name: Test helper launch under Windows PowerShell 5.1
+        # Exercise the same cmd.exe redirection used by Inno Setup, including log sharing.
         shell: pwsh
         run: |
-          $tokens = $null
-          $errors = $null
-          [System.Management.Automation.Language.Parser]::ParseFile(
-            "installer/windows/InstallExtension.ps1",
-            [ref]$tokens,
-            [ref]$errors
-          ) | Out-Null
-          if ($errors.Count -gt 0) {
-            $errors | ForEach-Object { Write-Error $_.Message }
-            exit 1
+          $helper = (Resolve-Path "installer/windows/InstallExtension.ps1").Path
+          $log = Join-Path (Split-Path $helper) "InstallExtension.log"
+          $powershell = Join-Path $env:WINDIR "System32/WindowsPowerShell/v1.0/powershell.exe"
+          Remove-Item -LiteralPath $log -Force -ErrorAction SilentlyContinue
+          $command = '""{0}" -NoLogo -NoProfile -ExecutionPolicy Bypass -STA -File "{1}" -Browser "yandex" -BrowserExe "{2}" -ExtensionPath "{3}" -SelfTest >> "{4}" 2>&1"' -f $powershell, $helper, $env:ComSpec, (Get-Location).Path, $log
+          & $env:ComSpec /D /S /C $command
+          if ($LASTEXITCODE -ne 0) {
+            Get-Content -LiteralPath $log -ErrorAction SilentlyContinue
+            throw "Windows PowerShell 5.1 helper startup failed with exit code $LASTEXITCODE."
           }
-          Write-Host "InstallExtension.ps1 syntax is valid."
+          $content = Get-Content -LiteralPath $log -Raw
+          if ($content -notmatch "HELPER START" -or $content -notmatch "SELF-TEST: Windows PowerShell startup") {
+            throw "Helper startup markers are missing from the shared installer log. Log: $content"
+          }
+          Remove-Item -LiteralPath $log -Force
+          Write-Host "Windows PowerShell 5.1 helper startup and shared-log redirection passed."
 
       - name: Install Inno Setup
         run: choco install innosetup --no-progress -y

@@ -438,3 +438,17 @@ Inspect the latest workflow YAML and CRX3 builder after the latest commit, valid
 - Correct log location for the default per-user installation: `%LOCALAPPDATA%\Programs\Room Mute & Hide\InstallExtension.log`. If the user selected another install directory, the log is under that selected `{app}` directory.
 - Verification status: source edits only at this entry; PowerShell parsing, Inno compilation, CI artifact generation, and Windows runtime log creation remain to be verified separately. Do not claim that a log was actually created until the rebuilt installer is run.
 - Prevention rule: never ask the user to retrieve a runtime file until the code path that creates it and the exact installation directory have both been verified.
+
+
+### INSTALLER-036 — capture PowerShell startup output and test the actual Windows PowerShell host
+
+- User tested the installer and supplied a log containing only the Inno Setup launch marker and PowerShell exit code 1. There was no \`HELPER START\`, exception, or stack trace. The available evidence does not establish whether Windows PowerShell failed before script execution, failed during startup, or the helper's own file logging failed; do not claim a specific runtime root cause.
+- The previous CI check parsed the helper with PowerShell 7 on the Windows runner, while the installer launched the system \`powershell.exe\` (Windows PowerShell 5.1). Thus the build did not verify that the exact host used by the installer could initialize the script.
+- Corrective change:
+  - Launch Windows PowerShell through \`cmd.exe\` with stdout and stderr appended to the same \`{app}\\InstallExtension.log\`; this preserves the single log in the selected installation directory and captures parser/startup errors that occur before the helper can write its own entries.
+  - Keep the helper's existing in-script log entries in that same file; no second log or temporary diagnostic file is introduced.
+  - Add a narrow \`-SelfTest\` startup path that loads the same Windows Forms/UI Automation assemblies and native helper type, then exits before browser automation.
+  - Add a Windows PowerShell 5.1 execution test using the same \`cmd.exe /D /S /C\` redirection pattern as the installer. The test verifies both the helper's START marker and the self-test marker in one shared log.
+- Files changed: \`installer/windows/RoomMuteHide.iss\`, \`installer/windows/InstallExtension.ps1\`, \`.github/workflows/build-extension.yml\`.
+- Verification status: source changes are prepared for CI. This does not yet prove the browser UI automation; the Windows PowerShell 5.1 self-test and fresh Inno compilation must pass before a new installer artifact is offered. Actual Yandex Browser runtime remains a separate test.
+- Prevention rule: test the exact PowerShell edition/version launched by the installer, not merely a newer parser; capture stdout/stderr at the process boundary so a nonzero exit cannot leave only an unexplained exit code.

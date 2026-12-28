@@ -205,6 +205,9 @@ var
   LaunchParams: String;
   PowerShellParams: String;
   HelperPath: String;
+  LogPath: String;
+  CommandLine: String;
+  CmdPath: String;
 begin
   if CurStep = ssPostInstall then begin
     if SelectedBrowser = 'firefox' then begin
@@ -223,21 +226,25 @@ begin
           mbInformation, MB_OK);
     end else begin
       HelperPath := ExpandConstant('{app}\InstallExtension.ps1');
-      PowerShellParams := '-NoProfile -ExecutionPolicy Bypass -STA -File "' + HelperPath + '"' +
+      LogPath := ExpandConstant('{app}\InstallExtension.log');
+      CmdPath := ExpandConstant('{sys}\cmd.exe');
+      PowerShellParams := '-NoLogo -NoProfile -ExecutionPolicy Bypass -STA -File "' + HelperPath + '"' +
         ' -Browser "' + SelectedBrowser + '"' +
         ' -BrowserExe "' + SelectedBrowserExe + '"' +
         ' -ExtensionPath "' + ExpandConstant('{app}\browsers\' + SelectedBrowser) + '"';
-      SaveStringToFile(ExpandConstant('{app}\InstallExtension.log'),
+      CommandLine := '/D /S /C ""powershell.exe" ' + PowerShellParams +
+        ' >> "' + LogPath + '" 2>&1"';
+      SaveStringToFile(LogPath,
         '[' + GetDateTimeString('yyyy-mm-dd hh:nn:ss', '-', ':') + '] INSTALLER: запуск PowerShell helper' + #13#10, True);
-      if not ShellExec('', 'powershell.exe', PowerShellParams, ExpandConstant('{app}'), SW_SHOWNORMAL, ewWaitUntilTerminated, ErrorCode) then begin
-        SaveStringToFile(ExpandConstant('{app}\InstallExtension.log'),
-          'INSTALLER ERROR: ShellExec не смог запустить powershell.exe; code=' + IntToStr(ErrorCode) + #13#10, True);
+      if not ShellExec('', CmdPath, CommandLine, ExpandConstant('{app}'), SW_HIDE, ewWaitUntilTerminated, ErrorCode) then begin
+        SaveStringToFile(LogPath,
+          'INSTALLER ERROR: не удалось запустить cmd.exe для PowerShell helper; code=' + IntToStr(ErrorCode) + #13#10, True);
         MsgBox('Не удалось запустить помощник автоматической установки. Код ошибки: ' + IntToStr(ErrorCode), mbError, MB_OK);
       end else begin
-        SaveStringToFile(ExpandConstant('{app}\InstallExtension.log'),
+        SaveStringToFile(LogPath,
           'INSTALLER: PowerShell завершился; exit code=' + IntToStr(ErrorCode) + #13#10, True);
         if ErrorCode <> 0 then
-          MsgBox('Помощник автоматической установки завершился с ошибкой.' + #13#10 + 'Журнал: ' + ExpandConstant('{app}\InstallExtension.log'), mbError, MB_OK);
+          MsgBox('Помощник автоматической установки завершился с ошибкой.' + #13#10 + 'Журнал: ' + LogPath, mbError, MB_OK);
       end;
     end;
   end;

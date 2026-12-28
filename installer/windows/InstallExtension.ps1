@@ -7,7 +7,9 @@ param(
     [string]$BrowserExe,
 
     [Parameter(Mandatory = $true)]
-    [string]$ExtensionPath
+    [string]$ExtensionPath,
+
+    [switch]$SelfTest
 )
 
 $ErrorActionPreference = 'Stop'
@@ -263,6 +265,11 @@ function Find-FolderPicker {
     throw 'После нажатия «Загрузить распакованное» не появилось распознаваемое новое окно выбора папки.'
 }
 try {
+    if ($SelfTest) {
+        Write-InstallLog 'SELF-TEST: Windows PowerShell startup and UI Automation assemblies loaded.'
+        exit 0
+    }
+
     Write-InstallLog 'Инициализация завершена; проверка браузера и пакета.'
     if (-not (Test-Path -LiteralPath $BrowserExe -PathType Leaf)) {
         throw "Исполняемый файл браузера не найден: $BrowserExe"
