@@ -11,7 +11,7 @@ globalThis.WB_TEXT = {
     closeGaps:'Fill the space left by hidden windows',language:'Language',languageAuto:'Same as the browser',
     noRoom:'Open a Whereby room. If it is already open, reload the page.',empty:'No one else is in the room yet.',
     noName:'(no name)',kindScreen:'Shared screen',kindEmbed:'Embedded app',whyName:'On your list',
-    whyScreen:'Shared screen rule',whyProfile:'Color profile',
+    whyScreen:'Shared screen rule',whyProfiles:'Color profile',
   },
   ru: {
     title:'Заглушить и скрыть',on:'Включено',inRoom:'В комнате',reset:'Отменить мой выбор',
@@ -24,7 +24,7 @@ globalThis.WB_TEXT = {
     closeGaps:'Заполнять место скрытых окон',language:'Язык',languageAuto:'Как в браузере',
     noRoom:'Откройте комнату Whereby. Если она уже открыта, обновите страницу.',empty:'Кроме вас, в комнате пока никого нет.',
     noName:'(без имени)',kindScreen:'Демонстрация экрана',kindEmbed:'Встроенное приложение',whyName:'Из вашего списка',
-    whyScreen:'Правило демонстрации',whyProfile:'Цветовой профиль',
+    whyScreen:'Правило демонстрации',whyProfiles:'Цветовой профиль',
   },
 };
 globalThis.wbTexts=setting=>{const lang=setting==='auto'?navigator.language.slice(0,2).toLowerCase():setting;return {lang:globalThis.WB_TEXT[lang]?lang:'en',...(globalThis.WB_TEXT[lang]??globalThis.WB_TEXT.en)};};
