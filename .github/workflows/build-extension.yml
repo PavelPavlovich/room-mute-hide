@@ -133,11 +133,23 @@ jobs:
         run: |
           python scripts/prepare_windows_installer.py
 
+      - name: Verify existing-window-only navigation and vector wizard
+        shell: pwsh
+        run: |
+          $helper = Get-Content "installer/windows/InstallExtension.ps1" -Raw
+          foreach ($marker in @('Get-Process -Name $names', '--new-tab', '-new-tab', 'MainWindowHandle', 'SmoothingMode', 'FillEllipse', 'Открыть вкладку расширений', 'не будет запускать новое окно браузера')) {
+            if (-not $helper.Contains($marker)) { throw "Installer navigation/design regression check failed: $marker" }
+          }
+          if ($helper.Contains('Start-Process -FilePath $BrowserExe -ArgumentList $arguments')) {
+            throw "Unconditional browser launch is forbidden."
+          }
+          Write-Host "Existing-window-only browser navigation and GDI+ vector wizard checks passed."
+
       - name: Review installer regression history and encoding
         shell: pwsh
         run: |
           $log = Get-Content "DEVELOPMENT_LOG.md" -Raw
-          foreach ($entry in @("INSTALLER-051", "INSTALLER-052", "INSTALLER-053", "INSTALLER-054", "INSTALLER-055")) {
+          foreach ($entry in @("INSTALLER-051", "INSTALLER-052", "INSTALLER-053", "INSTALLER-054", "INSTALLER-055", "INSTALLER-056", "INSTALLER-057")) {
             if (-not $log.Contains($entry)) { throw "Required installer regression history is missing: $entry" }
           }
           $helperBytes = [System.IO.File]::ReadAllBytes("installer/windows/InstallExtension.ps1")
