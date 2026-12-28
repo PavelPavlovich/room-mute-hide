@@ -137,6 +137,16 @@ def main() -> int:
     if "navigator.language" not in i18n_js:
         print("Browser-locale language detection is missing.", file=sys.stderr); return 1
     guide = (ROOT / "installer" / "browser-installer-template.html").read_text(encoding="utf-8")
+    for marker in ("action-card", "address-value", "copy-action", "keySequence", "step-label", "step-tip", "Ctrl + L", "Ctrl + V", "Enter"):
+        if marker not in guide:
+            print(f"Action-first install guide is missing: {marker}", file=sys.stderr); return 1
+    if 'id="pageAddress"' not in guide or 'id="copy"' not in guide:
+        print("Extensions URL must be prominent and copyable.", file=sys.stderr); return 1
+    for doc in ("INSTALL.ru.md", "INSTALL.en.md"):
+        content = (ROOT / "docs" / doc).read_text(encoding="utf-8")
+        for marker in ("<kbd>Ctrl</kbd>", "<kbd>Enter</kbd>", "АДРЕС ДЛЯ ВСТАВКИ" if doc.endswith("ru.md") else "ADDRESS TO PASTE"):
+            if marker not in content:
+                print(f"{doc} is missing prominent keyboard/address instructions: {marker}", file=sys.stderr); return 1
     if "color-scheme:dark" not in guide or "#26384b" not in guide or "#65b8c2" not in guide or "guideVisual" not in guide:
         print("Browser guide must use the responsive slate/teal dark theme and visual diagram.", file=sys.stderr); return 1
     if "#f5f5f7" in guide or "#007aff" in guide or "#a855f7" in guide:
