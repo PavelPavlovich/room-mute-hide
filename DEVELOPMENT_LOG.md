@@ -372,3 +372,20 @@ Inspect the latest workflow YAML and CRX3 builder after the latest commit, valid
 - Fix commit: `de5b477de86ef240458c90047137cfc56615704d`.
 - Verification: source re-fetch and exact-string review only. Inno compilation and Windows runtime access to the log remain pending.
 - Prevention rule: inspect the final emitted Inno string, not only the JavaScript replacement literal, before triggering a build.
+
+
+
+### INSTALLER-031 — harden browser process targeting and require visible installation confirmation
+
+- Review after INSTALLER-029/030 found two deterministic reliability gaps in the new UI helper:
+  1. Opera is commonly started through `launcher.exe`, while the visible browser window belongs to `opera.exe`. Deriving the process name only from the selected executable can therefore make the helper wait for a window owned by the launcher rather than the actual browser.
+  2. The helper treated a closed folder picker as success after a fixed delay. It did not verify that the extension appeared in the browser's extension manager, so it could report success without evidence that the browser accepted the selected directory.
+- Corrective changes in `installer/windows/InstallExtension.ps1`:
+  - Resolve browser process names explicitly for Chrome, Edge, Brave, Opera, Vivaldi, and Yandex; Opera checks both `opera` and `launcher`.
+  - Refuse to send keyboard input unless the selected browser window is confirmed to be foreground, preventing Ctrl+L/path input from being sent to an unrelated application.
+  - Broaden native folder-picker title recognition for common English/Russian variants and write the observed top-level window names/classes/process IDs to the persistent log when no dialog is recognized.
+  - Read the extension display name from the exact selected payload's `manifest.json`.
+  - Do not write a SUCCESS marker merely because the picker closes. Wait for the extension's named card to appear in the browser accessibility tree; otherwise report that installation was not confirmed.
+- Important qualification: these are source-level corrections to deterministic gaps, not a diagnosis of the user's previous runtime failure. The exact exception from that run remains unknown until its `InstallExtension.log` is inspected.
+- Verification status: helper source updated and must be re-fetched/reviewed; Windows PowerShell parser, Inno Setup compilation, workflow artifact upload, and actual Yandex UI behavior are pending. Even a successful CI build will not prove that the browser's UI Automation tree exposes the expected controls or extension card.
+- Prevention rule: never equate a closed picker or a zero exit code with successful installation. Confirm the selected browser window, each UI transition, and the extension's visible post-install card; preserve diagnostics for every failed transition.
