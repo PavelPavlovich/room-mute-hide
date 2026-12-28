@@ -211,3 +211,44 @@ This is the durable record of known bad builds, the cause found, and the commit 
 - Cause: the workflow assigned the generated key inside a short-lived Python process, then invoked the CRX3 builder from the shell after that process exited. The shell did not inherit the Python process's modified environment.
 - Correction: invoke `scripts/build_crx3.py` as a child process from the same Python process after setting `os.environ`; the child inherits the generated or protected-secret key.
 - Verification required: rerun CI and verify CRX3 output, Windows payload preparation, and EXE compilation.
+
+
+---
+
+## ASSISTANT HANDOFF / FAILURE-PREVENTION NOTES — READ BEFORE ANY FURTHER BUILD
+
+> Operational handoff for future ChatGPT sessions. Read this section and the latest failure entries before editing installer/workflow code, creating packages, or giving the user download links. Inspect the current branch HEAD; never assume a previous conversation's code snapshot is current.
+
+### A. Mandatory work protocol
+
+1. Read this handoff and the latest failure entries first. Then inspect current source at the branch HEAD.
+2. One change at a time: fetch the current file and SHA immediately before editing; make a narrowly scoped change; re-fetch the resulting file and inspect the exact diff. Never reuse a stale SHA or assume a text replacement matched.
+3. Prove the data flow end-to-end before CI: generated file name → output directory → payload preparation → Inno Setup source/destination → selected-browser launch path. Check exact casing and path separators. Confirm every referenced file is actually produced by an earlier workflow step.
+4. Environment variables do not flow backwards or sideways. A variable assigned in a child process cannot update its parent shell; writing to GITHUB_ENV affects subsequent workflow steps, not the current step. If generating a key inside Python, invoke the builder as a child of that same Python process or split into separate workflow steps and use GITHUB_ENV. Inspect the actual job log's environment and builder output, not just YAML intent.
+5. Never generate a new temporary CRX signing key per build for a package represented as a stable extension. A different key changes the Chromium extension ID and breaks updates/reinstall continuity. For test packaging, explicitly label temporary-key output as disposable and explain identity reset; for persistent installs, use a protected, stable signing secret and verify it is configured without exposing its value. Do not log, print, commit, or ask the user to paste private keys into chat.
+6. A successful CRX3 self-test is not a successful installer. Verify CRX output exists, is included in installer payload, exact browser folder is opened, browser-specific URL is launched, and Windows EXE compilation succeeds. Then test actual installation in the target browser before claiming installation works.
+7. No invented success or links. Only provide an artifact URL after querying the exact latest successful workflow run and confirming the relevant artifact exists, is not expired, and corresponds to the latest intended source SHA. Never substitute an older successful build without clearly saying it predates the fix.
+8. Separate statuses in every report: source changed; CI passed; artifacts uploaded; EXE compiled; browser installation tested. These are distinct checkpoints.
+9. Keep the PR Draft. Do not merge, publish a release, or change visibility without explicit user approval.
+10. Tell the user what changed in every update. Be concise, name files/behavior, and disclose failed attempts. Do not hide mistakes or describe incomplete work as finished.
+
+### B. Known bad builds — DO NOT RECOMMEND
+
+- #113 (52213672749, source 759f70c...): old installer only opens browser management page/folder; does not install extension. Not a working automatic installer.
+- #116 (52214417131, source 2bfe0ee...): Firefox detection and per-browser payload separation were added, but Yandex selection opened the browser start page instead of the intended installation flow. Do not recommend it for Yandex testing.
+- #120 (52215129049, source ae01e2e...): CRX3 key was generated in a Python step but builder ran in a separate shell process without inheriting it. Failed before payload preparation and EXE build.
+- #121 (52215199590, source 6c23635...): same class of key handoff error remained: Python's modified environment was lost when that process exited before shell launched the builder. Failed before payload preparation and EXE build.
+- Commits/runs marked DO NOT USE must remain in history and must not be deleted or rewritten to conceal the failed attempt. Add a new corrective entry instead.
+
+### C. Yandex-specific acceptance criteria
+
+- The observed failure was a normal browser start page, not an extension-install UI.
+- Intended flow: launch the detected Yandex executable directly with browser://tune; do not wrap the internal URL in an unnecessary --new-window argument unless verified on Yandex.
+- Provide the Yandex-specific CRX3 file in the exact folder opened by setup; user manually drags the CRX3 file into the Yandex window and confirms the browser prompt.
+- Do not claim one-click installation: drag-and-drop confirmation is still a manual step.
+- Verify on a real Windows/Yandex installation that browser://tune opens the correct UI, CRX3 is accepted, the extension appears enabled, and its popup/version is visible.
+- Do not assume a Chromium CRX3 self-test proves Yandex accepts the package.
+
+### D. Immediate next action at handoff
+
+Inspect the latest workflow YAML and CRX3 builder after the latest commit, validate the generated-key path locally/in CI, and inspect run status. The latest known source change is workflow commit 128156d0132adfb2139cbaca85670ec90c76342b plus log commit 5b5c45e717bb2574066f5d114f8e08d51a2ab87d; no successful run for that source was confirmed at handoff. Do not call it a ready build.
