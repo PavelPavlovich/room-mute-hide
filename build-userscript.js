@@ -67,6 +67,8 @@ const globalThis = (() => {
 ${read('settings.js')}
 // --- i18n.js ---
 ${read('i18n.js')}
+// --- mask-engine.js ---
+${read('mask-engine.js')}
 // --- page-layout.js ---
 ${read('page-layout.js')}
 // --- content.js ---

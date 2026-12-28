@@ -4,6 +4,8 @@ on:
   push:
     branches: [main]
     tags: ["v*"]
+  pull_request:
+    branches: [main]
   workflow_dispatch:
     inputs:
       publish_release:
@@ -36,6 +38,9 @@ jobs:
         with:
           python-version: "3.12"
 
+      - name: Install vector icon build dependencies
+        run: python -m pip install --disable-pip-version-check cairosvg pillow
+
       - name: Validate source syntax and manifest
         run: python scripts/validate_source.py
 
@@ -61,6 +66,40 @@ jobs:
 
       - name: Build browser-specific packages
         run: python scripts/build_browser_packages.py
+
+      - name: Set up Node.js for Mozilla signing
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Sign Firefox package with Mozilla (unlisted)
+        env:
+          AMO_JWT_ISSUER: ${{ secrets.AMO_JWT_ISSUER }}
+          AMO_JWT_SECRET: ${{ secrets.AMO_JWT_SECRET }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ -z "${AMO_JWT_ISSUER}" || -z "${AMO_JWT_SECRET}" ]]; then
+            echo "Mozilla signing skipped: configure AMO_JWT_ISSUER and AMO_JWT_SECRET repository Actions secrets."
+            exit 0
+          fi
+          npm install --global web-ext@10
+          web-ext sign \
+            --channel=unlisted \
+            --source-dir dist/firefox-source \
+            --artifacts-dir dist/firefox-signed \
+            --api-key "${AMO_JWT_ISSUER}" \
+            --api-secret "${AMO_JWT_SECRET}"
+          python - <<'PY'
+          import shutil
+          from pathlib import Path
+          artifacts = sorted(Path("dist/firefox-signed").glob("*.xpi"))
+          if len(artifacts) != 1:
+              raise SystemExit(f"Expected exactly one Mozilla-signed XPI, found {len(artifacts)}")
+          target = Path("dist/room-mute-hide-firefox-signed.xpi")
+          shutil.copy2(artifacts[0], target)
+          print(f"Mozilla-signed unlisted XPI ready: {target}")
+          PY
 
       - name: Prepare Windows installer payload
         run: python scripts/prepare_windows_installer.py
@@ -93,6 +132,126 @@ jobs:
         shell: pwsh
         run: |
           python scripts/prepare_windows_installer.py
+
+      - name: Verify manual browser navigation, copy control, and vector wizard
+        shell: pwsh
+        run: |
+          $helper = Get-Content "installer/windows/InstallExtension.ps1" -Raw
+          foreach ($marker in @('Clipboard]::SetText', 'СКОПИРОВАТЬ АДРЕС', 'Ctrl+T', 'Ctrl+L', 'Ctrl+V', 'правой кнопкой мыши', 'manifest.json', 'Выбор папки', 'не открывает вкладки автоматически', 'SmoothingMode', 'FillEllipse')) {
+            if (-not $helper.Contains($marker)) { throw "Manual installer instruction/design regression check failed: $marker" }
+          }
+          foreach ($forbidden in @('$openTab', 'Открыть страницу', 'Open-ExistingBrowserTab', 'Get-Process', 'MainWindowHandle', 'Start-Process', '--new-tab')) {
+            if ($helper.Contains($forbidden)) { throw "Dead button or automatic browser navigation remains: $forbidden" }
+          }
+          Write-Host "Manual-only browser navigation, prominent copy control, step-by-step folder selection, and GDI+ vector wizard checks passed."
+
+      - name: Verify install guide, refresh instruction, and toolbar popup behavior
+        shell: pwsh
+        run: |
+          $helper = Get-Content "installer/windows/InstallExtension.ps1" -Raw
+          $guide = Get-Content "installer/browser-installer-template.html" -Raw
+          $background = Get-Content "extension/background.js" -Raw
+          $manifest = Get-Content "extension/manifest.json" -Raw | ConvertFrom-Json
+          foreach ($marker in @("Обновите страницу Whereby", "АнтиРыжий", "245,245,247", "0,122,255")) {
+            if (-not $helper.Contains($marker)) { throw "Windows wizard is missing: $marker" }
+          }
+          foreach ($marker in @("вернитесь на вкладку с комнатой Whereby", "обновите страницу", "color-scheme:dark", "#26384b", "#65b8c2", "guideVisual", "action-card", "address-value", "copy-action", "keySequence", "step-label", "Ctrl + L", "Ctrl + V", "Enter")) {
+            if (-not $guide.Contains($marker)) { throw "Browser guide is missing: $marker" }
+          }
+          if (-not $guide.Contains('id="pageAddress"') -or -not $guide.Contains('id="copy"')) { throw "Install guide must expose a prominent copyable extensions URL." }
+          if ($guide.Contains("#f5f5f7") -or $guide.Contains("#007aff") -or $guide.Contains("#a855f7")) {
+            throw "Browser guide contains an obsolete or prohibited color palette."
+          }
+          foreach ($asset in @("assets/anti-ryzhiy-on.svg", "assets/anti-ryzhiy-off.svg")) {
+            if (-not (Test-Path $asset)) { throw "Missing state icon source: $asset" }
+          }
+          if ($manifest.action.default_popup -ne "popup.html" -or $manifest.permissions -contains "contextMenus") {
+            throw "Clicking the toolbar icon must open popup.html; contextMenus is not a substitute."
+          }
+          foreach ($forbidden in @("api.action.onClicked", "api.action.setIcon", "api.contextMenus")) {
+            if ($background.Contains($forbidden)) { throw "Toolbar icon must not toggle enabled state or change its icon: $forbidden" }
+          }
+          Write-Host "Install guide, copyable browser URL, Whereby refresh, and normal toolbar popup behavior checks passed."
+
+      - name: Review installer regression history and encoding
+        shell: pwsh
+        run: |
+          $log = Get-Content "DEVELOPMENT_LOG.md" -Raw
+          foreach ($entry in @("INSTALLER-051", "INSTALLER-052", "INSTALLER-053", "INSTALLER-054", "INSTALLER-055", "INSTALLER-056", "INSTALLER-057", "INSTALLER-059", "INSTALLER-060", "INSTALLER-061", "UI-017")) {
+            if (-not $log.Contains($entry)) { throw "Required installer regression history is missing: $entry" }
+          }
+          $helperBytes = [System.IO.File]::ReadAllBytes("installer/windows/InstallExtension.ps1")
+          if ($helperBytes.Length -lt 3 -or $helperBytes[0] -ne 0xEF -or $helperBytes[1] -ne 0xBB -or $helperBytes[2] -ne 0xBF) {
+            throw "InstallExtension.ps1 must be UTF-8 with BOM for Windows PowerShell 5.1."
+          }
+          if ($helperBytes.Length -ge 6 -and $helperBytes[3] -eq 0xEF -and $helperBytes[4] -eq 0xBB -and $helperBytes[5] -eq 0xBF) {
+            throw "InstallExtension.ps1 must contain exactly one UTF-8 BOM, not two."
+          }
+          $helper = [System.IO.File]::ReadAllText("installer/windows/InstallExtension.ps1", [System.Text.Encoding]::UTF8)
+          if ($helper.Contains("Ð") -or $helper.Contains("Ñ")) { throw "Possible UTF-8 mojibake detected in installer source." }
+          if ($helper.Contains("SendKeys") -or $helper.Contains("SendWait(") -or $helper.Contains("UIAutomationClient")) {
+            throw "Guided installer must not automate browser clicks or type into active applications."
+          }
+          Write-Host "Installer regression history, UTF-8 BOM, readable source, and no-browser-automation checks passed."
+
+      - name: Verify browser-specific guided install flow
+        shell: pwsh
+        run: |
+          $helper = Get-Content "installer/windows/InstallExtension.ps1" -Raw
+          $iss = Get-Content "installer/windows/RoomMuteHide.iss" -Raw
+          foreach ($marker in @('$targetPath=[System.IO.Path]::GetFullPath($ExtensionPath)', "Файлы находятся в выбранной папке установки:", "Load unpacked", "about:addons", "about:debugging", "Выполнил", "Завершить", "ShowDialog", "firefox-signed.marker", "Выберите папку установки расширения", "Проверьте версию и включение", '$PackageVersion')) {
+            if (-not $helper.Contains($marker)) { throw "Guided installer is missing marker: $marker" }
+          }
+          if ($helper.Contains("DesktopDirectory") -or $helper.Contains("Remove-Item -LiteralPath $targetPath") -or $helper.Contains("Copy-Item -Destination $targetPath")) {
+            throw "Installer must use the actual Inno destination without deleting or duplicating it."
+          }
+          if (-not $iss.Contains("DefaultDirName={userdesktop}\Room Mute & Hide")) {
+            throw "First-time installer must offer Desktop as the default destination."
+          }
+          foreach ($browser in @("chrome", "edge", "brave", "opera", "vivaldi", "yandex", "firefox")) {
+            if (-not $iss.Contains("'" + $browser + "'")) { throw "Installer does not support browser: $browser" }
+          }
+          if ($helper.Contains("SendKeys") -or $helper.Contains("SendWait(") -or $helper.Contains("UIAutomationClient")) {
+            throw "Guided installer must not automate browser clicks or type into active applications."
+          }
+          Write-Host "Desktop payload staging and browser-specific guided wizard source checks passed."
+      - name: Test helper launch under Windows PowerShell 5.1
+        # Pass the same raw cmd.exe argument string used by Inno Setup; avoid PowerShell 7 native-argument re-quoting.
+        shell: pwsh
+        run: |
+          $helper = (Resolve-Path "installer/windows/InstallExtension.ps1").Path
+          $log = Join-Path (Split-Path $helper) "InstallExtension.log"
+          Remove-Item -LiteralPath $log -Force -ErrorAction SilentlyContinue
+          $command = '/D /S /C ""powershell.exe" -NoLogo -NoProfile -ExecutionPolicy Bypass -STA -File "' + $helper + '" -Browser "yandex" -BrowserExe "' + $env:ComSpec + '" -ExtensionPath "' + (Get-Location).Path + '" -SelfTest >> "' + $log + '" 2>&1"'
+          $psi = New-Object System.Diagnostics.ProcessStartInfo
+          $psi.FileName = $env:ComSpec
+          $psi.Arguments = $command
+          $psi.WorkingDirectory = (Get-Location).Path
+          $psi.UseShellExecute = $false
+          $process = [System.Diagnostics.Process]::Start($psi)
+          $process.WaitForExit()
+          if ($process.ExitCode -ne 0) {
+            $content = Get-Content -LiteralPath $log -Raw -ErrorAction SilentlyContinue
+            if ($content) { Write-Host $content }
+            throw "Windows PowerShell 5.1 helper startup failed with exit code $($process.ExitCode)."
+          }
+          $content = Get-Content -LiteralPath $log -Raw -ErrorAction SilentlyContinue
+          if ($content -notmatch "HELPER START" -or $content -notmatch "SELF-TEST: Windows PowerShell 5.1") {
+            throw "Windows PowerShell 5.1 startup markers are missing or incorrect. Log: $content"
+          }
+          Remove-Item -LiteralPath $log -Force
+          Write-Host "Windows PowerShell 5.1 helper startup and Inno-compatible cmd.exe logging passed."
+      - name: Verify uninstall removes runtime log
+        shell: pwsh
+        run: |
+          $iss = Get-Content "installer/windows/RoomMuteHide.iss" -Raw
+          $parts = $iss.Split("[UninstallDelete]", 2)
+          if ($parts.Count -lt 2) { throw "Missing [UninstallDelete] section." }
+          $section = $parts[1].Split("[Files]", 2)[0]
+          if (-not $section.Contains('Type: files; Name: "{app}\InstallExtension.log"')) {
+            throw "UninstallDelete must explicitly remove the runtime-created InstallExtension.log."
+          }
+          Write-Host "Uninstall cleanup rule for InstallExtension.log passed."
 
       - name: Install Inno Setup
         run: choco install innosetup --no-progress -y

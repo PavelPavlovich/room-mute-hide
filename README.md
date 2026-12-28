@@ -16,6 +16,7 @@ Browser-specific installation packages are being redesigned around each browser'
 - **Remove shared screens, embedded apps and live captions** automatically.
 - **Detect mostly green video tiles** and mute/hide them.
 - **Use configurable color profiles** to detect video tiles by HSV color range.
+- **Create local visual masks** from a participant tile, using several sampled frames and spatial color signatures. New masks start in observe-only mode; mute/hide must be enabled explicitly.
 - **Maintain a name list** of people to hide, with optional nicknames.
 - **Reflow the layout** so remaining tiles fill available space.
 - **English and Russian interface.**

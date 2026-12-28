@@ -5,7 +5,7 @@ AppId={{A8F0D8C1-6F4A-4E28-9D8B-2D2A5E9A41C7}
 AppName=Room Mute & Hide
 AppVersion={#AppVersion}
 AppPublisher=Room Mute & Hide
-DefaultDirName={localappdata}\Programs\Room Mute & Hide
+DefaultDirName={userdesktop}\Room Mute & Hide
 DefaultGroupName=Room Mute & Hide
 DisableProgramGroupPage=yes
 PrivilegesRequired=lowest
@@ -14,6 +14,8 @@ OutputBaseFilename=Room-Mute-Hide-Setup
 Compression=lzma2
 SolidCompression=yes
 WizardStyle=modern
+SetupIconFile=..\..\dist\room-mute-hide.ico
+UninstallDisplayIcon={app}\room-mute-hide.ico
 Uninstallable=yes
 CloseApplications=no
 ArchitecturesInstallIn64BitMode=x64
@@ -23,16 +25,24 @@ Name: "russian"; MessagesFile: "compiler:Languages\Russian.isl"
 Name: "english"; MessagesFile: "compiler:Default.isl"
 
 [InstallDelete]
-Type: filesandordirs; Name: "{app}\extension"
+Type: filesandordirs; Name: "{app}\browsers"
+
+[UninstallDelete]
+; Explicitly remove the runtime-created diagnostic log during uninstall.
+Type: files; Name: "{app}\InstallExtension.log"
 
 [Files]
-Source: "..\..\installer-payload\chrome\*"; DestDir: "{app}\extension"; Flags: ignoreversion recursesubdirs createallsubdirs; Check: IsBrowserSelected('chrome')
-Source: "..\..\installer-payload\edge\*"; DestDir: "{app}\extension"; Flags: ignoreversion recursesubdirs createallsubdirs; Check: IsBrowserSelected('edge')
-Source: "..\..\installer-payload\brave\*"; DestDir: "{app}\extension"; Flags: ignoreversion recursesubdirs createallsubdirs; Check: IsBrowserSelected('brave')
-Source: "..\..\installer-payload\opera\*"; DestDir: "{app}\extension"; Flags: ignoreversion recursesubdirs createallsubdirs; Check: IsBrowserSelected('opera')
-Source: "..\..\installer-payload\vivaldi\*"; DestDir: "{app}\extension"; Flags: ignoreversion recursesubdirs createallsubdirs; Check: IsBrowserSelected('vivaldi')
-Source: "..\..\installer-payload\yandex\*"; DestDir: "{app}\extension"; Flags: ignoreversion recursesubdirs createallsubdirs; Check: IsBrowserSelected('yandex')
+Source: "..\..\dist\room-mute-hide.ico"; DestDir: "{app}"; Flags: ignoreversion
+Source: "..\..\installer-payload\chrome\*"; DestDir: "{app}\browsers\chrome"; Flags: ignoreversion recursesubdirs createallsubdirs; Check: IsBrowserSelected('chrome')
+Source: "..\..\installer-payload\edge\*"; DestDir: "{app}\browsers\edge"; Flags: ignoreversion recursesubdirs createallsubdirs; Check: IsBrowserSelected('edge')
+Source: "..\..\installer-payload\brave\*"; DestDir: "{app}\browsers\brave"; Flags: ignoreversion recursesubdirs createallsubdirs; Check: IsBrowserSelected('brave')
+Source: "..\..\installer-payload\opera\*"; DestDir: "{app}\browsers\opera"; Flags: ignoreversion recursesubdirs createallsubdirs; Check: IsBrowserSelected('opera')
+Source: "..\..\installer-payload\vivaldi\*"; DestDir: "{app}\browsers\vivaldi"; Flags: ignoreversion recursesubdirs createallsubdirs; Check: IsBrowserSelected('vivaldi')
+Source: "..\..\installer-payload\yandex\*"; DestDir: "{app}\browsers\yandex"; Flags: ignoreversion recursesubdirs createallsubdirs; Check: IsBrowserSelected('yandex')
 
+Source: "..\..\installer-payload\firefox\room-mute-hide-firefox.xpi"; DestDir: "{app}\browsers\firefox"; Flags: ignoreversion; Check: IsBrowserSelected('firefox')
+Source: "InstallExtension.ps1"; DestDir: "{app}"; Flags: ignoreversion
+Source: "..\\..\\installer-payload\\firefox\\firefox-signed.marker"; DestDir: "{app}\\browsers\\firefox"; Flags: ignoreversion skipifsourcedoesntexist; Check: IsBrowserSelected('firefox')
 [Code]
 var
   BrowserPage: TInputOptionWizardPage;
@@ -101,6 +111,11 @@ begin
     if Result = '' then Result := ExistingFile(Local + '\Programs\Vivaldi\Application\vivaldi.exe');
     if Result = '' then Result := ExistingFile(PF + '\Vivaldi\Application\vivaldi.exe');
     if Result = '' then Result := ExistingFile(PF86 + '\Vivaldi\Application\vivaldi.exe');
+  end else if Key = 'firefox' then begin
+    Result := RegistryAppPath('firefox.exe');
+    if Result = '' then Result := ExistingFile(Local + '\Mozilla Firefox\firefox.exe');
+    if Result = '' then Result := ExistingFile(PF + '\Mozilla Firefox\firefox.exe');
+    if Result = '' then Result := ExistingFile(PF86 + '\Mozilla Firefox\firefox.exe');
   end else if Key = 'yandex' then begin
     Result := RegistryAppPath('browser.exe');
     if Result = '' then Result := ExistingFile(Local + '\Yandex\YandexBrowser\Application\browser.exe');
@@ -139,6 +154,7 @@ begin
     True, False);
 
   AddDetectedBrowser('yandex', 'Яндекс Браузер');
+  AddDetectedBrowser('firefox', 'Mozilla Firefox');
   AddDetectedBrowser('chrome', 'Google Chrome');
   AddDetectedBrowser('edge', 'Microsoft Edge');
   AddDetectedBrowser('brave', 'Brave');
@@ -156,7 +172,12 @@ var
   Description: String;
 begin
   if (BrowserPage <> nil) and (CurPageID = BrowserPage.ID) then begin
-    ExistingInstall := FileExists(ExpandConstant('{app}\extension\manifest.json'));
+    if GetArrayLength(BrowserKeys) > 0 then
+      SelectedBrowser := BrowserKeys[BrowserPage.SelectedValueIndex];
+    if SelectedBrowser = 'firefox' then
+      ExistingInstall := FileExists(ExpandConstant('{app}\browsers\firefox\room-mute-hide-firefox.xpi'))
+    else
+      ExistingInstall := FileExists(ExpandConstant('{app}\browsers\' + SelectedBrowser + '\manifest.json'));
     if ExistingInstall then
       Description := 'Найдена ранее подготовленная папка расширения. При продолжении установщик обновит её файлы до версии ' + '{#AppVersion}' + '.'
     else
@@ -170,11 +191,15 @@ begin
   Result := True;
   if (BrowserPage <> nil) and (CurPageID = BrowserPage.ID) then begin
     if GetArrayLength(BrowserKeys) = 0 then begin
-      MsgBox('Поддерживаемые Chromium-браузеры не обнаружены. Проверьте установку браузера или переустановите его в стандартный каталог.', mbError, MB_OK);
+      MsgBox('Поддерживаемые браузеры не обнаружены. Проверьте установку браузера или переустановите его в стандартный каталог.', mbError, MB_OK);
       Result := False;
     end else begin
       SelectedBrowser := BrowserKeys[BrowserPage.SelectedValueIndex];
       SelectedBrowserExe := BrowserPaths[BrowserPage.SelectedValueIndex];
+      if SelectedBrowser = 'firefox' then
+        ExistingInstall := FileExists(ExpandConstant('{app}\browsers\firefox\room-mute-hide-firefox.xpi'))
+      else
+        ExistingInstall := FileExists(ExpandConstant('{app}\browsers\' + SelectedBrowser + '\manifest.json'));
       if ExistingInstall then
         Result := MsgBox('Обнаружена существующая установка Room Mute & Hide.' + #13#10 +
           'Обновить файлы расширения до версии ' + '{#AppVersion}' + '?', mbConfirmation, MB_YESNO) = IDYES;
@@ -190,30 +215,31 @@ end;
 procedure CurStepChanged(CurStep: TSetupStep);
 var
   ErrorCode: Integer;
-  PageUrl: String;
-  ActionText: String;
+  HelperPath: String;
+  LogPath: String;
+  CommandLine: String;
+  CmdPath: String;
+  ExtensionFolder: String;
 begin
   if CurStep = ssPostInstall then begin
-    PageUrl := 'chrome://extensions';
-    if SelectedBrowser = 'edge' then PageUrl := 'edge://extensions';
-    if SelectedBrowser = 'brave' then PageUrl := 'brave://extensions';
-    if SelectedBrowser = 'opera' then PageUrl := 'opera://extensions';
-    if SelectedBrowser = 'vivaldi' then PageUrl := 'vivaldi://extensions';
-    if SelectedBrowser = 'yandex' then PageUrl := 'browser://extensions';
-
-    ShellExec('', SelectedBrowserExe, '--new-window "' + PageUrl + '"', '', SW_SHOWNORMAL, ewNoWait, ErrorCode);
-    ShellExec('open', ExpandConstant('{app}\extension'), '', '', SW_SHOWNORMAL, ewNoWait, ErrorCode);
-
-    if ExistingInstall then
-      ActionText := 'Файлы расширения обновлены.'
-    else
-      ActionText := 'Файлы расширения подготовлены.';
-
-    MsgBox(ActionText + ' Остался один обязательный шаг в браузере:' + #13#10 + #13#10 +
-      '1. Включите «Режим разработчика» на открывшейся странице.' + #13#10 +
-      '2. Нажмите «Загрузить распакованное расширение».' + #13#10 +
-      '3. Выберите открытую папку extension.' + #13#10 + #13#10 +
-      'Если расширение уже было загружено из этой папки, браузер применит обновлённые файлы после перезагрузки расширения или вкладки. Установщик не обходит защиту браузера.',
-      mbInformation, MB_OK);
+    HelperPath := ExpandConstant('{app}\InstallExtension.ps1');
+    LogPath := ExpandConstant('{app}\InstallExtension.log');
+    CmdPath := ExpandConstant('{sys}\cmd.exe');
+    ExtensionFolder := ExpandConstant('{app}\browsers\' + SelectedBrowser);
+    CommandLine := '/D /S /C ""powershell.exe" -NoLogo -NoProfile -ExecutionPolicy Bypass -STA -File "' +
+      HelperPath + '" -Browser "' + SelectedBrowser + '" -BrowserExe "' + SelectedBrowserExe +
+      '" -ExtensionPath "' + ExtensionFolder + '" -PackageVersion "' + '{#AppVersion}' + '" >> "' + LogPath + '" 2>&1"';
+    SaveStringToFile(LogPath,
+      '[' + GetDateTimeString('yyyy-mm-dd hh:nn:ss', '-', ':') + '] INSTALLER: запуск пошагового мастера PowerShell' + #13#10, True);
+    if not ShellExec('', CmdPath, CommandLine, ExpandConstant('{app}'), SW_SHOWNORMAL, ewWaitUntilTerminated, ErrorCode) then begin
+      SaveStringToFile(LogPath,
+        'INSTALLER ERROR: не удалось запустить мастер PowerShell; code=' + IntToStr(ErrorCode) + #13#10, True);
+      MsgBox('Не удалось запустить мастер установки. Код ошибки: ' + IntToStr(ErrorCode) + #13#10 + 'Журнал: ' + LogPath, mbError, MB_OK);
+    end else begin
+      SaveStringToFile(LogPath,
+        'INSTALLER: мастер завершился; exit code=' + IntToStr(ErrorCode) + #13#10, True);
+      if ErrorCode <> 0 then
+        MsgBox('Мастер установки завершился с ошибкой.' + #13#10 + 'Журнал: ' + LogPath, mbError, MB_OK);
+    end;
   end;
 end;

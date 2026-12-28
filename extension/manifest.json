@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Room Mute & Hide for Whereby",
-  "version": "1.2.3",
+  "version": "1.4.9",
   "description": "Mute and hide participants, shared screens, embedded videos and captions in Whereby rooms. Only changes what you see and hear.",
   "permissions": [
     "storage",
@@ -13,16 +13,17 @@
     "https://api.github.com/*"
   ],
   "icons": {
-    "16": "icon16.png",
-    "48": "icon48.png",
-    "128": "icon128.png"
+    "16": "icons/on16.png",
+    "48": "icons/on48.png",
+    "128": "icons/on128.png"
   },
   "action": {
+    "default_title": "АнтиРыжий — открыть настройки",
     "default_popup": "popup.html",
-    "default_title": "Room Mute & Hide",
     "default_icon": {
-      "16": "icon16.png",
-      "48": "icon48.png"
+      "16": "icons/on16.png",
+      "48": "icons/on48.png",
+      "128": "icons/on128.png"
     }
   },
   "background": {
@@ -36,6 +37,7 @@
       ],
       "js": [
         "settings.js",
+        "mask-engine.js",
         "content.js"
       ],
       "run_at": "document_idle"

@@ -73,7 +73,7 @@
       const firstInstall = details.reason === "install";
       notify(
         firstInstall ? "room-mute-hide-installed" : "room-mute-hide-updated",
-        firstInstall ? "Room Mute & Hide установлено" : "Room Mute & Hide обновлено",
+        firstInstall ? "АнтиРыжий установлен" : "АнтиРыжий обновлён",
         firstInstall
           ? "Чтобы расширение заработало в открытых комнатах, перезагрузите вкладки Whereby."
           : "Чтобы изменения заработали в Whereby, перезагрузите открытые вкладки с комнатами.",

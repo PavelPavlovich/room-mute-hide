@@ -1,10 +1,14 @@
 #!/usr/bin/env python3
 """Build browser-specific extension packages and standalone browser installers."""
 import hashlib
+import io
 import json
 import shutil
 import zipfile
 from pathlib import Path
+
+import cairosvg
+from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "extension"
@@ -83,11 +87,33 @@ def build_installer(target, version):
     return output
 
 
+def build_brand_assets():
+    """Rasterize the single SVG source for browser and Windows icon formats."""
+    source = ROOT / "assets" / "room-mute-hide.svg"
+    if not source.is_file():
+        raise SystemExit("Missing shared vector icon: assets/room-mute-hide.svg")
+    svg = source.read_bytes()
+    png = cairosvg.svg2png(bytestring=svg, output_width=128, output_height=128)
+    (SOURCE / "icon128.png").write_bytes(png)
+    icons_dir = SOURCE / "icons"
+    icons_dir.mkdir(exist_ok=True)
+    for state in ("on", "off"):
+        variant = ROOT / "assets" / f"anti-ryzhiy-{state}.svg"
+        if not variant.is_file():
+            raise SystemExit(f"Missing {state} state icon: {variant}")
+        for size in (16, 48, 128):
+            rendered = cairosvg.svg2png(url=str(variant), output_width=size, output_height=size)
+            (icons_dir / f"{state}{size}.png").write_bytes(rendered)
+    image = Image.open(io.BytesIO(png)).convert("RGBA")
+    image.save(OUT / "room-mute-hide.ico", format="ICO", sizes=[(16, 16), (32, 32), (48, 48), (128, 128)])
+
+
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
     for old in OUT.iterdir():
         shutil.rmtree(old) if old.is_dir() else old.unlink()
 
+    build_brand_assets()
     original, source_files = load_manifest(), files_to_package()
     if not INSTALLER_TEMPLATE.is_file():
         raise SystemExit("Missing installer/browser-installer-template.html")
@@ -97,6 +123,22 @@ def main():
     for target in (*CHROMIUM, "firefox"):
         filename = f"room-mute-hide-{target}." + ("xpi" if target == "firefox" else "zip")
         output = OUT / filename
+        target_manifest = browser_manifest(target, original)
+        firefox_source = OUT / "firefox-source"
+        if target == "firefox":
+            if firefox_source.exists():
+                shutil.rmtree(firefox_source)
+            firefox_source.mkdir()
+            for path in source_files:
+                rel = path.relative_to(SOURCE)
+                if rel.as_posix() != "manifest.json":
+                    destination = firefox_source / rel
+                    destination.parent.mkdir(parents=True, exist_ok=True)
+                    shutil.copy2(path, destination)
+            (firefox_source / "manifest.json").write_text(
+                json.dumps(target_manifest, ensure_ascii=False, indent=2) + "\n",
+                encoding="utf-8",
+            )
         with zipfile.ZipFile(output, "w", zipfile.ZIP_DEFLATED) as archive:
             for path in source_files:
                 rel = path.relative_to(SOURCE)
@@ -104,7 +146,7 @@ def main():
                     archive.write(path, rel.as_posix())
             archive.writestr(
                 "manifest.json",
-                json.dumps(browser_manifest(target, original), ensure_ascii=False, indent=2) + "\n",
+                json.dumps(target_manifest, ensure_ascii=False, indent=2) + "\n",
             )
         packages.append(output)
         installers.append(build_installer(target, original["version"]))
@@ -119,7 +161,7 @@ def main():
         "available_targets": [*CHROMIUM, "firefox"],
         "notes": {
             "chromium": "Browser-specific ZIP packages; unpack and load through the browser extension manager.",
-            "firefox": "XPI is unsigned in CI; temporary loading is possible, permanent distribution requires Mozilla signing.",
+            "firefox": "The CI creates a Mozilla-signable source directory. When AMO_JWT_ISSUER and AMO_JWT_SECRET are configured as repository Actions secrets, the workflow signs an unlisted XPI for permanent installation; otherwise the included XPI remains unsigned.",
             "installers": "Each standalone HTML installer downloads only its matching browser package and guides the user through browser-approved installation.",
         },
     }

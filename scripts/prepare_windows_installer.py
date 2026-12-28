@@ -29,6 +29,23 @@ def main():
         if packaged_manifest.get("version") != version:
             raise SystemExit(f"{target}: package version does not match source manifest")
         print(f"Prepared {target}: {len(list(target_dir.rglob('*')))} entries")
+    firefox_archive = DIST / "room-mute-hide-firefox.xpi"
+    if not firefox_archive.is_file():
+        raise SystemExit(f"Missing Firefox XPI package: {firefox_archive}")
+    firefox_dir = PAYLOAD / "firefox"
+    firefox_dir.mkdir()
+    signed_firefox = DIST / "room-mute-hide-firefox-signed.xpi"
+    if signed_firefox.is_file():
+        shutil.copy2(signed_firefox, firefox_dir / "room-mute-hide-firefox.xpi")
+        (firefox_dir / "firefox-signed.marker").write_text(
+            "Mozilla signed via AMO\\n", encoding="utf-8"
+        )
+        print("Prepared Mozilla-signed Firefox XPI for normal persistent installation")
+    else:
+        shutil.copy2(firefox_archive, firefox_dir / "room-mute-hide-firefox.xpi")
+        print("Prepared unsigned Firefox XPI; permanent installation requires AMO signing credentials")
+
+
     include = ROOT / "installer" / "windows" / "version.issinc"
     include.write_text(f'#define AppVersion "{version}"\n', encoding="utf-8")
     print(f"Prepared Windows installer payload for {version}")

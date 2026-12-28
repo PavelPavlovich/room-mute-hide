@@ -11,8 +11,10 @@
   let settings = { ...globalThis.WB_DEFAULTS };
   let manual = loadManual();     // id -> { mute?, hide? }, chosen in the popup
   let active = new Map();        // id -> what the popup shows
-  const matchedProfiles = new Map(); // participant id -> matching profile IDs
+  const matchedProfiles = new Map(); // participant id -> matching color profiles
+  const matchedMasks = new Map(); // participant id -> matching visual masks
   const hits = new Map(); // participant/profile -> consecutive checks
+  const maskHits = new Map(); // participant/mask -> consecutive matches
   const saved = new Map();       // element or track -> { id, undo }
   const frames = new Map();      // unloaded iframe -> original address
   const style = document.createElement('style');
@@ -74,6 +76,47 @@
     matchedProfiles.set(id,active);
   }
 
+  function checkMasks(tile,id) {
+    const matches=[];
+    const masks=settings.masks||[];
+    if(!masks.length){matchedMasks.delete(id);return;}
+    const videos=[...tile.querySelectorAll('video')];
+    for(const mask of masks){
+      const key=id+':'+mask.id;
+      if(!mask.enabled){maskHits.delete(key);continue;}
+      let best=0;
+      const references=mask.signatures||[mask.signature];
+      for(const video of videos){
+        const signature=globalThis.WB_MASK_ENGINE?.capture(video);
+        if(signature)for(const reference of references)best=Math.max(best,globalThis.WB_MASK_ENGINE.similarity(signature,reference));
+      }
+      const count=best>=(mask.threshold??0.84)?(maskHits.get(key)||0)+1:0;
+      maskHits.set(key,count);
+      if(count>=3)matches.push(mask);
+    }
+    matchedMasks.set(id,matches);
+  }
+
+  async function createMask(message){
+    const tile=document.querySelector(`${TILE}[data-clientid="${CSS.escape(message.id)}"]`);
+    const video=tile?.querySelector('video');
+    if(!video)return {ok:false,error:'no-frame'};
+    const samples=[];
+    for(let i=0;i<3;i++){
+      const signature=globalThis.WB_MASK_ENGINE?.capture(video);
+      if(signature)samples.push(signature);
+      if(i<2)await new Promise(resolve=>setTimeout(resolve,180));
+    }
+    if(!samples.length)return {ok:false,error:'no-frame'};
+    const signature=samples[0].map((_,index)=>samples.reduce((sum,sample)=>sum+sample[index],0)/samples.length);
+    const masks=[...(settings.masks||[])];
+    const name=String(message.name||nameOf(tile)||'Visual mask').trim().slice(0,40)||'Visual mask';
+    masks.push({id:`mask-${Date.now()}`,name,signature,signatures:samples,threshold:0.84,enabled:true,mute:false,hide:false,sampleFrames:samples.length});
+    await api.storage.local.set({masks});
+    applySettings({masks});
+    return {ok:true,name};
+  }
+
   // Finds the line of the names list that fits: 'Name' or 'Name = nickname'.
   function listed(name) {
     for (const line of settings.names) {
@@ -93,10 +136,11 @@
       Object.assign(auto, { mute: true, hide: true, why: 'screen' });
     } else {
       const profiles=matchedProfiles.get(id)||[];
-      if(profiles.length){
-        auto.mute=profiles.some(p=>p.mute);
-        auto.hide=profiles.some(p=>p.hide);
-        auto.why='profiles';
+      const masks=matchedMasks.get(id)||[];
+      if(profiles.length||masks.length){
+        auto.mute=profiles.some(p=>p.mute)||masks.some(p=>p.mute);
+        auto.hide=profiles.some(p=>p.hide)||masks.some(p=>p.hide);
+        auto.why=masks.length?'masks':'profiles';
       }
     }
     return { mute: manual[id]?.mute ?? auto.mute, hide: manual[id]?.hide ?? auto.hide, why: auto.why };
@@ -269,7 +313,7 @@
     for (const tile of document.querySelectorAll(TILE)) {
       const id = tile.dataset.clientid;
       const name = nameOf(tile);
-      if (settings.enabled) checkProfiles(tile, id);
+      if (settings.enabled) { checkProfiles(tile, id); checkMasks(tile, id); }
       const onList = listed(name);
       const want = settings.enabled ? decide(id, onList) : { mute: false, hide: false, why: '' };
       if (want.mute) { muted.add(id); silence(tile, id); }
@@ -314,10 +358,15 @@
   function applySettings(values) {
     // A new level means checking everyone again.
     if ('profiles' in values) { matchedProfiles.clear(); hits.clear(); }
+    if ('masks' in values) { matchedMasks.clear(); maskHits.clear(); }
     Object.assign(settings, values);
   }
 
   api.runtime.onMessage.addListener((msg, sender, reply) => {
+    if (msg.type === 'createMask') {
+      createMask(msg).then(result=>{scan();reply({...result,active:[...active.values()]});}).catch(()=>reply({ok:false,error:'save-failed'}));
+      return true;
+    }
     if (msg.type === 'set') {
       (manual[msg.id] ??= {})[msg.key] = msg.value;
       saveManual();
