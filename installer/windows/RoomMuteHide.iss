@@ -33,6 +33,8 @@ Source: "..\..\installer-payload\opera\*"; DestDir: "{app}\extension"; Flags: ig
 Source: "..\..\installer-payload\vivaldi\*"; DestDir: "{app}\extension"; Flags: ignoreversion recursesubdirs createallsubdirs; Check: IsBrowserSelected('vivaldi')
 Source: "..\..\installer-payload\yandex\*"; DestDir: "{app}\extension"; Flags: ignoreversion recursesubdirs createallsubdirs; Check: IsBrowserSelected('yandex')
 
+Source: "..\\..\\installer-payload\\firefox\\room-mute-hide-firefox.xpi"; DestDir: "{app}\\browsers\\firefox"; Flags: ignoreversion; Check: IsBrowserSelected('firefox')
+
 [Code]
 var
   BrowserPage: TInputOptionWizardPage;
@@ -101,6 +103,11 @@ begin
     if Result = '' then Result := ExistingFile(Local + '\Programs\Vivaldi\Application\vivaldi.exe');
     if Result = '' then Result := ExistingFile(PF + '\Vivaldi\Application\vivaldi.exe');
     if Result = '' then Result := ExistingFile(PF86 + '\Vivaldi\Application\vivaldi.exe');
+  end else if Key = 'firefox' then begin
+    Result := RegistryAppPath('firefox.exe');
+    if Result = '' then Result := ExistingFile(Local + '\\Mozilla Firefox\\firefox.exe');
+    if Result = '' then Result := ExistingFile(PF + '\\Mozilla Firefox\\firefox.exe');
+    if Result = '' then Result := ExistingFile(PF86 + '\\Mozilla Firefox\\firefox.exe');
   end else if Key = 'yandex' then begin
     Result := RegistryAppPath('browser.exe');
     if Result = '' then Result := ExistingFile(Local + '\Yandex\YandexBrowser\Application\browser.exe');
@@ -139,6 +146,7 @@ begin
     True, False);
 
   AddDetectedBrowser('yandex', 'Яндекс Браузер');
+  AddDetectedBrowser('firefox', 'Mozilla Firefox');
   AddDetectedBrowser('chrome', 'Google Chrome');
   AddDetectedBrowser('edge', 'Microsoft Edge');
   AddDetectedBrowser('brave', 'Brave');
@@ -170,7 +178,7 @@ begin
   Result := True;
   if (BrowserPage <> nil) and (CurPageID = BrowserPage.ID) then begin
     if GetArrayLength(BrowserKeys) = 0 then begin
-      MsgBox('Поддерживаемые Chromium-браузеры не обнаружены. Проверьте установку браузера или переустановите его в стандартный каталог.', mbError, MB_OK);
+      MsgBox('Поддерживаемые браузеры не обнаружены. Проверьте установку браузера или переустановите его в стандартный каталог.', mbError, MB_OK);
       Result := False;
     end else begin
       SelectedBrowser := BrowserKeys[BrowserPage.SelectedValueIndex];
@@ -200,6 +208,7 @@ begin
     if SelectedBrowser = 'opera' then PageUrl := 'opera://extensions';
     if SelectedBrowser = 'vivaldi' then PageUrl := 'vivaldi://extensions';
     if SelectedBrowser = 'yandex' then PageUrl := 'browser://extensions';
+    if SelectedBrowser = 'firefox' then PageUrl := 'about:debugging#/runtime/this-firefox';
 
     ShellExec('', SelectedBrowserExe, '--new-window "' + PageUrl + '"', '', SW_SHOWNORMAL, ewNoWait, ErrorCode);
     ShellExec('open', ExpandConstant('{app}\extension'), '', '', SW_SHOWNORMAL, ewNoWait, ErrorCode);
@@ -210,10 +219,10 @@ begin
       ActionText := 'Файлы расширения подготовлены.';
 
     MsgBox(ActionText + ' АВТОМАТИЧЕСКОЕ ДОБАВЛЕНИЕ ЗАБЛОКИРОВАНО ПРАВИЛАМИ БЕЗОПАСНОСТИ БРАУЗЕРА.' + #13#10 + #13#10 +
-      'На открывшейся странице браузера выполните последний шаг вручную:' + #13#10 +
+      'На открывшейся странице браузера выполните последний шаг вручную. Для Firefox выберите «Загрузить временное дополнение…» и файл room-mute-hide-firefox.xpi из открытой папки. XPI не подписан Mozilla и будет временным. Для Chromium включите режим разработчика, нажмите «Загрузить распакованное расширение» и выберите открытую папку выбранного браузера:' + #13#10 +
       '1. Включите переключатель «Режим разработчика».' + #13#10 +
       '2. Нажмите кнопку «Загрузить распакованное расширение» (Load unpacked).' + #13#10 +
-      '3. В открывшемся окне выберите папку extension, которую установщик открыл отдельно.' + #13#10 + #13#10 +
+      '3. В открывшемся окне выберите папку выбранного браузера, которую установщик открыл отдельно.' + #13#10 + #13#10 +
       'ВАЖНО: до выполнения этих трёх действий расширение НЕ установлено и не будет работать. Браузер не показывает стандартный диалог «Установить?» для локальной распакованной сборки. Это ограничение браузера, а не ошибка обнаружения.' + #13#10 + #13#10 +
       'Если расширение уже было загружено из этой папки, откройте страницу расширений и нажмите кнопку обновления на карточке расширения.',
       mbInformation, MB_OK);
