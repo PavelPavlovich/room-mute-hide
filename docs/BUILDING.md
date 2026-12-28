@@ -1,41 +1,48 @@
 # Building and publishing
 
-The browser packages and their standalone HTML installers are built from `extension/` by `scripts/build_browser_packages.py`.
+Browser packages are built from `extension/` by `scripts/build_browser_packages.py`. The Windows setup payload is prepared by `scripts/prepare_windows_installer.py` and compiled with Inno Setup.
 
 ## Local build
 
-Requirements: Python 3.10 or later.
-
-From the repository root:
+Requirements: Python 3.10 or later. From the repository root:
 
 ```bash
 python3 scripts/build_browser_packages.py
+python3 scripts/prepare_windows_installer.py
 ```
 
-Generated files are written to `dist/`; the script clears the previous output first.
+The first command creates browser packages and guided HTML installers in `dist/`. The second extracts Chromium packages into `installer-payload/` and generates the version include used by Inno Setup. To compile the EXE locally, install Inno Setup 6 and run:
+
+```powershell
+& "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" "installer/windows/RoomMuteHide.iss"
+```
+
+The executable is written to `dist/Room-Mute-Hide-Setup.exe`.
 
 ## GitHub Actions
 
 Workflow: [Build browser extensions](../.github/workflows/build-extension.yml).
 
 - Runs on pushes to `main`, version tags (`v*`) and manual dispatch.
-- The artifact is named `room-mute-hide-browser-packages`.
+- Builds browser packages on Ubuntu and the Windows setup executable on Windows.
+- Artifacts: `room-mute-hide-browser-packages` and `room-mute-hide-windows-installer`.
 - Artifacts are retained for 30 days.
 - A GitHub Release is created when a version tag is pushed or when the manual workflow is started with **Publish a GitHub Release from the current main branch** enabled.
+- A release contains browser packages, guided HTML installers and `Room-Mute-Hide-Setup.exe`.
 
-The workflow uses the version in `extension/manifest.json` and creates the matching `v<version>` tag and release.
+The workflow checks the version in `extension/manifest.json` against the release tag.
 
 ## Output files
 
 For each supported browser, the build creates:
 - One browser-specific package (`.zip` for Chromium browsers, `.xpi` for Firefox).
-- One standalone installer HTML file named `Install-Room-Mute-Hide-<Browser>.html`.
+- One standalone guided HTML installer named `Install-Room-Mute-Hide-<Browser>.html`.
 
-The HTML installers are self-contained. They fetch the latest release metadata, download only the matching package, and show browser-specific installation steps.
+The Windows setup executable detects installed supported Chromium browsers, installs the selected browser's unpacked files to the user's local application folder, then opens the browser extension manager and the folder. The user must confirm **Load unpacked** in the browser. Firefox is not included in the EXE because the CI XPI is unsigned.
 
 ## Important limitations
 
-- Chromium ZIP packages must be extracted and loaded through the browser's extension manager. An HTML file cannot bypass browser installation controls.
+- Chromium still requires a user confirmation to load an unpacked extension.
 - Firefox XPI is unsigned in CI. It can be loaded temporarily, but permanent installation requires Mozilla signing.
 - Chromium packages currently share the same runtime source; separate browser-specific functional testing is still required.
 - Safari is not included.
