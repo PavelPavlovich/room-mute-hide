@@ -1031,3 +1031,13 @@ Inspect the latest workflow YAML and CRX3 builder after the latest commit, valid
 - Exact cause: the assistant committed related files one at a time through the repository contents API. Each new PR synchronization event started another run, and the workflow's `concurrency.cancel-in-progress: true` setting canceled the preceding run.
 - Correction: finish the related source/log updates before treating a workflow run as the candidate build; run #239 (ID 52258212220, final UI-019 source commit `58a91cab1916b4eccb246961cd33df76d5b6f1c6`) completed successfully, including source validation, all browser packages, Windows PowerShell 5.1 startup, Inno Setup compilation, and both artifact uploads.
 - Prevention rule: batch related source edits into one coherent commit whenever possible, then wait for the final commit's workflow to finish before sharing artifacts. Never describe a cancelled run as a build failure in source or as a successful build.
+
+
+### UI-019 follow-up — retain the requested PCB wallpaper in the classic palettes
+
+- Review against the earlier explicit wallpaper requirement found that the first UI-019 pass had removed the active wallpaper even though the latest request changed the color palette, not the underlying wallpaper preference.
+- Restored the light/dark PCB backdrop with neutral blue-gray traces and restrained blue/green component accents, while keeping the classic white/light-gray and charcoal/slate surfaces and large typography.
+- Replaced both malformed PCB SVG files with valid, parseable vector artwork containing traces, IC packages, pins, vias, resistors, and small components. Popup panels remain lightly translucent so the board pattern is visible without reducing text contrast.
+- Updated source validation to parse both SVGs as XML and verify both theme-specific assets are active.
+- No participant logic, toolbar toggle behavior, or installer helper behavior changed.
+- Prevention rule: a request to change a theme's colors does not implicitly cancel a previously requested background artwork. Preserve the wallpaper while adapting its colors unless the user explicitly asks to remove it.
