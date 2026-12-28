@@ -1,0 +1,68 @@
+name: Monitor upstream source
+
+on:
+  schedule:
+    - cron: "0 8 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: upstream-source-monitor
+  cancel-in-progress: true
+
+jobs:
+  compare:
+    name: Compare original project with this fork
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout this fork
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Fetch original repository
+        run: |
+          git remote add upstream https://github.com/vtitushyn/room-mute-hide.git
+          git fetch --no-tags upstream main
+
+      - name: Compare upstream changes with our implementation
+        id: compare
+        run: python3 scripts/check_upstream.py
+
+      - name: Upload comparison report
+        uses: actions/upload-artifact@v4
+        with:
+          name: upstream-source-review
+          path: monitoring/upstream-report.md
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Create or update review issue
+        if: steps.compare.outputs.has_changes == 'true'
+        uses: actions/github-script@v7
+        env:
+          REPORT_PATH: monitoring/upstream-report.md
+        with:
+          script: |
+            const fs = require('fs');
+            const body = fs.readFileSync(process.env.REPORT_PATH, 'utf8');
+            const title = '[Upstream review] Changes in vtitushyn/room-mute-hide';
+            const { owner, repo } = context.repo;
+            const listed = await github.rest.issues.listForRepo({
+              owner, repo, state: 'open', per_page: 100
+            });
+            const existing = listed.data.find(issue => !issue.pull_request && issue.title === title);
+            if (existing) {
+              await github.rest.issues.update({
+                owner, repo, issue_number: existing.number, body
+              });
+              core.info('Updated existing upstream review issue #' + existing.number);
+            } else {
+              const created = await github.rest.issues.create({
+                owner, repo, title, body
+              });
+              core.info('Created upstream review issue #' + created.data.number);
+            }
