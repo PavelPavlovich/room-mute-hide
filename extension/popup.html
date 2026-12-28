@@ -2,48 +2,83 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title data-t="title">Room Mute &amp; Hide</title>
 <link rel="stylesheet" href="popup.css">
 </head>
 <body>
 <header>
-  <div class="brand"><h1 data-t="title"></h1><p id="extensionVersion" class="extension-version" role="status"></p></div>
-  <div class="header-actions"><button id="themeToggle" class="theme-toggle" type="button" aria-live="polite"></button>
-  <label class="switch"><input type="checkbox" data-setting="enabled"> <span data-t="on"></span></label></div>
+  <div class="brand">
+    <h1 data-t="title"></h1>
+    <p id="extensionVersion" class="extension-version" role="status"></p>
+  </div>
+  <div class="header-actions">
+    <button id="themeToggle" class="theme-toggle" type="button" aria-live="polite"></button>
+    <label class="switch"><input type="checkbox" data-setting="enabled"> <span data-t="on"></span></label>
+  </div>
 </header>
-<section>
-  <div class="row"><h2><span data-t="inRoom"></span> <span id="count"></span></h2>
-  <button id="reset" type="button" class="link" data-t="reset" hidden></button></div>
-  <p id="status" role="status"></p><ul id="list"></ul>
+
+<section class="room-panel">
+  <div class="row">
+    <h2><span data-t="inRoom"></span> <span id="count"></span></h2>
+    <button id="reset" type="button" class="link" data-t="reset" hidden></button>
+  </div>
+  <p id="status" role="status"></p>
+  <ul id="list"></ul>
 </section>
-<section>
-  <h2 data-t="profiles"></h2>
-  <p class="hint" data-t="profilesHint"></p>
-  <div id="profiles"></div>
-  <button id="addProfile" type="button" class="add" data-t="addProfile"></button>
+
+<section class="fold-panel">
+  <details>
+    <summary><span data-t="profiles"></span></summary>
+    <p class="hint" data-t="profilesHint"></p>
+    <div id="profiles"></div>
+    <button id="addProfile" type="button" class="add" data-t="addProfile"></button>
+  </details>
 </section>
-<section>
-  <h2 data-t="masks"></h2>
-  <p class="hint" data-t="masksHint"></p>
-  <div id="masks"></div>
-  <p id="maskStatus" class="hint" role="status"></p>
+
+<section class="fold-panel">
+  <details>
+    <summary><span data-t="masks"></span></summary>
+    <p class="hint" data-t="masksHint"></p>
+    <div id="masks"></div>
+    <p id="maskStatus" class="hint" role="status"></p>
+  </details>
 </section>
-<section>
-  <h2 data-t="auto"></h2>
-  <label><input type="checkbox" data-setting="screens"> <span data-t="screens"></span></label>
-  <label><input type="checkbox" data-setting="embeds"> <span data-t="embeds"></span></label>
-  <label><input type="checkbox" data-setting="captions"> <span data-t="captions"></span></label>
+
+<section class="fold-panel">
+  <details>
+    <summary><span data-t="auto"></span></summary>
+    <div class="settings-grid">
+      <label><input type="checkbox" data-setting="screens"> <span data-t="screens"></span></label>
+      <label><input type="checkbox" data-setting="embeds"> <span data-t="embeds"></span></label>
+      <label><input type="checkbox" data-setting="captions"> <span data-t="captions"></span></label>
+    </div>
+  </details>
 </section>
-<section>
-  <h2><label for="names" data-t="names"></label></h2>
-  <textarea id="names" rows="3" data-t-hint="namesHint" spellcheck="false"></textarea>
+
+<section class="fold-panel">
+  <details>
+    <summary><span data-t="names"></span></summary>
+    <textarea id="names" rows="2" data-t-hint="namesHint" spellcheck="false"></textarea>
+  </details>
 </section>
-<section>
-  <label><input type="checkbox" data-setting="closeGaps"> <span data-t="closeGaps"></span></label>
-  <label class="row"><span data-t="language"></span><select id="language">
-    <option value="auto" data-t="languageAuto"></option><option value="en" lang="en">English</option><option value="ru" lang="ru">Русский</option>
-  </select></label>
+
+<section class="fold-panel">
+  <details>
+    <summary><span data-t="language"></span> <span class="summary-note" data-t="settings"></span></summary>
+    <div class="settings-grid settings-grid-single">
+      <label><input type="checkbox" data-setting="closeGaps"> <span data-t="closeGaps"></span></label>
+      <label class="row language-row"><span data-t="language"></span><select id="language">
+        <option value="auto" data-t="languageAuto"></option>
+        <option value="en" lang="en">English</option>
+        <option value="ru" lang="ru">Русский</option>
+      </select></label>
+    </div>
+  </details>
 </section>
-<script src="settings.js"></script><script src="i18n.js"></script><script src="popup.js"></script>
-</body></html>
+
+<script src="settings.js"></script>
+<script src="i18n.js"></script>
+<script src="popup.js"></script>
+</body>
+</html>

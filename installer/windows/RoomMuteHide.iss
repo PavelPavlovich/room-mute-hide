@@ -14,6 +14,8 @@ OutputBaseFilename=Room-Mute-Hide-Setup
 Compression=lzma2
 SolidCompression=yes
 WizardStyle=modern
+SetupIconFile=..\..\dist\room-mute-hide.ico
+UninstallDisplayIcon={app}\room-mute-hide.ico
 Uninstallable=yes
 CloseApplications=no
 ArchitecturesInstallIn64BitMode=x64
@@ -30,6 +32,7 @@ Type: filesandordirs; Name: "{app}\browsers"
 Type: files; Name: "{app}\InstallExtension.log"
 
 [Files]
+Source: "..\..\dist\room-mute-hide.ico"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\..\installer-payload\chrome\*"; DestDir: "{app}\browsers\chrome"; Flags: ignoreversion recursesubdirs createallsubdirs; Check: IsBrowserSelected('chrome')
 Source: "..\..\installer-payload\edge\*"; DestDir: "{app}\browsers\edge"; Flags: ignoreversion recursesubdirs createallsubdirs; Check: IsBrowserSelected('edge')
 Source: "..\..\installer-payload\brave\*"; DestDir: "{app}\browsers\brave"; Flags: ignoreversion recursesubdirs createallsubdirs; Check: IsBrowserSelected('brave')

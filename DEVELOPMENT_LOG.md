@@ -602,3 +602,14 @@ Inspect the latest workflow YAML and CRX3 builder after the latest commit, valid
 - Files changed: `installer/windows/InstallExtension.ps1`, `.github/workflows/build-extension.yml`, and this log.
 - Verification status: CI must assert that the helper contains no Clipboard API reference, pass the Windows PowerShell 5.1 helper startup test, and compile the Inno Setup installer. This still does not replace a real Yandex UI installation test.
 - Prevention rule: installer navigation and path entry must not depend on the shared clipboard. Use direct keyboard entry with explicit SendKeys escaping for filesystem paths.
+
+
+### UI-001 — compact the extension popup and replace the inconsistent icon
+
+- User-confirmed runtime feedback after installing the 1.3.2 package: the extension opens, but its icon looks poor; the popup is excessively tall and some controls overlap.
+- Root cause: the popup presented every settings group expanded in one long column, used fragile flex sizing for participant rows and profile controls, and had no single vector source shared with the Windows installer.
+- Correction: reorganize secondary settings into collapsed disclosure panels while keeping the live room panel visible; use minmax-based grid sizing, responsive wrapping, and narrower spacing to prevent controls from colliding. Introduce one shared SVG mark combining muted-speaker and hidden-eye symbols; CI rasterizes it to the browser PNG and Windows ICO. Configure the installer setup and uninstall icons from that same generated ICO. Bump the extension version to 1.3.3.
+- Files changed: extension/manifest.json, extension/popup.html, extension/popup.css, assets/room-mute-hide.svg, scripts/build_browser_packages.py, .github/workflows/build-extension.yml, installer/windows/RoomMuteHide.iss, and this log.
+- Observable symptom addressed: the default popup shows the active room controls first and keeps profiles, masks, automation, names, and preferences collapsed until opened; the same recognizable icon is used by browser packages and the Windows installer.
+- Verification status: source syntax, SVG-to-PNG/ICO generation, package contents, CI compilation, and artifact availability must all pass before providing a build. Actual visual layout and click behavior still require confirmation in the user's browser; no screenshot was available for pixel-level matching.
+- Prevention rule: keep a single vector source of truth for product branding; never let installer and extension icons drift. Keep optional settings collapsed by default and use grid/flex constraints with min-width: 0 to prevent popup overlap.

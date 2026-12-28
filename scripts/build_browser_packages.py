@@ -1,10 +1,14 @@
 #!/usr/bin/env python3
 """Build browser-specific extension packages and standalone browser installers."""
 import hashlib
+import io
 import json
 import shutil
 import zipfile
 from pathlib import Path
+
+import cairosvg
+from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "extension"
@@ -83,11 +87,24 @@ def build_installer(target, version):
     return output
 
 
+def build_brand_assets():
+    """Rasterize the single SVG source for browser and Windows icon formats."""
+    source = ROOT / "assets" / "room-mute-hide.svg"
+    if not source.is_file():
+        raise SystemExit("Missing shared vector icon: assets/room-mute-hide.svg")
+    svg = source.read_bytes()
+    png = cairosvg.svg2png(bytestring=svg, output_width=128, output_height=128)
+    (SOURCE / "icon128.png").write_bytes(png)
+    image = Image.open(io.BytesIO(png)).convert("RGBA")
+    image.save(OUT / "room-mute-hide.ico", format="ICO", sizes=[(16, 16), (32, 32), (48, 48), (128, 128)])
+
+
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
     for old in OUT.iterdir():
         shutil.rmtree(old) if old.is_dir() else old.unlink()
 
+    build_brand_assets()
     original, source_files = load_manifest(), files_to_package()
     if not INSTALLER_TEMPLATE.is_file():
         raise SystemExit("Missing installer/browser-installer-template.html")
