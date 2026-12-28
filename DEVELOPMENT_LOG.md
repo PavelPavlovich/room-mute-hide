@@ -1022,3 +1022,12 @@ Inspect the latest workflow YAML and CRX3 builder after the latest commit, valid
 - Added the Settings title in English, Russian, and Ukrainian and added an explicit regression assertion for all three translations.
 - Detected before CI; no failed workflow or artifact is associated with this correction.
 - Prevention rule: verify that every newly referenced `data-t` key exists in every locale, not merely that the old language selector labels remain translated.
+
+
+### BUILD-UI019-001 — intermediate workflow runs canceled by rapid sequential file commits
+
+- Assistant-introduced workflow cancellations during UI-019: run #231 (ID 52257816963, commit `b8ed43104143446f162b3c94f3899cc150553e3b`) and run #235 (ID 52258052243, commit `114148f4b09e0a85e47927a812ec7d2c47c71555`).
+- Observable symptom: GitHub Actions marked the in-progress runs **cancelled** before the full Windows installer job could finish.
+- Exact cause: the assistant committed related files one at a time through the repository contents API. Each new PR synchronization event started another run, and the workflow's `concurrency.cancel-in-progress: true` setting canceled the preceding run.
+- Correction: finish the related source/log updates before treating a workflow run as the candidate build; run #239 (ID 52258212220, final UI-019 source commit `58a91cab1916b4eccb246961cd33df76d5b6f1c6`) completed successfully, including source validation, all browser packages, Windows PowerShell 5.1 startup, Inno Setup compilation, and both artifact uploads.
+- Prevention rule: batch related source edits into one coherent commit whenever possible, then wait for the final commit's workflow to finish before sharing artifacts. Never describe a cancelled run as a build failure in source or as a successful build.
