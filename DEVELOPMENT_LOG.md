@@ -86,3 +86,6 @@ This is the durable record of known bad builds, the cause found, and the commit 
 - Corrected implementation: [ca43581](https://github.com/PavelPavlovich/room-mute-hide/commit/ca43581e30dabf49977a763d0041c15dfc983a5a), which uses the CRX3 signed-header-data field and signs the specified domain separator, header length, signed header data, and ZIP payload.
 - Added disposable-key self-test in [0097dd2](https://github.com/PavelPavlovich/room-mute-hide/commit/0097dd2be30b3f162f5e9203c24c760629e75683). It verifies generated signatures and archive structure without retaining or exporting the test key.
 - Status: implementation is **not release-approved** until the self-test runs in CI and a browser accepts the resulting package. A stable production private key must be supplied through protected GitHub Actions secrets; it must never be committed to the repository.
+
+
+- Follow-up CI work: [1bc5b29](https://github.com/PavelPavlovich/room-mute-hide/commit/1bc5b2948570e0018b37bf301efec250ec09770b) adds a disposable-key CRX3 self-test to the build workflow; [ab2d9e5](https://github.com/PavelPavlovich/room-mute-hide/commit/ab2d9e51ae1cda39d5ff44a1e575f09cc890ad94) enables the build workflow for pull requests. A local cryptographic construction check passed, but the GitHub Actions run and actual browser acceptance are still pending.
