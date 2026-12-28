@@ -173,3 +173,13 @@ This is the durable record of known bad builds, the cause found, and the commit 
 - An intermediate manifest edit accidentally omitted existing metadata. **Do not use the intermediate manifest commits**; the final manifest was restored from the pre-change baseline and only its version field was changed. The final source diff against that baseline contains one manifest-line change.
 - Verification boundary: the version is read from the running extension at popup-open time. This does not independently query a remote release server or claim that a newer release is available; it shows which version is currently loaded by the browser.
 - CI and browser-side visual verification are pending.
+
+
+### F-015 — Windows installer omitted Firefox and mixed browser payloads
+
+- Affected test artifact: workflow run [#113](https://github.com/PavelPavlovich/room-mute-hide/actions/runs/52213672749), Windows installer artifact [18018010361](https://github.com/PavelPavlovich/room-mute-hide/actions/runs/52213672749/artifacts/18018010361).
+- User-observed defect: Firefox was not detected; selecting Yandex Browser only opened its extension-management page and did not provide an installation prompt.
+- Cause: the Inno Setup browser list and payload preparation omitted Firefox. All Chromium targets were copied into the same extension directory.
+- Correction in progress: separate Chromium payload directories, include Firefox XPI, detect Firefox from App Paths and standard installation directories, and open Firefox temporary-add-on management page with explicit temporary-install instructions.
+- Limitation: CI Firefox XPI is unsigned; temporary testing only. Permanent Firefox installation requires Mozilla signing. Chromium unpacked loading is a developer/test path, not store installation.
+- Status: awaiting CI compilation and artifact inspection; not browser-verified.
