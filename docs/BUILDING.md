@@ -35,6 +35,17 @@ Workflow: [Build browser extensions](../.github/workflows/build-extension.yml).
 
 The workflow checks the version in `extension/manifest.json` against the release tag.
 
+### Optional permanent Firefox signing
+
+The workflow can request a Mozilla **unlisted** signature, so the extension is not publicly listed in the Add-ons catalog. To enable it, create AMO API credentials and add these two repository Actions secrets under **Settings → Secrets and variables → Actions**:
+
+- `AMO_JWT_ISSUER` — the AMO API issuer/key.
+- `AMO_JWT_SECRET` — the matching AMO API secret.
+
+The workflow uses Node.js 22 and `web-ext` 10 to submit the Firefox package with `--channel=unlisted`. The resulting signed XPI is included in the Windows installer. If either secret is missing, the workflow deliberately falls back to an unsigned XPI and the installer reports that permanent Firefox installation is unavailable. Never put either credential in source files, commits, artifacts, or logs.
+
+Mozilla still controls signing approval. Even with a signed XPI, Firefox displays its normal add-on confirmation; the installer does not bypass that prompt.
+
 ## Output files
 
 For each supported browser, the build creates:
