@@ -328,3 +328,9 @@ Inspect the latest workflow YAML and CRX3 builder after the latest commit, valid
 - Added a Windows CI PowerShell parser check for the helper before Inno Setup compilation.
 - Important verification boundary: this is the first implementation attempt of UI Automation. A green CI parser/compile check cannot prove the browser accessibility tree, localized labels, native folder dialog, or end-to-end installation work on the user's Windows system. Do not claim runtime success until tested on actual Yandex and other target browsers.
 - Current intended test: user selects Yandex in the installer; helper should open browser://extensions, turn on Developer mode if needed, click Load unpacked, and navigate to {app}\\browsers\\yandex. If UI Automation cannot find a control, it must show a failure reason rather than the old instruction-only success popup.
+
+
+### INSTALLER-026 — follow-up PowerShell syntax correction
+
+- Reviewed the helper source after adding the Windows parser validation step and corrected spacing around the ToggleState comparison operator.
+- The correction is committed on the feature branch. It has not yet been validated by a completed Windows CI run or by a real Yandex Browser installation. Do not treat the helper as runtime-proven.
