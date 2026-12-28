@@ -117,3 +117,11 @@ This is the durable record of known bad builds, the cause found, and the commit 
 - Cause: the synthetic test's rotated hue sequence was not a sufficiently robust negative fixture in the CI test environment. This was a test-fixture defect; the failure did not establish a defect in the browser detector.
 - Correction: replace the rotated sequence with a uniform-color negative sample that differs from the spatially varied reference in five of six regions. Keep the positive identical-frame test and the unavailable-frame test.
 - The correction must pass a new CI run before the mask implementation is considered CI-verified.
+
+
+### F-011 — second synthetic negative sample also failed in hosted CI
+
+- Affected validation run: [#102](https://github.com/PavelPavlovich/room-mute-hide/actions/runs/52211547403), commit `73e8cbfe07f65504bf7acab0a7f0981945e8f0fe`.
+- Status: **DO NOT USE run #102 as verification**; source validation again stopped at the negative-sample assertion before packaging.
+- The replacement uniform-color sample passed a local Node 22 check but did not pass the hosted Node 24 runner. The discrepancy means the test fixture is not sufficiently portable; it is not evidence that the production detector has been validated.
+- Correction: use an achromatic synthetic frame as the negative control, which exercises the neutral-color histogram bin independently of hue-wheel rounding. Keep the CI result as a required gate; do not mark the visual detector verified until a new hosted run passes.
