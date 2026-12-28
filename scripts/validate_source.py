@@ -54,8 +54,8 @@ def main() -> int:
             print(f"Missing mask selector localization: {marker}", file=sys.stderr)
             return 1
 
-    if not all((SOURCE / name).is_file() for name in ("icons/on16.png", "icons/on48.png", "icons/on128.png", "icons/off16.png", "icons/off48.png", "icons/off128.png")):
-        print("Both colored and monochrome toolbar icon sizes must be generated.", file=sys.stderr)
+    if not all((ROOT / "assets" / name).is_file() for name in ("anti-ryzhiy-on.svg", "anti-ryzhiy-off.svg")):
+        print("Both colored and monochrome source SVG icons must exist.", file=sys.stderr)
         return 1
     if "mask-engine.js" not in referenced:
         print("The local visual mask engine must be loaded by a content script.", file=sys.stderr)
