@@ -1,37 +1,28 @@
-# Сборка расширения через GitHub Actions
+# Сборка расширения для браузеров
 
-В репозитории есть workflow `.github/workflows/build-extension.yml`.
+Workflow: `.github/workflows/build-extension.yml`.
 
-## Что делает текущая версия
+## Что собирается
+- Chrome, Edge, Brave, Opera, Vivaldi и Яндекс Браузер — отдельные ZIP с Chromium-манифестом.
+- Firefox — XPI с Gecko metadata и без Chromium-only поля `minimum_chrome_version`.
+- Safari пока не собирается в Linux CI: нужны macOS, Apple's Safari Web Extension Converter, Xcode и подпись.
 
-- Проверяет `manifest.json` и обязательные поля.
-- Упаковывает содержимое указанной папки расширения в ZIP и XPI.
-- Создаёт `build-report.json`.
-- Публикует три файла как GitHub Actions Artifact на 30 дней.
+## Запуск
+Откройте Actions → **Build browser extensions** → **Run workflow**. Скачайте artifact `room-mute-hide-browser-packages`.
 
-Workflow не запускает npm, shell-скрипты или другие команды из загружаемого репозитория. Это намеренное ограничение безопасности первой версии.
+## GitHub Releases
+При push тега вида `v1.2.1` workflow собирает пакеты и прикрепляет их к GitHub Release. Версия тега должна совпадать с версией в `extension/manifest.json`.
 
-## Первый запуск
+Пример после обновления версии в манифесте:
+```bash
+git tag v1.2.2
+git push origin v1.2.2
+```
 
-1. Открой вкладку **Actions** этого репозитория.
-2. Если GitHub показывает предупреждение о выключенных Actions для форка, нажми **I understand my workflows, go ahead and enable them**.
-3. Выбери **Build browser extension**.
-4. Нажми **Run workflow**.
-5. Для текущего проекта оставь значения:
-   - Repository: `PavelPavlovich/room-mute-hide`
-   - Ref: `main`
-   - Extension path: `extension`
-6. После завершения открой запуск и скачай Artifact из раздела **Artifacts**.
+## Универсальная страница
+Каталог `installer/` — статический выборщик пакета. Для GitHub Pages включите Settings → Pages → Deploy from a branch → main → /(root).
 
-## Сборка другого публичного проекта
+Установщик определяет браузер и предлагает подходящий пакет. Он не обходит подтверждения браузера или требования подписи.
 
-В форме **Run workflow** укажи:
-- Repository: `owner/repository`
-- Ref: ветка, тег или commit SHA
-- Extension path: папка, где лежит `manifest.json` (например, `extension`, `dist` или `.`)
-
-Для проекта, который уже содержит готовое расширение, это режим упаковки. Автоматический запуск сторонних build-скриптов пока намеренно не включён: перед добавлением такого режима нужно отдельно проверять команды и зависимости проекта.
-
-## ZIP и XPI
-
-Оба файла содержат один и тот же пакет расширения. XPI здесь не подписывается Mozilla; для постоянной установки Firefox может потребоваться подпись Mozilla.
+## Ограничения
+Раздельные Chromium ZIP пока являются вариантами упаковки и манифеста, а не результатом отдельных функциональных тестов. Firefox XPI не подписан Mozilla в CI.
