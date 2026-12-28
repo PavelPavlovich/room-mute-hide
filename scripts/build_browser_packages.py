@@ -40,6 +40,11 @@ def browser_manifest(target, original):
         manifest.pop("browser_specific_settings", None)
     elif target == "firefox":
         manifest.pop("minimum_chrome_version", None)
+        background = manifest.get("background") or {}
+        if background.get("service_worker"):
+            background.pop("service_worker", None)
+            background["scripts"] = ["background.js"]
+            manifest["background"] = background
         settings = manifest.get("browser_specific_settings") or {}
         gecko = settings.get("gecko") or {}
         gecko.setdefault("id", "room-mute-hide@extension.local")
