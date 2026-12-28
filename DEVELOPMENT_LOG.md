@@ -183,3 +183,13 @@ This is the durable record of known bad builds, the cause found, and the commit 
 - Correction in progress: separate Chromium payload directories, include Firefox XPI, detect Firefox from App Paths and standard installation directories, and open Firefox temporary-add-on management page with explicit temporary-install instructions.
 - Limitation: CI Firefox XPI is unsigned; temporary testing only. Permanent Firefox installation requires Mozilla signing. Chromium unpacked loading is a developer/test path, not store installation.
 - Status: awaiting CI compilation and artifact inspection; not browser-verified.
+
+
+### F-016 — Yandex setup did not launch its installation flow
+
+- User-observed behavior in Windows installer run #116: selecting Yandex Browser opened a normal browser start page instead of the extension installation interface.
+- Cause: the setup used the generic `browser://extensions` page and passed the internal URL with an extra `--new-window` command-line wrapper. That path did not provide the Yandex-specific CRX installation flow.
+- Official Yandex documentation states that a CRX3 package can be added by opening `browser://tune` and dragging the CRX3 file into the browser window. The generic unpacked-folder flow is not the correct Yandex-specific route.
+- Correction in progress: launch the selected Yandex executable directly with `browser://tune`, include a Yandex CRX3 package in the setup payload, and open the exact folder containing that CRX3 file. The installer will explain the drag-and-drop confirmation step.
+- CI signing behavior: use the protected `CRX_PRIVATE_KEY_PEM_B64` secret when configured. If no stable key is configured, CI generates a temporary test key; such a package is for installation testing only and will have a different extension identity on later builds. Do not treat it as an update-stable release package.
+- Verification required: CI package and EXE build, then actual Yandex Browser installation on Windows. The source change alone does not prove browser acceptance.
