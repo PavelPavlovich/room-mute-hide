@@ -593,3 +593,12 @@ Inspect the latest workflow YAML and CRX3 builder after the latest commit, valid
 - Observable symptom addressed: the former `SetDataObject` exception can no longer terminate browser navigation; this path no longer reads or restores the clipboard.
 - Verification status: source-level regression assertion must confirm the helper contains no `SetDataObject`; CI must pass Windows PowerShell 5.1 startup and Inno Setup compilation. This does not prove that Yandex exposes the Developer mode control or that a real extension installation completes; the browser must still be tested through the final extension card.
 - Prevention rule: never make clipboard restoration a prerequisite for installer progress. Use direct keyboard navigation for browser URLs and keep any remaining clipboard operations isolated from unrelated navigation.
+
+
+### INSTALLER-052 — remove the remaining clipboard dependency from folder-path entry
+
+- Follow-up review after INSTALLER-051 found that the folder-picker path entry still used `Clipboard.SetText` and Ctrl+V. Although the reported exception occurred during address-bar clipboard restoration, retaining another clipboard operation would leave the same Windows clipboard-contention failure mode in the next installation step.
+- Correction: type the selected extension path directly into the folder picker's location field. Escape SendKeys metacharacters `+ ^ % ~ ( ) { }` before typing so they are entered literally. Remove all `System.Windows.Forms.Clipboard` calls from the helper.
+- Files changed: `installer/windows/InstallExtension.ps1`, `.github/workflows/build-extension.yml`, and this log.
+- Verification status: CI must assert that the helper contains no Clipboard API reference, pass the Windows PowerShell 5.1 helper startup test, and compile the Inno Setup installer. This still does not replace a real Yandex UI installation test.
+- Prevention rule: installer navigation and path entry must not depend on the shared clipboard. Use direct keyboard entry with explicit SendKeys escaping for filesystem paths.
