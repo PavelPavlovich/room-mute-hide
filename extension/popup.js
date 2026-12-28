@@ -158,7 +158,8 @@ function showHelp(topic) {
   content.replaceChildren(...texts[key+'Body'].split('\n\n').map(line=>{const p=document.createElement('p');p.textContent=line;return p;}));
   if(!dialog.open)dialog.showModal();
 }
-\nasync function start() {
+
+async function start() {
   const controls=root.querySelectorAll('[data-setting], #names, #language, #addProfile');
   for(const el of controls)el.disabled=true;
   globalThis.wbTranslate(root,texts); send({type:'state'});
