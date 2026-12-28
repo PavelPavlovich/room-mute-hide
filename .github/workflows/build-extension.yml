@@ -145,6 +145,26 @@ jobs:
           }
           Write-Host "Existing-window-only browser navigation and GDI+ vector wizard checks passed."
 
+      - name: Verify warm guide, refresh instruction, and АнтиРыжий state icons
+        shell: pwsh
+        run: |
+          $helper = Get-Content "installer/windows/InstallExtension.ps1" -Raw
+          $guide = Get-Content "installer/browser-installer-template.html" -Raw
+          $background = Get-Content "extension/background.js" -Raw
+          foreach ($marker in @("Обновите страницу Whereby", "АнтиРыжий", "249,244,237")) {
+            if (-not $helper.Contains($marker)) { throw "Windows wizard is missing: $marker" }
+          }
+          foreach ($marker in @("вернитесь на вкладку с комнатой Whereby", "обновите страницу", "#eee3d7")) {
+            if (-not $guide.Contains($marker)) { throw "Browser guide is missing: $marker" }
+          }
+          foreach ($asset in @("assets/anti-ryzhiy-on.svg", "assets/anti-ryzhiy-off.svg")) {
+            if (-not (Test-Path $asset)) { throw "Missing state icon source: $asset" }
+          }
+          if (-not $background.Contains("api.action.setIcon") -or -not $background.Contains("changes.enabled")) {
+            throw "Toolbar icon state is not synchronized with the enabled setting."
+          }
+          Write-Host "Warm palette, explicit Whereby refresh, exact brand spelling, and enabled/disabled icon state checks passed."
+
       - name: Review installer regression history and encoding
         shell: pwsh
         run: |
