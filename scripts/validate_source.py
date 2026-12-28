@@ -160,6 +160,17 @@ def main() -> int:
     for browser in ("Google Chrome","Microsoft Edge","Brave","Opera","Vivaldi","Яндекс Браузер","Mozilla Firefox"):
         if browser not in (ROOT / "docs" / "INSTALL.ru.md").read_text(encoding="utf-8"):
             print(f"Russian browser-specific guide is missing: {browser}", file=sys.stderr); return 1
+    # UI-013: theme-aware original PCB wallpaper assets.
+    if "pcb-light.svg" not in popup_css or "pcb-dark.svg" not in popup_css:
+        print("Popup must use separate light and dark PCB wallpaper assets.", file=sys.stderr); return 1
+    if "--pcb-wallpaper: url('pcb-light.svg')" not in popup_css or popup_css.count("--pcb-wallpaper: url('pcb-dark.svg')") < 2:
+        print("PCB wallpaper must follow explicit and automatic light/dark themes.", file=sys.stderr); return 1
+    for asset in ("pcb-light.svg", "pcb-dark.svg"):
+        svg_path = ROOT / "extension" / asset
+        if not svg_path.is_file() or "<svg" not in svg_path.read_text(encoding="utf-8"):
+            print(f"Missing or invalid PCB wallpaper asset: {asset}", file=sys.stderr); return 1
+    if manifest["version"] != "1.4.3":
+        print("Manifest version must be advanced for the PCB wallpaper update.", file=sys.stderr); return 1
     print(
         f"Source validation passed: Manifest V{manifest['manifest_version']} "
         f"{manifest['version']}, {len(js_files)} JavaScript files, Python scripts."
