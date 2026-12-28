@@ -13,7 +13,7 @@ on:
         type: boolean
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: browser-build-${{ github.ref }}
@@ -35,6 +35,9 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+
+      - name: Validate source syntax and manifest
+        run: python scripts/validate_source.py
 
       - name: Validate release version
         id: release
@@ -113,6 +116,8 @@ jobs:
     if: startsWith(github.ref, 'refs/tags/v') || (github.event_name == 'workflow_dispatch' && inputs.publish_release)
     needs: [build, windows-installer]
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
       - name: Download browser packages
         uses: actions/download-artifact@v4
