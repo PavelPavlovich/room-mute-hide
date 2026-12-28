@@ -252,3 +252,20 @@ This is the durable record of known bad builds, the cause found, and the commit 
 ### D. Immediate next action at handoff
 
 Inspect the latest workflow YAML and CRX3 builder after the latest commit, validate the generated-key path locally/in CI, and inspect run status. The latest known source change is workflow commit 128156d0132adfb2139cbaca85670ec90c76342b plus log commit 5b5c45e717bb2574066f5d114f8e08d51a2ab87d; no successful run for that source was confirmed at handoff. Do not call it a ready build.
+
+
+### INSTALLER-019 — open the selected browser's extension manager, not the browser start page or a separate folder window
+
+- User-facing requirement: after setup, open the selected browser directly on its extension-management screen. Do not leave the user on a generic start page and do not open a second Explorer window beside the browser.
+- Change: installer/windows/RoomMuteHide.iss now launches:
+  - Chrome: chrome://extensions
+  - Edge: edge://extensions
+  - Brave: brave://extensions
+  - Opera: opera://extensions
+  - Vivaldi: vivaldi://extensions
+  - Yandex Browser: browser://extensions (extension manager; not browser://tune)
+  - Firefox: about:addons (Add-ons Manager; not the temporary-debugging page)
+- Removed the extra Explorer-folder launch. The installer message now identifies the folder to choose from the browser's own extension UI. Firefox is directed to “Install Add-on From File”; Chromium-family browsers are directed to Developer mode → “Load unpacked”.
+- Corrected ExistingInstall detection to run after the selected browser is assigned; the previous page-change check ran before selection and could inspect an empty browser key.
+- Important limitation: this is a navigation/UI correction, not one-click installation. A local unpacked Chromium extension still requires the user to select its folder; Firefox requires a Mozilla-signed XPI for normal persistent installation. Yandex's local CRX workflow may still require a browser-controlled confirmation/drag-and-drop depending on the installed version. Do not describe this change as automatic installation.
+- Build/verification status at log entry: source committed; CI and actual browser behavior must be checked separately. Do not recommend a build until the latest workflow run and artifacts are verified.
