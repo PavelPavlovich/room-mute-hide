@@ -118,11 +118,11 @@ li button[aria-pressed="true"] { border-color: var(--accent); background: var(--
 }
 .fold-panel details > summary::-webkit-details-marker { display: none; }
 .fold-panel details > summary .tab-icon {
-  width: 22px; height: 22px; padding: 3px; border: 1px solid currentColor;
-  border-radius: 8px; stroke-width: 2.15; filter: drop-shadow(0 0 4px color-mix(in srgb, currentColor 48%, transparent));
-  transition: filter .16s ease, transform .16s ease, background .16s ease;
+  width: 24px; height: 24px; padding: 2px; border: 1px solid currentColor;
+  border-radius: 8px; stroke-width: 2.4; filter: none; shape-rendering: geometricPrecision;
+  transition: transform .16s ease, background .16s ease;
 }
-.fold-panel details > summary:hover .tab-icon { filter: drop-shadow(0 0 6px color-mix(in srgb, currentColor 70%, transparent)); transform: translateY(-1px); }
+.fold-panel details > summary:hover .tab-icon { filter: none; transform: scale(1.04); }
 .fold-panel:nth-of-type(3) .tab-icon { color: #ff9f0a; stroke: #ff9f0a; background: linear-gradient(145deg,#fff0c2,#ffd166 48%,#ff9f0a); }
 .fold-panel:nth-of-type(4) .tab-icon { color: #a855f7; stroke: #6d28d9; background: linear-gradient(145deg,#f3e8ff,#c084fc 52%,#9333ea); }
 .fold-panel:nth-of-type(5) .tab-icon { color: #06b6d4; stroke: #0e7490; background: linear-gradient(145deg,#cffafe,#67e8f9 52%,#06b6d4); }
