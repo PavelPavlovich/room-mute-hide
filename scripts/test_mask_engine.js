@@ -39,7 +39,12 @@ function makeFrame(hues) {
 const video = pixels => ({ readyState: 2, videoWidth: 640, frame: pixels });
 const sample = engine.capture(video(makeFrame([0, 60, 120, 180, 240, 300])));
 const same = engine.capture(video(makeFrame([0, 60, 120, 180, 240, 300])));
-const different = engine.capture(video(makeFrame([0, 0, 0, 0, 0, 0])));
+const gray = new Uint8ClampedArray(30 * 18 * 4);
+for (let i = 0; i < gray.length; i += 4) {
+  gray[i] = gray[i + 1] = gray[i + 2] = 128;
+  gray[i + 3] = 255;
+}
+const different = engine.capture(video(gray));
 assert.equal(sample.length, 54, 'signature must contain six zones and nine bins');
 assert.ok(Math.abs(engine.similarity(sample, same) - 1) < 1e-9, 'same pattern must score 1');
 assert.ok(engine.similarity(sample, different) < 0.5, 'unlike spatial pattern must score below threshold');
