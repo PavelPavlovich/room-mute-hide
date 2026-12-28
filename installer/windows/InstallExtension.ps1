@@ -402,13 +402,12 @@ try {
     Focus-BrowserWindow -Window $window
     Start-Sleep -Milliseconds 1200
 
-    # Navigate in the selected existing browser window without copying or
-    # restoring the address through the shared Windows clipboard.
-    [System.Windows.Forms.SendKeys]::SendWait('^l')
-    [System.Windows.Forms.SendKeys]::SendWait($extensionsUrl)
-    [System.Windows.Forms.SendKeys]::SendWait('{ENTER}')
-    Start-Sleep -Milliseconds 1200
-    Write-InstallLog "Команда перехода на страницу расширений отправлена в выбранное окно: $extensionsUrl"
+    # The extensions URL was passed directly to the browser process above.
+    # Do not use SendKeys for browser navigation: if focus changes, the URL can
+    # be typed into the active web page (for example, the ChatGPT message box).
+    # Keyboard input is reserved exclusively for the verified native folder picker.
+    Start-Sleep -Seconds 2
+    Write-InstallLog "Переход на страницу расширений выполнен запуском браузера с URL: $extensionsUrl"
     $root = [System.Windows.Automation.AutomationElement]::FromHandle($window.Handle)
 
     $developerNames = @(
