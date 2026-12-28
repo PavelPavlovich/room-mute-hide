@@ -1084,3 +1084,13 @@ Inspect the latest workflow YAML and CRX3 builder after the latest commit, valid
 - Also corrected the source validator after the immediately preceding installer-only change: the old assertions still required the removed right-click context-menu instructions and automatic browser process navigation, causing run #247 to fail at source validation before any artifacts were built. Replaced those obsolete assertions with checks for the manual copy/paste sequence and absence of browser auto-launch/dead-button code. This validation failure was introduced by the assistant's prior change and is recorded here rather than hidden.
 - Verification status: source edits prepared for one atomic commit; CI must pass source validation, browser package builds, Windows PowerShell 5.1 helper startup, Inno Setup compilation, and artifact uploads. No real-browser popup or visual theme runtime test is claimed.
 - Prevention rule: preserve the conventional toolbar popup unless the user explicitly requests a different interaction. Toolbar icon clicks must not change extension state when the manifest defines a popup. Keep all source validators aligned with intentional installer behavior changes in the same commit.
+
+
+### BUILD-UI020-001 — align legacy toolbar regression assertions with the restored popup
+
+- Assistant-introduced CI failure: run #248 (ID 52260447391), commit `07995a7ba90aaeb31c0f5a75308434546e407c35`.
+- Observable symptom: source validation stopped before packaging with `Toolbar icon must follow the enabled setting.`; the browser and Windows package jobs were skipped.
+- Exact cause: older validator assertions outside the newly updated installer checks still enforced the superseded toolbar-switch design, dynamic icon updates, context-menu workaround, and the previous dark-theme hex value.
+- Correction: removed those contradictory assertions and replaced them with checks requiring `default_popup: popup.html`, no contextMenus permission/handlers, no toolbar click toggle, no dynamic toolbar icon changes, and the actual charcoal theme color `#171a20`.
+- Verification status: validator and this failure record updated together; a new complete CI run is required. Run #248 has no usable artifacts.
+- Prevention rule: when changing a user-facing interaction, search the entire validator suite for legacy assertions and update every conflicting check in the same commit, not only the first matching block.

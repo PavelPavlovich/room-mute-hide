@@ -93,9 +93,6 @@ def main() -> int:
         return mask_test.returncode
 
     background = (ROOT / "extension" / "background.js").read_text(encoding="utf-8")
-    if "api.action.setIcon" not in background or "changes.enabled" not in background:
-        print("Toolbar icon must follow the enabled setting.", file=sys.stderr)
-        return 1
     if "АнтиРыжий" not in (ROOT / "extension" / "popup.html").read_text(encoding="utf-8"):
         print("The Russian product label must be spelled АнтиРыжий.", file=sys.stderr)
         return 1
@@ -219,7 +216,7 @@ def main() -> int:
     for marker in ("settings:'Settings'", "settings:'Настройки'", "settings:'Налаштування'"):
         if marker not in i18n_js:
             print("The Settings section title must be translated in all locales.", file=sys.stderr); return 1
-    if "background-image:var(--pcb-wallpaper)!important" not in popup_css or "--bg:#f1f3f6" not in popup_css or "--bg:#111827" not in popup_css:
+    if "background-image:var(--pcb-wallpaper)!important" not in popup_css or "--bg:#f1f3f6" not in popup_css or "--bg:#171a20" not in popup_css:
         print("Popup must use classic light/dark themes with the matching PCB wallpaper.", file=sys.stderr); return 1
     if '--pcb-wallpaper:url("pcb-light.svg")' not in popup_css or '--pcb-wallpaper:url("pcb-dark.svg")' not in popup_css or "background-repeat:repeat" not in popup_css:
         print("Both theme-specific PCB wallpapers must be active and repeat seamlessly.", file=sys.stderr); return 1
@@ -234,12 +231,10 @@ def main() -> int:
         print("Enabled toolbar/app icon must carry the stop sign.", file=sys.stderr); return 1
     if 'id="stop-sign"' not in (ROOT / "assets" / "room-mute-hide.svg").read_text(encoding="utf-8"):
         print("Windows installer icon must match the enabled app icon.", file=sys.stderr); return 1
-    if "default_popup" in action or "contextMenus" not in manifest.get("permissions", []):
-        print("Toolbar click must toggle the extension; settings must use the context menu.", file=sys.stderr); return 1
-    if "api.action.onClicked.addListener" not in background or "api.contextMenus.create" not in background or "room-mute-hide-open-settings" not in background:
-        print("Toolbar toggle and context-menu settings entry are not wired.", file=sys.stderr); return 1
-    if "globalThis.browser" not in background or ".removeAll()" not in background:
-        print("Context-menu initialization must support Firefox promises and Chromium callbacks.", file=sys.stderr); return 1
+    if action.get("default_popup") != "popup.html" or "contextMenus" in manifest.get("permissions", []):
+        print("Toolbar click must open the popup; no context-menu workaround is permitted.", file=sys.stderr); return 1
+    if "api.action.onClicked.addListener" in background or "api.action.setIcon" in background or "api.contextMenus" in background:
+        print("Toolbar click must not toggle enabled state or dynamically replace the icon.", file=sys.stderr); return 1
     # INSTALLER-059: use the actual Inno Setup destination, with Desktop as the new-install default.
     helper = (ROOT / "installer" / "windows" / "InstallExtension.ps1").read_text(encoding="utf-8-sig")
     iss = (ROOT / "installer" / "windows" / "RoomMuteHide.iss").read_text(encoding="utf-8")
