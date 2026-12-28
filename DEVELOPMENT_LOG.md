@@ -891,3 +891,13 @@ Inspect the latest workflow YAML and CRX3 builder after the latest commit, valid
 - Updated source validation and the Windows CI guide check to assert the responsive slate/teal palette and generated SVG illustration slot, replacing obsolete light-theme color expectations. This ensures CI validates the current guide rather than the retired white/blue design.
 - Seven per-browser SVG illustrations are required by the offline Russian and English documentation through direct Markdown references; the guide script syntax check remains active.
 - Verification status: pending CI. No browser-render screenshot test is included; diagrams are vector schematics.
+
+
+### DOCS-002 — make keyboard, paste, and mouse actions unmistakable
+
+- User explained that the primary user task is to follow concrete keyboard shortcuts, paste an address, and click the correct controls; the previous grey code/address presentation was too subtle and did not communicate the required action.
+- Reworked the generated installer guide to show the browser extensions URL in a large high-contrast slate/amber panel, with a prominent Copy Address button, explicit Ctrl+L → Ctrl+V → Enter key sequence, and clear copy-success/fallback feedback. Each browser instruction is now rendered as a numbered action card with explicit KEYBOARD or MOUSE labels and a short explanation of what to click/select.
+- Updated Russian and English offline guides with a prominent keyboard-first callout and a clearly labelled address to paste for every supported browser. Mouse actions are explicitly identified as the next phase.
+- Added source and Windows CI regression assertions for the prominent address, copy control, keyboard sequence, and action labels.
+- Verification status: source edits prepared; CI and package generation are pending. Browser clipboard permission behavior and actual visual rendering still require runtime testing.
+- Prevention rule: never render the one essential URL as a low-contrast inline code fragment. Always pair a visible copy action with Ctrl+L/Ctrl+V/Enter instructions, then label every mouse action explicitly.
