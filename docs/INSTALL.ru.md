@@ -6,6 +6,8 @@
 3. Не удаляйте распакованную папку: браузер загружает расширение из неё.
 4. В выбранной папке должен находиться файл `manifest.json`.
 
+Если браузер не открыл страницу автоматически: нажмите **Ctrl+L**, вставьте адрес через **Ctrl+V** и нажмите **Enter**.
+
 ## Google Chrome
 1. Откройте Chrome.
 2. Введите `chrome://extensions/` в адресную строку и нажмите Enter.
@@ -49,7 +51,7 @@
 
 ## Mozilla Firefox
 1. Откройте Firefox.
-2. Введите `about:debugging#/runtime/this-firefox/` и нажмите Enter.
+2. Введите `about:debugging#/runtime/this-firefox` и нажмите Enter.
 3. Слева выберите **Этот Firefox (This Firefox)**.
 4. Нажмите **Загрузить временное дополнение… (Load Temporary Add-on…)**.
 5. Выберите файл `room-mute-hide-firefox.xpi`.

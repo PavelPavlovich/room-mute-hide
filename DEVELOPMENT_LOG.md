@@ -802,3 +802,13 @@ Inspect the latest workflow YAML and CRX3 builder after the latest commit, valid
 - Mechanism preservation: no changes to `extension/content.js`, `extension/mask-engine.js`, participant detection, or the mute/hide action implementation. The new tabs only classify and display the existing state.
 - Verification status: source edits prepared. CI must verify JavaScript syntax, Ukrainian key parity, absence of a selectable Ukrainian option, participant-tab state rendering, SVG presence, per-browser guide generation, browser package archives, Windows PowerShell 5.1 helper startup, and Inno Setup compilation. No real-browser popup rendering or installation has been performed by this change.
 - Prevention rule: keep participant status grouping strictly presentation-only and derive it from existing mute/hide flags; never change underlying room logic to implement a visual tab. Keep Ukrainian automatic-only and regression-test that it is absent from every manual language picker. Maintain a separately authored guide path per browser; CI source checks do not replace testing against the installed browser UI.
+
+
+### UI-012 correction — restore the explicit address-bar fallback required by the installation guide regression check
+
+- CI run [#209](https://github.com/PavelPavlovich/room-mute-hide/actions/runs/52245148204) failed in `Validate source syntax and manifest` before package generation. The visual-mask tests and JavaScript syntax checks passed.
+- Root cause: while rewriting the Russian offline guide into separate browser sections, I removed its explicit Ctrl+L / Ctrl+V / Enter fallback. The existing source validator correctly rejected the omission. The generated browser guide still described the shortcut, but the offline Russian guide did not.
+- Correction: restore the shortcut in the Russian guide, add the same fallback to the English guide, and normalize Firefox's `about:debugging#/runtime/this-firefox` route so the address matches the browser's documented route without an extra trailing slash.
+- Files changed: `docs/INSTALL.ru.md`, `docs/INSTALL.en.md`, `installer/browser-installer-template.html`, and this log.
+- Verification status: correction committed; a new CI run must pass source validation before browser package generation and Windows installer compilation can proceed. Run #209 produced no artifacts.
+- Prevention rule: when replacing an installation guide, preserve all existing source-validator requirements and copy/paste fallback steps. Check every browser's internal URL against the address used in the corresponding instruction list.

@@ -6,6 +6,8 @@
 3. Keep the extracted folder in place. The browser loads the extension from that folder.
 4. The selected folder must contain `manifest.json`.
 
+If the extensions page does not open automatically, press **Ctrl+L**, paste the address with **Ctrl+V**, and press **Enter**.
+
 ## Google Chrome
 1. Open Chrome.
 2. Enter `chrome://extensions/` in the address bar and press Enter.
@@ -49,7 +51,7 @@
 
 ## Mozilla Firefox
 1. Open Firefox.
-2. Enter `about:debugging#/runtime/this-firefox/` and press Enter.
+2. Enter `about:debugging#/runtime/this-firefox` and press Enter.
 3. Select **This Firefox** in the left menu.
 4. Click **Load Temporary Add-on…**.
 5. Select `room-mute-hide-firefox.xpi`.
