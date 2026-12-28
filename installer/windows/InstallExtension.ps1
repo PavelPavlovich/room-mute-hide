@@ -57,7 +57,8 @@ try {
   }
  } else {
   Get-ChildItem -LiteralPath $ExtensionPath -Force | Copy-Item -Destination $targetPath -Recurse -Force
-  $steps.Add(@{Title='Откройте страницу расширений';Body=("Открыта страница "+$info.Url+". Перейдите на эту вкладку, если браузер открыл её в фоне.")})
+  $steps.Add(@{Title='Откройте браузер';Body=('Если выбранный браузер закрыт, запустите его обычным способом. Если он уже открыт, оставьте его открытым.'+$nl+$nl+'Затем нажмите «Выполнил». Мастер попробует открыть страницу расширений в новой вкладке уже работающего окна. Если не получилось, скопируйте адрес кнопкой ниже, вставьте его в адресную строку и нажмите Enter.')})
+ $steps.Add(@{Title='Откройте страницу расширений';Body=("Адрес страницы для этого браузера:"+$nl+$info.Url+$nl+$nl+'Нажмите «Скопировать адрес», затем в браузере нажмите Ctrl+L, вставьте адрес клавишами Ctrl+V и нажмите Enter.')})
   $steps.Add(@{Title='Включите режим разработчика';Body='Найдите переключатель «Режим разработчика» / Developer mode и включите его.'})
   $steps.Add(@{Title='Загрузите распакованное расширение';Body=("Нажмите «Загрузить распакованное» / «Load unpacked» и выберите папку:"+$nl+$targetPath+$nl+$nl+'Выберите папку, внутри которой находится manifest.json.')})
   $steps.Add(@{Title='Проверьте установку';Body='Убедитесь, что карточка Room Mute & Hide появилась на странице расширений и расширение включено. Если появилась ошибка, сохраните её текст для диагностики.'})
@@ -67,83 +68,88 @@ try {
  $form.Text='Room Mute & Hide — мастер установки'
  $form.StartPosition='CenterScreen';$form.Size=New-Object Drawing.Size(940,720)
  $form.MinimumSize=New-Object Drawing.Size(940,720);$form.FormBorderStyle=[Windows.Forms.FormBorderStyle]::FixedDialog
- $form.MaximizeBox=$false;$form.BackColor=[Drawing.Color]::FromArgb(249,244,237)
+ $form.MaximizeBox=$false;$form.BackColor=[Drawing.Color]::FromArgb(245,245,247)
  $form.Font=New-Object Drawing.Font('Segoe UI',10)
  $sidebar=New-Object Windows.Forms.Panel
  $sidebar.Location=New-Object Drawing.Point(0,0);$sidebar.Size=New-Object Drawing.Size(218,680)
- $sidebar.BackColor=[Drawing.Color]::FromArgb(75,55,43);$form.Controls.Add($sidebar)
+ $sidebar.BackColor=[Drawing.Color]::FromArgb(29,29,31);$form.Controls.Add($sidebar)
  $brand=New-Object Windows.Forms.Label
  $brand.Text='АнтиРыжий';$brand.ForeColor=[Drawing.Color]::White
  $brand.Font=New-Object Drawing.Font('Segoe UI',19,[Drawing.FontStyle]::Bold)
  $brand.Location=New-Object Drawing.Point(25,34);$brand.Size=New-Object Drawing.Size(175,40);$sidebar.Controls.Add($brand)
  $brandSub=New-Object Windows.Forms.Label
- $brandSub.Text='INSTALLATION WIZARD';$brandSub.ForeColor=[Drawing.Color]::FromArgb(211,188,166)
+ $brandSub.Text='INSTALLATION WIZARD';$brandSub.ForeColor=[Drawing.Color]::FromArgb(174,174,178)
  $brandSub.Font=New-Object Drawing.Font('Segoe UI',8,[Drawing.FontStyle]::Bold)
  $brandSub.Location=New-Object Drawing.Point(27,108);$brandSub.Size=New-Object Drawing.Size(175,22);$sidebar.Controls.Add($brandSub)
  $sideTitle=New-Object Windows.Forms.Label
- $sideTitle.Text='ПЛАН УСТАНОВКИ';$sideTitle.ForeColor=[Drawing.Color]::FromArgb(211,188,166)
+ $sideTitle.Text='ПЛАН УСТАНОВКИ';$sideTitle.ForeColor=[Drawing.Color]::FromArgb(174,174,178)
  $sideTitle.Font=New-Object Drawing.Font('Segoe UI',8,[Drawing.FontStyle]::Bold)
  $sideTitle.Location=New-Object Drawing.Point(27,178);$sideTitle.Size=New-Object Drawing.Size(175,22);$sidebar.Controls.Add($sideTitle)
  $sideSteps=New-Object Windows.Forms.Label
  $sideSteps.Text=('01   Подготовка файлов'+[Environment]::NewLine+[Environment]::NewLine+'02   Страница расширений'+[Environment]::NewLine+[Environment]::NewLine+'03   Режим разработчика'+[Environment]::NewLine+[Environment]::NewLine+'04   Загрузка расширения'+[Environment]::NewLine+[Environment]::NewLine+'05   Проверка'+[Environment]::NewLine+[Environment]::NewLine+'06   Обновление Whereby')
- $sideSteps.ForeColor=[Drawing.Color]::FromArgb(249,238,225);$sideSteps.Font=New-Object Drawing.Font('Segoe UI',9)
+ $sideSteps.ForeColor=[Drawing.Color]::FromArgb(245,245,247);$sideSteps.Font=New-Object Drawing.Font('Segoe UI',9)
  $sideSteps.Location=New-Object Drawing.Point(27,216);$sideSteps.Size=New-Object Drawing.Size(178,240);$sidebar.Controls.Add($sideSteps)
  $sideNote=New-Object Windows.Forms.Label
  $sideNote.Text=('Установка бесплатная.'+[Environment]::NewLine+[Environment]::NewLine+'Мастер показывает действия,'+[Environment]::NewLine+'а управление браузером остаётся у вас.')
- $sideNote.ForeColor=[Drawing.Color]::FromArgb(211,188,166);$sideNote.Font=New-Object Drawing.Font('Segoe UI',8)
+ $sideNote.ForeColor=[Drawing.Color]::FromArgb(174,174,178);$sideNote.Font=New-Object Drawing.Font('Segoe UI',8)
  $sideNote.Location=New-Object Drawing.Point(27,555);$sideNote.Size=New-Object Drawing.Size(178,90);$sidebar.Controls.Add($sideNote)
  $contentX=250
  $header=New-Object Windows.Forms.Label
  $header.Text="Установка для $($info.Name)";$header.Font=New-Object Drawing.Font('Segoe UI',21,[Drawing.FontStyle]::Bold)
- $header.ForeColor=[Drawing.Color]::FromArgb(61,45,34);$header.Location=New-Object Drawing.Point($contentX,30)
+ $header.ForeColor=[Drawing.Color]::FromArgb(29,29,31);$header.Location=New-Object Drawing.Point($contentX,30)
  $header.Size=New-Object Drawing.Size(650,42);$form.Controls.Add($header)
  $subtitle=New-Object Windows.Forms.Label
  $subtitle.Text='Пять минут — и расширение готово. Следуйте подсказкам на каждом шаге.'
- $subtitle.ForeColor=[Drawing.Color]::FromArgb(125,104,86);$subtitle.Location=New-Object Drawing.Point($contentX,78)
+ $subtitle.ForeColor=[Drawing.Color]::FromArgb(110,110,115);$subtitle.Location=New-Object Drawing.Point($contentX,78)
  $subtitle.Size=New-Object Drawing.Size(650,28);$form.Controls.Add($subtitle)
  $count=New-Object Windows.Forms.Label
- $count.ForeColor=[Drawing.Color]::FromArgb(172,104,58);$count.Font=New-Object Drawing.Font('Segoe UI',9,[Drawing.FontStyle]::Bold)
+ $count.ForeColor=[Drawing.Color]::FromArgb(0,122,255);$count.Font=New-Object Drawing.Font('Segoe UI',9,[Drawing.FontStyle]::Bold)
  $count.Location=New-Object Drawing.Point($contentX,125);$count.Size=New-Object Drawing.Size(210,24);$form.Controls.Add($count)
  $bar=New-Object Windows.Forms.ProgressBar
  $bar.Location=New-Object Drawing.Point($contentX,151);$bar.Size=New-Object Drawing.Size(650,7)
  $bar.Style=[Windows.Forms.ProgressBarStyle]::Continuous;$bar.Maximum=$steps.Count;$bar.Minimum=0;$form.Controls.Add($bar)
  $heading=New-Object Windows.Forms.Label
  $heading.Location=New-Object Drawing.Point($contentX,181);$heading.Size=New-Object Drawing.Size(650,36)
- $heading.Font=New-Object Drawing.Font('Segoe UI',16,[Drawing.FontStyle]::Bold);$heading.ForeColor=[Drawing.Color]::FromArgb(61,45,34);$form.Controls.Add($heading)
+ $heading.Font=New-Object Drawing.Font('Segoe UI',16,[Drawing.FontStyle]::Bold);$heading.ForeColor=[Drawing.Color]::FromArgb(29,29,31);$form.Controls.Add($heading)
  $picture=New-Object Windows.Forms.Panel
  $picture.Location=New-Object Drawing.Point($contentX,226);$picture.Size=New-Object Drawing.Size(650,245)
- $picture.BackColor=[Drawing.Color]::FromArgb(252,247,240);$picture.BorderStyle=[Windows.Forms.BorderStyle]::FixedSingle;$form.Controls.Add($picture)
+ $picture.BackColor=[Drawing.Color]::FromArgb(255,255,255);$picture.BorderStyle=[Windows.Forms.BorderStyle]::FixedSingle;$form.Controls.Add($picture)
  $body=New-Object Windows.Forms.TextBox
  $body.Location=New-Object Drawing.Point($contentX,488);$body.Size=New-Object Drawing.Size(650,91)
  $body.Multiline=$true;$body.ReadOnly=$true;$body.BorderStyle=[Windows.Forms.BorderStyle]::None
- $body.BackColor=[Drawing.Color]::FromArgb(249,244,237);$body.ForeColor=[Drawing.Color]::FromArgb(64,78,96)
+ $body.BackColor=[Drawing.Color]::FromArgb(245,245,247);$body.ForeColor=[Drawing.Color]::FromArgb(29,29,31)
  $body.Font=New-Object Drawing.Font('Segoe UI',10);$body.ScrollBars=[Windows.Forms.ScrollBars]::Vertical;$form.Controls.Add($body)
  $browserHint=New-Object Windows.Forms.Label
  $browserHint.Location=New-Object Drawing.Point($contentX,585);$browserHint.Size=New-Object Drawing.Size(650,28)
- $browserHint.ForeColor=[Drawing.Color]::FromArgb(125,104,86);$browserHint.Font=New-Object Drawing.Font('Segoe UI',8);$form.Controls.Add($browserHint)
+ $browserHint.ForeColor=[Drawing.Color]::FromArgb(110,110,115);$browserHint.Font=New-Object Drawing.Font('Segoe UI',8);$form.Controls.Add($browserHint)
+ $copyUrl=New-Object Windows.Forms.Button
+ $copyUrl.Text='⧉  Скопировать адрес';$copyUrl.Location=New-Object Drawing.Point($contentX,620)
+ $copyUrl.Size=New-Object Drawing.Size(155,38);$copyUrl.FlatStyle=[Windows.Forms.FlatStyle]::Flat
+ $copyUrl.FlatAppearance.BorderColor=[Drawing.Color]::FromArgb(210,210,215);$copyUrl.BackColor=[Drawing.Color]::White
+ $copyUrl.ForeColor=[Drawing.Color]::FromArgb(0,122,255);$copyUrl.Font=New-Object Drawing.Font('Segoe UI',9,[Drawing.FontStyle]::Bold);$form.Controls.Add($copyUrl)
  $openTab=New-Object Windows.Forms.Button
- $openTab.Text='↗  Открыть вкладку расширений';$openTab.Location=New-Object Drawing.Point($contentX,620)
- $openTab.Size=New-Object Drawing.Size(235,38);$openTab.FlatStyle=[Windows.Forms.FlatStyle]::Flat
- $openTab.FlatAppearance.BorderColor=[Drawing.Color]::FromArgb(224,210,194);$openTab.BackColor=[Drawing.Color]::White
- $openTab.ForeColor=[Drawing.Color]::FromArgb(139,82,46);$openTab.Font=New-Object Drawing.Font('Segoe UI',9,[Drawing.FontStyle]::Bold);$form.Controls.Add($openTab)
+ $openTab.Text='↗  Открыть страницу';$openTab.Location=New-Object Drawing.Point(415,620)
+ $openTab.Size=New-Object Drawing.Size(185,38);$openTab.FlatStyle=[Windows.Forms.FlatStyle]::Flat
+ $openTab.FlatAppearance.BorderColor=[Drawing.Color]::FromArgb(210,210,215);$openTab.BackColor=[Drawing.Color]::White
+ $openTab.ForeColor=[Drawing.Color]::FromArgb(0,122,255);$openTab.Font=New-Object Drawing.Font('Segoe UI',9,[Drawing.FontStyle]::Bold);$form.Controls.Add($openTab)
  $back=New-Object Windows.Forms.Button
- $back.Text='←  Назад';$back.Location=New-Object Drawing.Point(505,620);$back.Size=New-Object Drawing.Size(105,38)
- $back.Enabled=$false;$back.FlatStyle=[Windows.Forms.FlatStyle]::Flat;$back.FlatAppearance.BorderColor=[Drawing.Color]::FromArgb(224,210,194)
- $back.BackColor=[Drawing.Color]::White;$back.ForeColor=[Drawing.Color]::FromArgb(83,64,49);$form.Controls.Add($back)
+ $back.Text='←  Назад';$back.Location=New-Object Drawing.Point(610,620);$back.Size=New-Object Drawing.Size(100,38)
+ $back.Enabled=$false;$back.FlatStyle=[Windows.Forms.FlatStyle]::Flat;$back.FlatAppearance.BorderColor=[Drawing.Color]::FromArgb(210,210,215)
+ $back.BackColor=[Drawing.Color]::White;$back.ForeColor=[Drawing.Color]::FromArgb(29,29,31);$form.Controls.Add($back)
  $next=New-Object Windows.Forms.Button
- $next.Text='Выполнил  →';$next.Location=New-Object Drawing.Point(620,620);$next.Size=New-Object Drawing.Size(280,38)
- $next.BackColor=[Drawing.Color]::FromArgb(194,112,62);$next.ForeColor=[Drawing.Color]::White
+ $next.Text='Выполнил  →';$next.Location=New-Object Drawing.Point(720,620);$next.Size=New-Object Drawing.Size(180,38)
+ $next.BackColor=[Drawing.Color]::FromArgb(0,122,255);$next.ForeColor=[Drawing.Color]::White
  $next.FlatStyle=[Windows.Forms.FlatStyle]::Flat;$next.FlatAppearance.BorderSize=0
  $next.Font=New-Object Drawing.Font('Segoe UI',9,[Drawing.FontStyle]::Bold);$form.Controls.Add($next)
  $script:stepIndex=0;$script:visualType='files';$script:browserLabel=$info.Name;$script:browserUrl=$info.Url;$script:browserKey=$Browser
  $picture.Add_Paint({
   param($sender,$e)
   $g=$e.Graphics;$g.SmoothingMode=[Drawing.Drawing2D.SmoothingMode]::AntiAlias
-  $g.Clear([Drawing.Color]::FromArgb(245,237,226))
-  $white=[Drawing.SolidBrush]::new([Drawing.Color]::FromArgb(252,247,240));$navy=[Drawing.SolidBrush]::new([Drawing.Color]::FromArgb(69,51,39))
-  $muted=[Drawing.SolidBrush]::new([Drawing.Color]::FromArgb(132,110,91));$blue=[Drawing.SolidBrush]::new([Drawing.Color]::FromArgb(190,108,58))
-  $pale=[Drawing.SolidBrush]::new([Drawing.Color]::FromArgb(246,226,204));$green=[Drawing.SolidBrush]::new([Drawing.Color]::FromArgb(174,119,65))
-  $line=[Drawing.Pen]::new([Drawing.Color]::FromArgb(226,211,194),1)
+  $g.Clear([Drawing.Color]::FromArgb(240,240,242))
+  $white=[Drawing.SolidBrush]::new([Drawing.Color]::FromArgb(255,255,255));$navy=[Drawing.SolidBrush]::new([Drawing.Color]::FromArgb(29,29,31))
+  $muted=[Drawing.SolidBrush]::new([Drawing.Color]::FromArgb(110,110,115));$blue=[Drawing.SolidBrush]::new([Drawing.Color]::FromArgb(0,122,255))
+  $pale=[Drawing.SolidBrush]::new([Drawing.Color]::FromArgb(232,232,237));$green=[Drawing.SolidBrush]::new([Drawing.Color]::FromArgb(52,199,89))
+  $line=[Drawing.Pen]::new([Drawing.Color]::FromArgb(210,210,215),1)
   $f8=[Drawing.Font]::new('Segoe UI',8);$f9=[Drawing.Font]::new('Segoe UI',9)
   $f10=[Drawing.Font]::new('Segoe UI',10,[Drawing.FontStyle]::Bold);$f12=[Drawing.Font]::new('Segoe UI',12,[Drawing.FontStyle]::Bold)
   $g.FillRectangle($white,18,16,614,211);$g.DrawRectangle($line,18,16,614,211)
@@ -162,7 +168,7 @@ try {
     $g.FillRectangle($white,165,166,260,23);$g.DrawString('manifest.json  •  файлы расширения',$f8,$muted,174,170)
    }
    'extensions' {
-    $g.FillRectangle([Drawing.SolidBrush]::new([Drawing.Color]::FromArgb(249,244,237)),30,91,128,124)
+    $g.FillRectangle([Drawing.SolidBrush]::new([Drawing.Color]::FromArgb(245,245,247)),30,91,128,124)
     $g.DrawString('Расширения',$f10,$navy,42,103);$g.DrawString('Управление',$f8,$muted,42,129)
     $g.DrawString('Сочетания',$f8,$muted,42,149);$g.DrawString('Сведения',$f8,$muted,42,169)
     $g.FillRectangle($white,170,91,444,124);$g.DrawString('Установленные расширения',$f10,$navy,188,102)
@@ -171,19 +177,19 @@ try {
     $g.DrawString('Загрузка распакованного расширения',$f8,$muted,250,166)
    }
    'developer' {
-    $g.FillRectangle([Drawing.SolidBrush]::new([Drawing.Color]::FromArgb(249,244,237)),30,91,584,124)
+    $g.FillRectangle([Drawing.SolidBrush]::new([Drawing.Color]::FromArgb(245,245,247)),30,91,584,124)
     $g.DrawString('Режим разработчика',$f12,$navy,54,112);$g.DrawString('Включите переключатель в правой части страницы',$f9,$muted,54,143)
     $g.FillRectangle($blue,502,108,76,34);$g.FillEllipse($white,545,113,24,24)
-    $g.DrawRectangle([Drawing.Pen]::new([Drawing.Color]::FromArgb(190,108,58),2),496,102,88,46);$g.DrawString('ВКЛ',$f8,$blue,515,153)
+    $g.DrawRectangle([Drawing.Pen]::new([Drawing.Color]::FromArgb(0,122,255),2),496,102,88,46);$g.DrawString('ВКЛ',$f8,$blue,515,153)
    }
    'folder' {
-    $g.FillRectangle([Drawing.SolidBrush]::new([Drawing.Color]::FromArgb(249,244,237)),30,91,584,124)
+    $g.FillRectangle([Drawing.SolidBrush]::new([Drawing.Color]::FromArgb(245,245,247)),30,91,584,124)
     $g.DrawString('Выберите папку расширения',$f10,$navy,48,103)
     $g.FillRectangle([Drawing.SolidBrush]::new([Drawing.Color]::FromArgb(224,166,91)),55,145,48,34)
     $g.FillRectangle([Drawing.SolidBrush]::new([Drawing.Color]::FromArgb(239,193,123)),55,137,25,12)
     $g.DrawString('Room Mute & Hide',$f10,$navy,120,139)
     $g.DrawString('Рабочий стол  ›  Room Mute & Hide  ›  '+$script:browserKey,$f8,$muted,120,164)
-    $g.DrawRectangle([Drawing.Pen]::new([Drawing.Color]::FromArgb(190,108,58),2),43,127,550,67)
+    $g.DrawRectangle([Drawing.Pen]::new([Drawing.Color]::FromArgb(0,122,255),2),43,127,550,67)
    }
    'done' {
     $g.FillEllipse($pale,250,86,118,118);$g.FillEllipse($green,274,110,70,70)
@@ -201,10 +207,11 @@ try {
   $heading.Text=$s.Title;$body.Text=$s.Body;$bar.Value=$script:stepIndex+1;$back.Enabled=($script:stepIndex -gt 0)
   if($script:stepIndex -eq ($steps.Count-1)){$next.Text='Завершить  ✓'}else{$next.Text='Выполнил  →'}
   if($Browser -eq 'firefox'){
-   if($script:stepIndex -eq 0){$script:visualType='extensions'}elseif($script:stepIndex -eq 1){$script:visualType='folder'}elseif($script:stepIndex -eq 2){$script:visualType='done'}else{$script:visualType='refresh'}
-  }else{switch($script:stepIndex){0{$script:visualType='files'} 1{$script:visualType='extensions'} 2{$script:visualType='developer'} 3{$script:visualType='folder'} 4{$script:visualType='done'} default{$script:visualType='refresh'}}}
+   if($script:stepIndex -eq 0){$script:visualType='extensions'}elseif($script:stepIndex -eq 1){$script:visualType='extensions'}elseif($script:stepIndex -eq 2){$script:visualType='folder'}elseif($script:stepIndex -eq 3){$script:visualType='done'}else{$script:visualType='refresh'}
+  }else{switch($script:stepIndex){0{$script:visualType='files'} 1{$script:visualType='extensions'} 2{$script:visualType='extensions'} 3{$script:visualType='developer'} 4{$script:visualType='folder'} 5{$script:visualType='done'} default{$script:visualType='refresh'}}}
   $picture.Invalidate()
  }
+ $copyUrl.Add_Click({try{[Windows.Forms.Clipboard]::SetText([string]$info.Url);$browserHint.Text='Адрес скопирован. В браузере нажмите Ctrl+L, затем Ctrl+V и Enter.'}catch{$browserHint.Text='Не удалось скопировать адрес. Выделите его в тексте шага и скопируйте вручную.'}})
  $back.Add_Click({if($script:stepIndex -gt 0){$script:stepIndex--;&$render}})
  $next.Add_Click({
   Write-InstallLog ("WIZARD: step {0}/{1} confirmed" -f ($script:stepIndex+1),$steps.Count)
@@ -221,10 +228,15 @@ try {
    'yandex' {@('browser')}
    'firefox' {@('firefox')}
   }
-  $visible=Get-Process -Name $names -ErrorAction SilentlyContinue | Where-Object { $_.MainWindowHandle -ne [IntPtr]::Zero } | Select-Object -First 1
+  $expectedExe=[System.IO.Path]::GetFullPath($BrowserExe)
+ $visible=Get-Process -Name $names -ErrorAction SilentlyContinue | Where-Object {
+  $_.MainWindowHandle -ne [IntPtr]::Zero -and $_.Path -and ([System.IO.Path]::GetFullPath($_.Path) -ieq $expectedExe)
+ } | Select-Object -First 1
   if(-not $visible){return $false}
+  # Pass only the URL to Chromium. Its single-instance handler opens a tab in the existing profile.
+  # The --new-tab switch caused some browser builds to start a separate window.
   if($Browser -eq 'firefox'){Start-Process -FilePath $BrowserExe -ArgumentList @('-new-tab',$info.Url) | Out-Null}
-  else{Start-Process -FilePath $BrowserExe -ArgumentList @('--new-tab',$info.Url) | Out-Null}
+  else{Start-Process -FilePath $BrowserExe -ArgumentList @($info.Url) | Out-Null}
   return $true
  }
  $openTab.Add_Click({
