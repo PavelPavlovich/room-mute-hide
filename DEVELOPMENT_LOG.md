@@ -645,3 +645,13 @@ Inspect the latest workflow YAML and CRX3 builder after the latest commit, valid
 - Observable symptom addressed: popup must open at a stable usable width, participant controls remain in their intended row, and help event handlers parse.
 - Verification status: prior run 183 failed at source syntax validation; this correction is not considered delivered until a new CI run succeeds and its package is inspected. Browser runtime geometry still needs confirmation by the user.
 - Prevention rule: never inject escaped newline text between JavaScript statements. Run syntax validation immediately after scripted source edits, inspect popup width at desktop and narrow viewport breakpoints, and do not provide an artifact from a failed CI run.
+
+
+### UI-005 — widen the popup, clarify section navigation, and add the two-image ginger power toggle
+
+- User requested a somewhat wider popup, clearer and more attractive section tabs with thematic icons, and the exact two ginger character images from the conversation history as the main enable/disable control.
+- Correction: increase the popup width from 420px to 460px while retaining viewport caps and a narrower-screen fallback. Restyle the collapsible sections as distinct tonal navigation cards with clear icons, open-state highlighting, and chevrons. Add thematic icons to the room panel and settings categories.
+- Character control: use the recovered 128×128 WebP derivatives of the two exact user-approved images. The no-tears angry face represents enabled; the angry face with tears represents disabled. Clicking the image toggles the existing global enabled setting, immediately updates the image, accessible label, and Russian/English status text, and persists the setting through the existing storage/message path. No replacement artwork is introduced.
+- Files changed: extension/popup.html, extension/popup.css, extension/popup.js, extension/i18n.js, extension/manifest.json, extension/assets/ginger-off.webp, extension/assets/ginger-on.webp, and this log.
+- Verification status: source syntax, image dimensions/paths, both-language labels, toggle state persistence wiring, package inclusion, and CI build must pass. Real popup rendering and click behavior still require browser runtime testing; CI alone does not establish those.
+- Prevention rule: keep the exact two-state image mapping stable (no tears = enabled; tears = disabled), make the face itself the toggle target, and never describe the browser runtime as tested without observing it.

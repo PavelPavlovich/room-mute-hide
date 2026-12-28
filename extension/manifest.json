@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Room Mute & Hide for Whereby",
-  "version": "1.3.4",
+  "version": "1.3.5",
   "description": "Mute and hide participants, shared screens, embedded videos and captions in Whereby rooms. Only changes what you see and hear.",
   "permissions": [
     "storage",

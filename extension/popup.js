@@ -15,6 +15,17 @@ function applyTheme(theme) {
   button.textContent = value === 'light' ? '☀ ' + texts[key] : value === 'dark' ? '☾ ' + texts[key] : '◐ ' + texts[key];
   button.title = texts[title]; button.setAttribute('aria-label', texts[title]);
 }
+function updateGingerToggle() {
+  const enabled = currentSettings?.enabled !== false;
+  const button = $('gingerToggle'), face = $('gingerFace');
+  if (!button || !face) return;
+  face.src = enabled ? 'assets/ginger-off.webp' : 'assets/ginger-on.webp';
+  button.setAttribute('aria-pressed', String(enabled));
+  button.setAttribute('aria-label', enabled ? texts.gingerEnabledLabel : texts.gingerDisabledLabel);
+  $('gingerState').textContent = enabled ? texts.gingerEnabled : texts.gingerDisabled;
+  $('gingerHint').textContent = enabled ? texts.gingerClickToDisable : texts.gingerClickToEnable;
+  face.alt = enabled ? texts.gingerEnabledLabel : texts.gingerDisabledLabel;
+}
 function cycleTheme() {
   const current = currentSettings.theme || 'auto';
   const next = THEME_ORDER[(THEME_ORDER.indexOf(current) + 1) % THEME_ORDER.length];
@@ -174,6 +185,8 @@ async function start() {
   $('extensionVersion').textContent = `${texts.installed} · ${texts.version} ${installedVersion}`;
   $('language').onchange=()=>{setLanguage($('language').value);save({language:$('language').value});};
   applyTheme(currentSettings.theme || 'auto'); $('themeToggle').onclick=cycleTheme;
+  updateGingerToggle();
+  $('gingerToggle').onclick=()=>{currentSettings.enabled=currentSettings.enabled===false;save({enabled:currentSettings.enabled});updateGingerToggle();};
   for(const button of root.querySelectorAll('[data-help]'))button.onclick=event=>{event.stopPropagation();showHelp(button.dataset.help);};
   $('helpClose').onclick=()=> $('helpDialog').close();
   $('helpDialog').addEventListener('click',event=>{if(event.target===$('helpDialog'))$('helpDialog').close();});
