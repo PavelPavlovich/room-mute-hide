@@ -7,16 +7,20 @@
 <link rel="stylesheet" href="popup.css">
 </head>
 <body>
-<header>
+<header class="popup-header">
   <div class="brand">
     <h1 data-t="title"></h1>
     <p id="extensionVersion" class="extension-version" role="status"></p>
   </div>
-  <div class="header-actions">
-    <button id="themeToggle" class="theme-toggle" type="button" aria-live="polite"></button>
-    <button id="gingerToggle" class="ginger-toggle" type="button" aria-pressed="true"><img id="gingerFace" src="assets/ginger-off.webp" alt=""><span class="ginger-copy"><strong id="gingerState"></strong><small id="gingerHint"></small></span></button>
-  </div>
+  <button id="themeToggle" class="theme-toggle" type="button" aria-live="polite" aria-label="Change theme"></button>
 </header>
+<section class="ginger-hero" aria-label="АнтиРыжый">
+  <button id="gingerToggle" class="ginger-toggle" type="button" aria-pressed="true">
+    <span class="ginger-art"><img id="gingerFace" src="assets/ginger-on.webp" alt=""></span>
+    <span class="ginger-copy"><strong data-t="appName">АнтиРыжый</strong><span id="gingerState" class="ginger-state"></span><small id="gingerHint"></small></span>
+    <span class="ginger-indicator" aria-hidden="true"></span>
+  </button>
+</section>
 
 <section class="room-panel">
   <div class="row">

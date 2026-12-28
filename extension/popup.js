@@ -12,14 +12,15 @@ function applyTheme(theme) {
   const key = value === 'light' ? 'themeLight' : value === 'dark' ? 'themeDark' : 'themeAuto';
   const title = value === 'light' ? 'themeLightTitle' : value === 'dark' ? 'themeDarkTitle' : 'themeAutoTitle';
   const button = $('themeToggle');
-  button.textContent = value === 'light' ? '☀ ' + texts[key] : value === 'dark' ? '☾ ' + texts[key] : '◐ ' + texts[key];
+  button.textContent = value === 'light' ? '☀' : value === 'dark' ? '☾' : '◐';
   button.title = texts[title]; button.setAttribute('aria-label', texts[title]);
 }
 function updateGingerToggle() {
   const enabled = currentSettings?.enabled !== false;
   const button = $('gingerToggle'), face = $('gingerFace');
   if (!button || !face) return;
-  face.src = enabled ? 'assets/ginger-on.webp' : 'assets/ginger-off.webp';
+  face.src = 'assets/ginger-on.webp';
+  face.classList.toggle('is-disabled', !enabled);
   button.setAttribute('aria-pressed', String(enabled));
   button.setAttribute('aria-label', enabled ? texts.gingerEnabledLabel : texts.gingerDisabledLabel);
   $('gingerState').textContent = enabled ? texts.gingerEnabled : texts.gingerDisabled;
