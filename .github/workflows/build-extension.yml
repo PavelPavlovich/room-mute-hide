@@ -133,6 +133,24 @@ jobs:
         run: |
           python scripts/prepare_windows_installer.py
 
+      - name: Review installer regression history and encoding
+        shell: pwsh
+        run: |
+          $log = Get-Content "DEVELOPMENT_LOG.md" -Raw
+          foreach ($entry in @("INSTALLER-051", "INSTALLER-052", "INSTALLER-053", "INSTALLER-054", "INSTALLER-055")) {
+            if (-not $log.Contains($entry)) { throw "Required installer regression history is missing: $entry" }
+          }
+          $helperBytes = [System.IO.File]::ReadAllBytes("installer/windows/InstallExtension.ps1")
+          if ($helperBytes.Length -lt 3 -or $helperBytes[0] -ne 0xEF -or $helperBytes[1] -ne 0xBB -or $helperBytes[2] -ne 0xBF) {
+            throw "InstallExtension.ps1 must be UTF-8 with BOM for Windows PowerShell 5.1."
+          }
+          $helper = [System.IO.File]::ReadAllText("installer/windows/InstallExtension.ps1", [System.Text.Encoding]::UTF8)
+          if ($helper.Contains("Ð") -or $helper.Contains("Ñ")) { throw "Possible UTF-8 mojibake detected in installer source." }
+          if ($helper.Contains("SendKeys") -or $helper.Contains("SendWait(") -or $helper.Contains("UIAutomationClient")) {
+            throw "Guided installer must not automate browser clicks or type into active applications."
+          }
+          Write-Host "Installer regression history, UTF-8 BOM, readable source, and no-browser-automation checks passed."
+
       - name: Verify browser-specific guided install flow
         shell: pwsh
         run: |
