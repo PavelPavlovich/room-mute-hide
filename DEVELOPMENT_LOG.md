@@ -97,3 +97,14 @@ This is the durable record of known bad builds, the cause found, and the commit 
 - The initial self-test could have caught this only if it used an independent CRX3 verifier; its first version mirrored the encoder's assumptions. Do not treat that test alone as proof of browser compatibility.
 - Corrected in [a5e156b](https://github.com/PavelPavlovich/room-mute-hide/commit/a5e156b91e4e1b4bece35ecb58a985beb58b6672): signature input now uses the raw serialized signed-data bytes. The next CI run must verify the corrected implementation.
 - Required next validation: compare output with an independent CRX3 parser/verifier and confirm browser acceptance before release.
+
+
+## Dynamic visual masks — implementation in progress
+
+- Implemented in the user's fork only: `PavelPavlovich/room-mute-hide`, branch `feature/native-browser-distribution`. The upstream repository is used as a reference and is not modified.
+- Added `extension/mask-engine.js`: local six-zone HSV histogram signatures, similarity scoring, and no network transfer of video frames. The engine executes no page-provided code.
+- Added a per-participant **Create mask** action. New masks are stored in extension-local settings, require three consecutive matches, and default to observe-only. Mute/hide are explicit per-mask options; the threshold is adjustable.
+- Added mask management controls, Russian/English labels, and a compact soft-color popup using rem-based typography, flexible wrapping, and viewport-aware sizing.
+- Included the engine in Manifest V3 content scripts and the generated userscript pipeline.
+- Updated source validation to ensure the engine is actually loaded. Manifest version advanced to 1.3.0.
+- Verification boundary: CI syntax/packaging checks do not prove that the visual signature distinguishes real bot patterns in a live Whereby room. A visual mask can also match a legitimate participant with a similar image; observe-only is the default for this reason. Structural/behavioral detectors remain a later extension once stable distinguishing signals can be verified from the page's actual DOM/media behavior.
