@@ -832,3 +832,15 @@ Inspect the latest workflow YAML and CRX3 builder after the latest commit, valid
 - Files changed: `extension/popup.js`, `scripts/validate_source.py`, and this log.
 - Verification status: source correction committed; the next CI run must pass all checks before the Windows installer can be considered build-ready. No browser runtime test has been performed.
 - Prevention rule: auto-select a convenient initial tab only once; never override a user's explicit tab choice during subsequent renders. Validate generated HTML guide scripts and locale key parity as part of source validation.
+
+
+### UI-013 — replace the popup wallpaper with a theme-aware PCB surface
+
+- User clarified that the wallpaper belongs to the Room Mute & Hide extension popup. Requested an original circuit-board backdrop with many small electronic components, chips, and surrounding circuitry, switching with the selected light/dark theme.
+- Added two original seamless SVG tile assets: `extension/pcb-light.svg` and `extension/pcb-dark.svg`. The artwork uses fine PCB traces, vias, pads, IC packages, small passive components, and connector details; it is not copied from Telegram or another application.
+- Updated the popup background to use the light PCB tile in light mode and the dark PCB tile in explicit dark mode and automatic OS dark mode. Existing opaque interface cards remain in place so text and controls stay readable.
+- Left participant grouping, mute/hide behavior, browser guides, installer behavior, and language selection unchanged.
+- Advanced extension version from 1.4.2 to 1.4.3.
+- Files changed: `extension/popup.css`, `extension/manifest.json`, `extension/pcb-light.svg`, `extension/pcb-dark.svg`, `scripts/validate_source.py`, and this log.
+- Verification status: source changes committed; CI must verify both SVG assets, light/dark theme mapping, JavaScript syntax, existing regression checks, browser packages, and Windows installer compilation. No real-browser popup rendering has yet been confirmed.
+- Prevention rule: keep separate authored wallpaper variants for light and dark themes and test both explicit theme choices and automatic OS theme selection. Keep the pattern subtle and behind opaque controls; never replace interface surfaces with a low-contrast transparent layer.
