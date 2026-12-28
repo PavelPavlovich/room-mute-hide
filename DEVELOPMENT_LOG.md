@@ -487,3 +487,11 @@ Inspect the latest workflow YAML and CRX3 builder after the latest commit, valid
 - Observable symptom: the current branch's Inno script had no `[UninstallDelete]` section, so the log-removal behavior was not yet implemented despite the workflow regression check.
 - Correction: reapply the explicit `InstallExtension.log` deletion rule on top of the actual current branch tree, preserving the corrected workflow and all existing log entries.
 - Prevention rule: when creating Git trees manually, always use the tree SHA of the current branch head as the base and verify every intended changed path after the commit; never reuse an older base tree for a follow-up commit.
+
+
+### INSTALLER-041 — keep the uninstall CI section parser independent of comments
+
+- Assistant-introduced test fragility in INSTALLER-040: the new Inno Setup comment itself contained the literal `[Files]` token. The PowerShell CI assertion splits at that section name, so it would stop inside the comment before reaching the actual uninstall directive.
+- Observable symptom: the static regression check would incorrectly fail despite the directive being present.
+- Correction: reword the comment so it no longer contains another section header token; retain the explicit log deletion directive and the CI assertion.
+- Prevention rule: section-boundary tests must not be affected by section-name strings in comments; keep comments neutral or parse actual line-anchored section headers.

@@ -26,7 +26,7 @@ Name: "english"; MessagesFile: "compiler:Default.isl"
 Type: filesandordirs; Name: "{app}\browsers"
 
 [UninstallDelete]
-; The installer creates this runtime log; it is not registered in [Files].
+; Explicitly remove the runtime-created diagnostic log during uninstall.
 Type: files; Name: "{app}\InstallExtension.log"
 
 [Files]
