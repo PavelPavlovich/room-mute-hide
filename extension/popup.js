@@ -1,7 +1,7 @@
 const api = globalThis.wbApi;
 const root = globalThis.wbRoot ?? document;
 const $ = id => root.getElementById(id);
-const WHY = { name: 'whyName', screen: 'whyScreen', profiles: 'whyProfiles' };
+const WHY = { name: 'whyName', screen: 'whyScreen', profiles: 'whyProfiles', masks: 'masks' };
 const KIND = { screen: 'kindScreen', embed: 'kindEmbed' };
 let texts = globalThis.wbTexts('auto');
 let tabId, misses = 0, shown = '', currentSettings = null;
@@ -52,15 +52,47 @@ function render(state) {
       (item.mute || item.hide) && texts[WHY[item.why]], item.kind !== 'embed' && `ID ${item.id}`]
       .filter(Boolean).join(' · ');
     id.title = item.id; who.append(name,id); li.append(who);
-    if (item.kind !== 'embed') li.append(toggle(item,'mute'));
+    if (item.kind !== 'embed') {
+      li.append(toggle(item,'mute'));
+      const make=document.createElement('button');make.type='button';make.className='mask-create';make.textContent='✦ '+texts.makeMask;
+      make.title=texts.makeMask+' — '+item.name;make.onclick=()=>makeMask(item,make);li.append(make);
+    }
     li.append(toggle(item,'hide')); return li;
   }));
   if (focus) root.querySelector(`[data-focus="${CSS.escape(focus)}"]`)?.focus();
+}
+async function makeMask(item,button) {
+  button.disabled=true;const old=button.textContent;button.textContent='…';
+  tabId ??= await findRoom();
+  const result=tabId===undefined?null:await ask(tabId,{type:'createMask',id:item.id,name:item.realName||item.name});
+  if(result?.ok){currentSettings.masks=(await api.storage.local.get(globalThis.WB_DEFAULTS)).masks||[];renderMasks();$('maskStatus').textContent=texts.maskCreated;}
+  else $('maskStatus').textContent=result?.error==='no-frame'?texts.maskNoFrame:texts.maskSaveError;
+  button.disabled=false;button.textContent=old;
+}
+function renderMasks(){
+  const host=$('masks');
+  host.replaceChildren(...(currentSettings.masks||[]).map((mask,index)=>{
+    const card=document.createElement('article');card.className='mask-card';
+    const top=document.createElement('div');top.className='profile-top';
+    const name=document.createElement('input');name.type='text';name.maxLength=40;name.value=mask.name||texts.masks;
+    const enabled=document.createElement('label');enabled.className='inline';const active=document.createElement('input');active.type='checkbox';active.checked=mask.enabled!==false;
+    enabled.append(active,document.createTextNode(texts.profileEnabled));
+    const remove=document.createElement('button');remove.type='button';remove.className='link danger';remove.textContent=texts.remove;
+    top.append(name,enabled,remove);
+    const actions=document.createElement('div');actions.className='mask-actions';
+    for(const key of ['mute','hide']){const label=document.createElement('label');label.className='inline';const input=document.createElement('input');input.type='checkbox';input.checked=!!mask[key];input.onchange=()=>update(key,input.checked);label.append(input,document.createTextNode(texts[key==='mute'?'maskMute':'maskHide']));actions.append(label);}
+    const range=document.createElement('label');range.className='profile-range';const caption=document.createElement('span');caption.textContent=texts.maskThreshold+': '+Math.round((mask.threshold||.84)*100)+'%';const slider=document.createElement('input');slider.type='range';slider.min=65;slider.max=98;slider.value=Math.round((mask.threshold||.84)*100);slider.oninput=()=>caption.textContent=texts.maskThreshold+': '+slider.value+'%';slider.onchange=()=>update('threshold',Number(slider.value)/100);range.append(caption,slider);
+    const update=(key,value)=>{const all=[...(currentSettings.masks||[])];all[index]={...all[index],[key]:value};currentSettings.masks=all;save({masks:all});};
+    name.onchange=()=>update('name',name.value.trim()||texts.masks);active.onchange=()=>update('enabled',active.checked);
+    remove.onclick=()=>{const all=currentSettings.masks.filter((_,i)=>i!==index);currentSettings.masks=all;save({masks:all});renderMasks();};
+    card.append(top,actions,range);return card;
+  }));
 }
 function save(values) {
   api.storage.local.set(values);
   send({ type: 'settings', values });
   if ('profiles' in values) currentSettings.profiles = values.profiles;
+  if ('masks' in values) currentSettings.masks = values.masks;
 }
 function normalizeProfile(p) {
   return { id: p.id || `p-${Date.now()}-${Math.random().toString(16).slice(2,6)}`,
@@ -109,6 +141,7 @@ async function start() {
   setInterval(()=>{if(!globalThis.wbPaused)send({type:'state'});},700);
   currentSettings=await api.storage.local.get(globalThis.WB_DEFAULTS);
   currentSettings.profiles=(currentSettings.profiles||[]).map(normalizeProfile);
+  currentSettings.masks=currentSettings.masks||[];
   for(const el of controls)el.disabled=false;
   const setLanguage=value=>{texts=globalThis.wbTexts(value);globalThis.wbTranslate(root,texts);shown='';};
   setLanguage(currentSettings.language);$('language').value=currentSettings.language;
@@ -121,6 +154,6 @@ async function start() {
   $('names').oninput=()=>save({names:$('names').value.split('\n').map(n=>n.trim()).filter(Boolean)});
   $('reset').onclick=()=>send({type:'reset'});
   $('addProfile').onclick=()=>{const all=[...currentSettings.profiles,normalizeProfile({name:texts.newProfile,color:'#ef4444'})];save({profiles:all});renderProfiles();};
-  renderProfiles();
+  renderProfiles();renderMasks();
 }
 start();
