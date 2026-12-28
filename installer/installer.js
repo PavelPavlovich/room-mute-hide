@@ -11,7 +11,6 @@ function detect() {
   if (/OPR\//i.test(ua) || /Opera/i.test(ua)) return "opera";
   if (/Vivaldi/i.test(ua)) return "vivaldi";
   if (/Firefox\//i.test(ua)) return "firefox";
-  if (/Safari\//i.test(ua) && !/Chrome|Chromium|Edg|OPR/i.test(ua)) return "safari";
   if (/Chrome\//i.test(ua)) return "chrome";
   return "unknown";
 }
@@ -19,16 +18,19 @@ async function brave() {
   try { return !!(navigator.brave && await navigator.brave.isBrave()); }
   catch (_) { return false; }
 }
-const names = {chrome:"Google Chrome",edge:"Microsoft Edge",brave:"Brave",opera:"Opera",vivaldi:"Vivaldi",yandex:"Яндекс Браузер",firefox:"Firefox",safari:"Safari",unknown:"Неизвестный браузер"};
+const names = {
+  chrome:"Google Chrome", edge:"Microsoft Edge", brave:"Brave",
+  opera:"Opera", vivaldi:"Vivaldi", yandex:"Яндекс Браузер",
+  firefox:"Firefox", unknown:"Неизвестный браузер"
+};
 function show(target) {
   $("detected").textContent = names[target] || names.unknown;
   const link = $("primary"), notice = $("notice");
-  link.hidden = true; notice.textContent = "";
-  if (target === "safari") {
-    notice.textContent = "Сборка Safari пока не опубликована: нужна отдельная упаковка и подпись через инструменты Apple.";
-    return;
-  }
-  const file = target === "firefox" ? "room-mute-hide-firefox.xpi" : "room-mute-hide-" + target + ".zip";
+  link.hidden = true;
+  notice.textContent = "";
+  const file = target === "firefox"
+    ? "room-mute-hide-firefox.xpi"
+    : "room-mute-hide-" + target + ".zip";
   const asset = assets.get(file);
   if (!asset) {
     notice.textContent = "В последнем релизе нет готового пакета для этого браузера.";
