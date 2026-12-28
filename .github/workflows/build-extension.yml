@@ -195,7 +195,7 @@ jobs:
         run: |
           $helper = Get-Content "installer/windows/InstallExtension.ps1" -Raw
           $iss = Get-Content "installer/windows/RoomMuteHide.iss" -Raw
-          foreach ($marker in @('$targetPath=[System.IO.Path]::GetFullPath($ExtensionPath)', "Файлы находятся в выбранной папке установки:", "Load unpacked", "about:addons", "about:debugging", "Выполнил", "Завершить", "ShowDialog", "firefox-signed.marker", "Обновите или загрузите расширение", "Проверьте версию и включение", "$PackageVersion")) {
+          foreach ($marker in @('$targetPath=[System.IO.Path]::GetFullPath($ExtensionPath)', "Файлы находятся в выбранной папке установки:", "Load unpacked", "about:addons", "about:debugging", "Выполнил", "Завершить", "ShowDialog", "firefox-signed.marker", "Обновите или загрузите расширение", "Проверьте версию и включение", '$PackageVersion')) {
             if (-not $helper.Contains($marker)) { throw "Guided installer is missing marker: $marker" }
           }
           if ($helper.Contains("DesktopDirectory") -or $helper.Contains("Remove-Item -LiteralPath $targetPath") -or $helper.Contains("Copy-Item -Destination $targetPath")) {

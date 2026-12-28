@@ -943,3 +943,13 @@ Inspect the latest workflow YAML and CRX3 builder after the latest commit, valid
 - Correction: normalize the helper source to exactly one UTF-8 BOM. Extend the CI encoding preflight to reject a second BOM immediately after the first.
 - Files changed: installer/windows/InstallExtension.ps1, .github/workflows/build-extension.yml, and this log.
 - Prevention rule: when a file-fetch operation preserves a BOM, strip existing leading BOM characters before writing exactly one. Verify the first six bytes and test the actual Windows PowerShell 5.1 host before compiling the installer.
+
+
+### INSTALLER-062 — prevent PowerShell interpolation in the package-version CI assertion
+
+- Review of the new Windows workflow assertion found that "$PackageVersion" was placed in a PowerShell double-quoted marker string. PowerShell would expand it as a workflow-process variable instead of searching for the literal helper source token.
+- Observable impact: the marker check for the version parameter could become an empty-string check and therefore provide no meaningful regression protection. This did not alter installer runtime behavior.
+- Correction: use a single-quoted literal '$PackageVersion' in the workflow marker list so the source assertion checks the exact parameter token.
+- Files changed: .github/workflows/build-extension.yml and this log.
+- Verification status: the next complete Windows CI job must pass the corrected source marker, the Windows PowerShell 5.1 helper startup test, Inno Setup compilation, and artifact upload.
+- Prevention rule: quote PowerShell source-code markers literally; review double-quoted strings for variable interpolation before treating source assertions as effective.
