@@ -429,3 +429,12 @@ Inspect the latest workflow YAML and CRX3 builder after the latest commit, valid
 - Observable symptom addressed: picker detection timing out despite a dialog appearing, or the picker being dismissed/replaced by the second click.
 - Verification status: source-level deterministic defects corrected and committed. Windows PowerShell parser, full CI, EXE compilation, artifact upload, and actual Yandex runtime still require separate verification. The user pasted the helper source, not the timestamped runtime log; the exact last runtime exception is therefore not independently confirmed.
 - Prevention rule: never use PowerShell automatic variable names (including case-insensitive variants such as `$pid`) for local variables; never invoke a UI action twice; snapshot state before the action that creates the state being detected.
+
+### INSTALLER-035 — make installer launch diagnostics real and keep one log
+
+- User correctly reported that the previously requested log file had never appeared. The prior instructions pointed to the wrong default directory: Inno Setup installs per-user under `{localappdata}\Programs\Room Mute & Hide`, not `C:\Program Files\Room Mute & Hide`.
+- The helper already attempted to create `{app}\InstallExtension.log`, but that only records execution after PowerShell starts. The Inno Setup launcher had no record before `ShellExec`, so a failure to start PowerShell left no evidence in that file.
+- Minimal correction: Inno Setup now appends a launch marker to the same log before calling PowerShell, records ShellExec failure or the helper exit code afterward, and the PowerShell helper appends its START marker instead of overwriting the installer's record. No second log, extra diagnostic subsystem, or additional UI was introduced.
+- Correct log location for the default per-user installation: `%LOCALAPPDATA%\Programs\Room Mute & Hide\InstallExtension.log`. If the user selected another install directory, the log is under that selected `{app}` directory.
+- Verification status: source edits only at this entry; PowerShell parsing, Inno compilation, CI artifact generation, and Windows runtime log creation remain to be verified separately. Do not claim that a log was actually created until the rebuilt installer is run.
+- Prevention rule: never ask the user to retrieve a runtime file until the code path that creates it and the exact installation directory have both been verified.
