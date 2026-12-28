@@ -884,3 +884,10 @@ Inspect the latest workflow YAML and CRX3 builder after the latest commit, valid
 - Added seven dedicated SVG illustrations to the offline Russian and English guides: Chrome, Edge, Brave, Opera, Vivaldi, Yandex Browser, and Firefox. The diagrams are schematic, not screenshots, and are labelled as such.
 - Verification status: source edits prepared. CI must validate guide JavaScript, browser-specific guide content, package generation, Windows installer compilation, and artifact upload. No manual rendering test across seven real browsers has been performed.
 - Prevention rule: maintain one accessible SVG illustration per supported browser, keep the slate/teal/amber palette, and never describe schematic diagrams as exact screenshots.
+
+
+### DOCS-001 follow-up — CI palette and illustration regression checks
+
+- Updated source validation and the Windows CI guide check to assert the responsive slate/teal palette and generated SVG illustration slot, replacing obsolete light-theme color expectations. This ensures CI validates the current guide rather than the retired white/blue design.
+- Seven per-browser SVG illustrations are required by the offline Russian and English documentation through direct Markdown references; the guide script syntax check remains active.
+- Verification status: pending CI. No browser-render screenshot test is included; diagrams are vector schematics.
