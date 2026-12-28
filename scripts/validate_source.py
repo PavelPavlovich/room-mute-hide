@@ -128,8 +128,8 @@ def main() -> int:
         print("Participant tabs must derive from existing mute/hide state.", file=sys.stderr); return 1
     if "participant-blocked" not in popup_css or "participant-clear" not in popup_css:
         print("Blocked and unblocked rows need separate visual accents.", file=sys.stderr); return 1
-    if not (ROOT / "extension" / "biomech-pattern.svg").is_file() or "biomech-pattern.svg" not in popup_css:
-        print("The biomechanical popup wallpaper is missing.", file=sys.stderr); return 1
+    if not (ROOT / "extension" / "biomech-pattern.svg").is_file():
+        print("The retained original biomechanical wallpaper asset is missing.", file=sys.stderr); return 1
     if "globalThis.WB_TEXT.uk" not in i18n_js or "blockedTab:'Заблоковані'" not in i18n_js:
         print("Automatic Ukrainian localization is missing.", file=sys.stderr); return 1
     if 'value="uk"' in popup_html or "value='uk'" in popup_html:
