@@ -33,6 +33,10 @@ You can also download the optional **universal installer** from the release. It 
 - **Reflow the layout** so remaining tiles fill available space.
 - **English and Russian interface.**
 
+## Updates
+
+The extension checks GitHub Releases once per day. If a newer version is published, it notifies you and offers a direct download for the browser where the extension is installed. Browser security restrictions mean the extension cannot silently replace its own files; install the downloaded package through the browser's extension manager. After the update, it offers to reload open Whereby tabs.
+
 ## Installation
 
 - [Installation guide — English](docs/INSTALL.md)
