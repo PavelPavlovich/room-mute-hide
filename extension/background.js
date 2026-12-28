@@ -13,6 +13,27 @@
   }
   api.storage.local.get(["enabled"]).then(value=>syncActionIcon(value.enabled !== false));
   api.storage.onChanged.addListener((changes, area)=>{if(area==="local" && changes.enabled) syncActionIcon(changes.enabled.newValue !== false);});
+  // The toolbar icon itself is the master enable/disable switch.
+  api.action.onClicked.addListener(async () => {
+    const stored = await api.storage.local.get(["enabled"]);
+    await api.storage.local.set({ enabled: stored.enabled === false });
+  });
+
+  // Open the full settings page from the toolbar icon's context menu.
+  api.runtime.onInstalled.addListener(() => {
+    api.contextMenus.removeAll(() => {
+      api.contextMenus.create({
+        id: "room-mute-hide-open-settings",
+        title: "Открыть настройки АнтиРыжего",
+        contexts: ["action"]
+      });
+    });
+  });
+  api.contextMenus.onClicked.addListener(info => {
+    if (info.menuItemId === "room-mute-hide-open-settings") {
+      api.tabs.create({ url: api.runtime.getURL("popup.html") });
+    }
+  });
   const UPDATE_PAGE = "update.html";
 
   function versionParts(value) {
