@@ -389,3 +389,14 @@ Inspect the latest workflow YAML and CRX3 builder after the latest commit, valid
 - Important qualification: these are source-level corrections to deterministic gaps, not a diagnosis of the user's previous runtime failure. The exact exception from that run remains unknown until its `InstallExtension.log` is inspected.
 - Verification status: helper source updated and must be re-fetched/reviewed; Windows PowerShell parser, Inno Setup compilation, workflow artifact upload, and actual Yandex UI behavior are pending. Even a successful CI build will not prove that the browser's UI Automation tree exposes the expected controls or extension card.
 - Prevention rule: never equate a closed picker or a zero exit code with successful installation. Confirm the selected browser window, each UI transition, and the extension's visible post-install card; preserve diagnostics for every failed transition.
+
+
+
+### INSTALLER-032 — correct stale process-name variable in the new browser-window error path
+
+- Assistant-introduced defect in the INSTALLER-031 edit: the browser-window function signature and call sites were changed from one `$ProcessName` to `$ProcessNames`, but its final timeout message still referenced the old variable.
+- Observable symptom: if no browser window appeared, the diagnostic could show an empty process name instead of the names actually searched. This did not affect the successful-window path, but weakened failure reporting.
+- Correction: changed the timeout message to print the complete `$ProcessNames` list.
+- Fix commit: recorded in the feature branch immediately after INSTALLER-031; source was re-fetched after the update.
+- Verification: source-level reference check only so far. The Windows PowerShell parser and full CI run must confirm syntax and packaging.
+- Prevention rule: after renaming a parameter, search the entire function and all callers for every old identifier before committing; include the no-window timeout path in review.
