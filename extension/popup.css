@@ -1,0 +1,61 @@
+:root {
+  color-scheme: light dark;
+  --bg: #ffffff;
+  --text: #1b1d22;
+  --muted: #5c6270;
+  --line: #e2e4ea;
+  --on: #b3261e;
+  --on-text: #ffffff;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #1d1f24;
+    --text: #eceef2;
+    --muted: #a3a9b6;
+    --line: #343842;
+    --on: #f2857c;
+    --on-text: #2a0a08;
+  }
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { width: 360px; margin: 0; background: var(--bg); color: var(--text); font: 14px/1.4 system-ui, sans-serif; }
+header, .row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+header { padding: 12px 14px; }
+section { padding: 10px 14px; border-top: 1px solid var(--line); }
+h1 { margin: 0; font-size: 15px; }
+h2 { margin: 0 0 4px; font-size: 13px; font-weight: 600; }
+#count, #status, #level { color: var(--muted); font-weight: 400; }
+#status { margin: 4px 0; }
+#status:empty { display: none; }
+label { display: flex; align-items: center; gap: 8px; padding: 3px 0; cursor: pointer; }
+h2 label { padding: 0; }
+input { accent-color: var(--on); margin: 0; }
+.range { flex-wrap: wrap; }
+.range input { flex-basis: 100%; }
+ul { list-style: none; margin: 0; padding: 0; max-height: 220px; overflow-y: auto; }
+li { display: flex; align-items: center; gap: 6px; padding: 6px 0; }
+li + li { border-top: 1px solid var(--line); }
+.who { flex: 1; min-width: 0; }
+.name, .id { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.id { color: var(--muted); font-size: 12px; user-select: text; }
+button { font: inherit; font-size: 13px; color: inherit; cursor: pointer; }
+li button { min-width: 58px; padding: 4px 8px; border: 1px solid var(--line); border-radius: 6px; background: transparent; }
+li button[aria-pressed="true"] { background: var(--on); border-color: var(--on); color: var(--on-text); }
+.link { padding: 0; border: 0; background: none; color: var(--muted); text-decoration: underline; }
+textarea { width: 100%; padding: 6px 8px; border: 1px solid var(--line); border-radius: 6px; background: transparent; color: inherit; font: inherit; resize: vertical; }
+select { padding: 4px 6px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: inherit; font: inherit; }
+/* Phones: use the full width and finger-sized controls */
+@media (pointer: coarse) {
+  body { width: auto; font-size: 16px; }
+  label { min-height: 44px; }
+  h2 label { min-height: 0; }
+  input[type="checkbox"] { width: 22px; height: 22px; }
+  input[type="range"] { height: 32px; }
+  ul { max-height: none; }
+  button { font-size: 15px; }
+  li button { min-width: 68px; min-height: 44px; }
+  .link, select { min-height: 44px; }
+  .id { font-size: 13px; }
+}
+:focus-visible { outline: 2px solid var(--on); outline-offset: 1px; }

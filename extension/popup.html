@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title data-t="title">Room Mute &amp; Hide</title>
+<link rel="stylesheet" href="popup.css">
+</head>
+<body>
+<header>
+  <h1 data-t="title"></h1>
+  <label class="switch"><input type="checkbox" data-setting="enabled"> <span data-t="on"></span></label>
+</header>
+
+<section>
+  <div class="row">
+    <h2><span data-t="inRoom"></span> <span id="count"></span></h2>
+    <button id="reset" type="button" class="link" data-t="reset" hidden></button>
+  </div>
+  <p id="status" role="status"></p>
+  <ul id="list"></ul>
+</section>
+
+<section>
+  <h2 data-t="auto"></h2>
+  <label><input type="checkbox" data-setting="screens"> <span data-t="screens"></span></label>
+  <label><input type="checkbox" data-setting="embeds"> <span data-t="embeds"></span></label>
+  <label><input type="checkbox" data-setting="captions"> <span data-t="captions"></span></label>
+</section>
+
+<section>
+  <h2 data-t="green"></h2>
+  <label><input type="checkbox" data-setting="greenMute"> <span data-t="greenMute"></span></label>
+  <label><input type="checkbox" data-setting="greenHide"> <span data-t="greenHide"></span></label>
+  <label class="range"><span data-t="greenLevel"></span> <output id="level"></output>
+    <input type="range" min="20" max="95" step="5" data-setting="greenLevel"></label>
+</section>
+
+<section>
+  <h2><label for="names" data-t="names"></label></h2>
+  <textarea id="names" rows="3" data-t-hint="namesHint" spellcheck="false"></textarea>
+</section>
+
+<section>
+  <label><input type="checkbox" data-setting="closeGaps"> <span data-t="closeGaps"></span></label>
+  <label class="row"><span data-t="language"></span>
+    <select id="language">
+      <option value="auto" data-t="languageAuto"></option>
+      <option value="en" lang="en">English</option>
+      <option value="ru" lang="ru">Русский</option>
+    </select></label>
+</section>
+
+<script src="settings.js"></script>
+<script src="i18n.js"></script>
+<script src="popup.js"></script>
+</body>
+</html>
