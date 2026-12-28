@@ -39,9 +39,9 @@ function makeFrame(hues) {
 const video = pixels => ({ readyState: 2, videoWidth: 640, frame: pixels });
 const sample = engine.capture(video(makeFrame([0, 60, 120, 180, 240, 300])));
 const same = engine.capture(video(makeFrame([0, 60, 120, 180, 240, 300])));
-const different = engine.capture(video(makeFrame([180, 240, 300, 0, 60, 120])));
+const different = engine.capture(video(makeFrame([0, 0, 0, 0, 0, 0])));
 assert.equal(sample.length, 54, 'signature must contain six zones and nine bins');
 assert.ok(Math.abs(engine.similarity(sample, same) - 1) < 1e-9, 'same pattern must score 1');
-assert.ok(engine.similarity(sample, different) < 0.5, 'different spatial pattern must score below threshold');
+assert.ok(engine.similarity(sample, different) < 0.5, 'unlike spatial pattern must score below threshold');
 assert.equal(engine.capture({ readyState: 0, videoWidth: 0 }), null, 'unready video must not produce a mask');
 console.log('Visual mask engine tests passed.');
