@@ -155,7 +155,7 @@ function showHelp(topic) {
   const key=topic==='names'?'helpNames':'helpMasks';
   const dialog=$('helpDialog'),title=$('helpTitle'),content=$('helpContent');
   title.textContent=texts[key+'Title'];
-  content.replaceChildren(...texts[key+'Body'].split('\\n\\n').map(line=>{const p=document.createElement('p');p.textContent=line;return p;}));
+  content.replaceChildren(...texts[key+'Body'].split('\n\n').map(line=>{const p=document.createElement('p');p.textContent=line;return p;}));
   if(!dialog.open)dialog.showModal();
 }
 \nasync function start() {
@@ -172,7 +172,10 @@ function showHelp(topic) {
   const installedVersion = api.runtime.getManifest().version;
   $('extensionVersion').textContent = `${texts.installed} · ${texts.version} ${installedVersion}`;
   $('language').onchange=()=>{setLanguage($('language').value);save({language:$('language').value});};
-  applyTheme(currentSettings.theme || 'auto'); $('themeToggle').onclick=cycleTheme;\n  for(const button of root.querySelectorAll('[data-help]'))button.onclick=event=>{event.stopPropagation();showHelp(button.dataset.help);};\n  $('helpClose').onclick=()=> $('helpDialog').close();\n  $('helpDialog').addEventListener('click',event=>{if(event.target===$('helpDialog'))$('helpDialog').close();});
+  applyTheme(currentSettings.theme || 'auto'); $('themeToggle').onclick=cycleTheme;
+  for(const button of root.querySelectorAll('[data-help]'))button.onclick=event=>{event.stopPropagation();showHelp(button.dataset.help);};
+  $('helpClose').onclick=()=> $('helpDialog').close();
+  $('helpDialog').addEventListener('click',event=>{if(event.target===$('helpDialog'))$('helpDialog').close();});
   for(const el of root.querySelectorAll('[data-setting]')){
     const key=el.dataset.setting;
     if(el.type==='checkbox'){el.checked=currentSettings[key];el.onchange=()=>save({[key]:el.checked});}
