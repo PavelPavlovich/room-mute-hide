@@ -37,6 +37,12 @@ def main():
     shutil.copy2(firefox_archive, firefox_dir / firefox_archive.name)
     print("Prepared Firefox XPI (unsigned; temporary loading only)")
 
+    yandex_crx = DIST / "room-mute-hide-yandex.crx"
+    if not yandex_crx.is_file():
+        raise SystemExit(f"Missing Yandex CRX3 package: {yandex_crx}")
+    shutil.copy2(yandex_crx, PAYLOAD / "yandex" / yandex_crx.name)
+    print("Prepared Yandex CRX3 package for browser://tune drag-and-drop installation")
+
     include = ROOT / "installer" / "windows" / "version.issinc"
     include.write_text(f'#define AppVersion "{version}"\n', encoding="utf-8")
     print(f"Prepared Windows installer payload for {version}")
