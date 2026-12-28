@@ -85,9 +85,10 @@
       const key=id+':'+mask.id;
       if(!mask.enabled){maskHits.delete(key);continue;}
       let best=0;
+      const references=mask.signatures||[mask.signature];
       for(const video of videos){
         const signature=globalThis.WB_MASK_ENGINE?.capture(video);
-        if(signature)best=Math.max(best,globalThis.WB_MASK_ENGINE.similarity(signature,mask.signature));
+        if(signature)for(const reference of references)best=Math.max(best,globalThis.WB_MASK_ENGINE.similarity(signature,reference));
       }
       const count=best>=(mask.threshold??0.84)?(maskHits.get(key)||0)+1:0;
       maskHits.set(key,count);
@@ -110,7 +111,7 @@
     const signature=samples[0].map((_,index)=>samples.reduce((sum,sample)=>sum+sample[index],0)/samples.length);
     const masks=[...(settings.masks||[])];
     const name=String(message.name||nameOf(tile)||'Visual mask').trim().slice(0,40)||'Visual mask';
-    masks.push({id:`mask-${Date.now()}`,name,signature,threshold:0.84,enabled:true,mute:false,hide:false,sampleFrames:samples.length});
+    masks.push({id:`mask-${Date.now()}`,name,signature,signatures:samples,threshold:0.84,enabled:true,mute:false,hide:false,sampleFrames:samples.length});
     await api.storage.local.set({masks});
     applySettings({masks});
     return {ok:true,name};
