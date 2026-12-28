@@ -46,6 +46,10 @@ Separate packages and standalone guided installers are generated for Chrome, Edg
 
 Safari is not included in the current build.
 
+## Upstream monitoring
+
+A daily GitHub Actions workflow checks the original project at [vtitushyn/room-mute-hide](https://github.com/vtitushyn/room-mute-hide). It compares changed files with this fork and creates or updates an upstream review issue. Changes are never merged automatically; implementation decisions remain manual.
+
 ## Development
 
 The source of the browser extension is in `extension/`. The userscript is generated from that source:
