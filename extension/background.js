@@ -69,13 +69,16 @@
   });
   api.runtime.onInstalled.addListener(details => {
     api.alarms.create(ALARM, { periodInMinutes: 1440 });
-    if (details.reason === "update") {
+    if (details.reason === "update" || details.reason === "install") {
+      const firstInstall = details.reason === "install";
       notify(
-        "room-mute-hide-updated",
-        "Room Mute & Hide обновлено",
-        "Чтобы изменения заработали в Whereby, перезагрузите открытые вкладки с комнатами.",
-        { type: "installed" }
-      ).catch(error => console.warn("Room Mute & Hide: notification failed", error));
+        firstInstall ? "room-mute-hide-installed" : "room-mute-hide-updated",
+        firstInstall ? "Room Mute & Hide установлено" : "Room Mute & Hide обновлено",
+        firstInstall
+          ? "Чтобы расширение заработало в открытых комнатах, перезагрузите вкладки Whereby."
+          : "Чтобы изменения заработали в Whereby, перезагрузите открытые вкладки с комнатами.",
+        { type: "installed", reason: details.reason }
+      ).catch(error => console.warn("Room Mute & Hide: installation notification failed", error));
     } else {
       checkForUpdate();
     }
