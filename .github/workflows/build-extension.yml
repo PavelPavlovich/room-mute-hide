@@ -140,7 +140,7 @@ jobs:
           }
           $payload = "installer-payload/yandex/manifest.json"
           if (-not (Test-Path $payload)) { throw "Prepared Yandex unpacked extension folder is missing manifest.json." }
-          foreach ($marker in @("browser://extensions/", "--force-renderer-accessibility=complete", "--enable-features=UiaProvider", "Полностью закройте его", "Переход подтверждён адресной строкой", "Загрузить распакованное расширение", "Find-FolderPicker", "ExtensionPath")) {
+          foreach ($marker in @("browser://extensions/", "--force-renderer-accessibility=complete", "--enable-features=UiaProvider", "$browserAlreadyRunning", "Браузер уже работает", "Браузер не запущен", "Переход подтверждён адресной строкой", "Загрузить распакованное расширение", "Find-FolderPicker", "ExtensionPath")) {
             if (-not $helper.Contains($marker)) { throw "Yandex unpacked install flow is missing marker: $marker" }
           }
           foreach ($obsolete in @("browser://tune", "room-mute-hide-yandex.crx", "Перетащите файл")) {
