@@ -89,3 +89,11 @@ This is the durable record of known bad builds, the cause found, and the commit 
 
 
 - Follow-up CI work: [1bc5b29](https://github.com/PavelPavlovich/room-mute-hide/commit/1bc5b2948570e0018b37bf301efec250ec09770b) adds a disposable-key CRX3 self-test to the build workflow; [ab2d9e5](https://github.com/PavelPavlovich/room-mute-hide/commit/ab2d9e51ae1cda39d5ff44a1e575f09cc890ad94) enables the build workflow for pull requests. A local cryptographic construction check passed, but the GitHub Actions run and actual browser acceptance are still pending.
+
+
+### F-008 — CRX3 signature input mismatch found during independent review
+
+- **DO NOT USE** implementation in commit [ca43581](https://github.com/PavelPavlovich/room-mute-hide/commit/ca43581e30dabf49977a763d0041c15dfc983a5a): it included the protobuf field wrapper for `signed_header_data` in the signature input instead of the raw serialized `SignedData` value required by CRX3.
+- The initial self-test could have caught this only if it used an independent CRX3 verifier; its first version mirrored the encoder's assumptions. Do not treat that test alone as proof of browser compatibility.
+- Corrected in [a5e156b](https://github.com/PavelPavlovich/room-mute-hide/commit/a5e156b91e4e1b4bece35ecb58a985beb58b6672): signature input now uses the raw serialized signed-data bytes. The next CI run must verify the corrected implementation.
+- Required next validation: compare output with an independent CRX3 parser/verifier and confirm browser acceptance before release.
