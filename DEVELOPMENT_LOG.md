@@ -299,3 +299,14 @@ Inspect the latest workflow YAML and CRX3 builder after the latest commit, valid
 - Firefox constraint: an unsigned XPI can only be loaded temporarily through `about:debugging` and is removed when Firefox restarts; permanent installation in standard Firefox requires a Mozilla-signed add-on. Do not claim permanent Firefox installation until a signed package exists.
 - Chrome constraint: official Google Chrome builds removed support for `--load-extension` starting with Chrome 137; do not use that command-line flag as a universal replacement for the browser UI flow.
 - Verification required: build the helper and EXE in CI, then test the complete UI sequence on real Windows installations for each supported browser, including localized UI and both fresh and already-running browser states. A green compile alone is insufficient.
+
+### INSTALLER-023 — optional Mozilla unlisted signing for persistent Firefox installation
+
+- User requested that the Firefox package be signed where possible, included in the Windows installer, and usable for a normal persistent installation.
+- scripts/build_browser_packages.py now exports the Firefox-specific source tree to dist/firefox-source in addition to the unsigned fallback XPI.
+- .github/workflows/build-extension.yml now uses Node.js 22 and web-ext 10 to request Mozilla AMO unlisted signing when both repository Actions secrets AMO_JWT_ISSUER and AMO_JWT_SECRET are configured. This is self-distribution signing; it does not publish the add-on in the public AMO catalog. The secrets are read only from the Actions secret store and are not written to source or artifacts.
+- scripts/prepare_windows_installer.py prefers dist/room-mute-hide-firefox-signed.xpi when present; otherwise it includes the unsigned XPI and writes an explicit UNSIGNED status marker.
+- installer/windows/RoomMuteHide.iss packages the status marker and explains the actual installation capability: Mozilla-signed XPI for normal persistent installation, or temporary-only loading when unsigned. The normal Firefox confirmation remains user-controlled.
+- Setup instructions are documented in docs/BUILDING.md.
+- Important prerequisite: the repository owner must configure both AMO secrets. Without them, the pipeline intentionally produces an unsigned fallback; do not claim Firefox is permanently installable.
+- Browser packaging/signing and Windows EXE compilation still require a fresh CI run after these commits. Actual Firefox installation and Windows UI behavior remain untested until a real device test.
