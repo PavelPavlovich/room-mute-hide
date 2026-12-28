@@ -113,6 +113,61 @@ function Find-NamedElement {
     return $null
 }
 
+function Find-NamedElementInBrowserProcesses {
+    param(
+        [string[]]$ProcessNames,
+        [string[]]$Names,
+        [System.Windows.Automation.ControlType]$ControlType
+    )
+
+    # Chromium/Yandex renderers can expose page controls under renderer HWNDs,
+    # not beneath the top-level browser HWND returned by Get-BrowserWindow.
+    # Search the desktop UIA tree, restricted to processes belonging to the
+    # selected browser executable (including its renderer processes).
+    $browserProcesses = @(
+        foreach ($processName in $ProcessNames) {
+            Get-Process -Name $processName -ErrorAction SilentlyContinue
+        }
+    ) | Sort-Object Id -Unique
+
+    foreach ($process in $browserProcesses) {
+        $processCondition = New-Object System.Windows.Automation.PropertyCondition(
+            [System.Windows.Automation.AutomationElement]::ProcessIdProperty,
+            [int]$process.Id
+        )
+
+        foreach ($name in $Names) {
+            $nameCondition = New-Object System.Windows.Automation.PropertyCondition(
+                [System.Windows.Automation.AutomationElement]::NameProperty,
+                $name,
+                [System.Windows.Automation.PropertyConditionFlags]::IgnoreCase
+            )
+
+            $condition = New-Object System.Windows.Automation.AndCondition($processCondition, $nameCondition)
+            if ($ControlType) {
+                $typeCondition = New-Object System.Windows.Automation.PropertyCondition(
+                    [System.Windows.Automation.AutomationElement]::ControlTypeProperty,
+                    $ControlType
+                )
+                $condition = New-Object System.Windows.Automation.AndCondition($condition, $typeCondition)
+            }
+
+            try {
+                $element = [System.Windows.Automation.AutomationElement]::RootElement.FindFirst(
+                    [System.Windows.Automation.TreeScope]::Descendants,
+                    $condition
+                )
+                if ($element) { return $element }
+            }
+            catch {
+                # A renderer can disappear while Chromium rebuilds its UIA tree.
+            }
+        }
+    }
+
+    return $null
+}
+
 function Invoke-UIElement {
     param([System.Windows.Automation.AutomationElement]$Element)
 
@@ -355,6 +410,9 @@ try {
         if (-not $developer) {
             $developer = Find-NamedElement -Root $root -Names $developerNames
         }
+        if (-not $developer) {
+            $developer = Find-NamedElementInBrowserProcesses -ProcessNames $processNames -Names $developerNames
+        }
         if (-not $developer) { Start-Sleep -Milliseconds 500 }
     }
 
@@ -388,6 +446,12 @@ try {
     $loadButton = Find-NamedElement -Root $root -Names $loadNames -ControlType ([System.Windows.Automation.ControlType]::Button)
     if (-not $loadButton) {
         $loadButton = Find-NamedElement -Root $root -Names $loadNames
+    }
+    if (-not $loadButton) {
+        $loadButton = Find-NamedElementInBrowserProcesses -ProcessNames $processNames -Names $loadNames -ControlType ([System.Windows.Automation.ControlType]::Button)
+    }
+    if (-not $loadButton) {
+        $loadButton = Find-NamedElementInBrowserProcesses -ProcessNames $processNames -Names $loadNames
     }
     if (-not $loadButton) {
         throw "На странице $extensionsUrl не найдена кнопка «Загрузить распакованное расширение»."
@@ -496,6 +560,9 @@ try {
     while ((Get-Date) -lt $verifyDeadline -and -not $installed) {
         $root = [System.Windows.Automation.AutomationElement]::FromHandle($window.Handle)
         $card = Find-NamedElement -Root $root -Names @($extensionDisplayName, 'Room Mute & Hide')
+        if (-not $card) {
+            $card = Find-NamedElementInBrowserProcesses -ProcessNames $processNames -Names @($extensionDisplayName, 'Room Mute & Hide')
+        }
         if ($card) { $installed = $true; break }
         Start-Sleep -Milliseconds 500
     }

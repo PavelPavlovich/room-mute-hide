@@ -511,3 +511,13 @@ Inspect the latest workflow YAML and CRX3 builder after the latest commit, valid
 - Observable symptom: recent push-triggered workflow runs failed without any jobs. Re-reading the entire workflow exposed the stray fragment.
 - Correction: restore the workflow from the last verified valid revision, then add only the uninstall-log regression check at the known installer setup boundary. Keep the corrected check simple and inspect the complete file through its final line.
 - Prevention rule: for workflow repair, start from a known-good full file when scripted edits have damaged structure; do not patch around malformed YAML fragments piecemeal.
+
+
+### INSTALLER-044 — search Chromium renderer accessibility elements outside the top-level window subtree
+
+- User's latest runtime log confirms that the PowerShell helper now starts, validates the selected payload, opens Yandex Browser, and navigates to `browser://extensions/`, but fails after 25 seconds because the developer-mode control is not found.
+- The current implementation searched only descendants of the selected top-level browser HWND. Chromium-based browsers can expose web-page accessibility controls under renderer-process UIA elements that are not descendants of that one HWND. The prior implementation therefore had an incomplete search scope; the log does not prove that the control itself is absent.
+- Correction: add a second UI Automation search against the desktop root, constrained to processes with the selected browser executable name (including Chromium renderer processes). Use this fallback for the developer-mode control, Load unpacked button, and final extension-card verification. Retain the original HWND-scoped search as the first, narrower attempt.
+- Observable symptom addressed: page controls present in Chromium renderer accessibility providers but omitted from the top-level browser HWND subtree.
+- Verification status: source change prepared; Windows PowerShell 5.1 execution, Inno Setup compilation, artifact generation, and actual Yandex Browser runtime are pending. CI self-test alone cannot prove the desktop UIA fallback discovers Yandex's live page controls.
+- Prevention rule: when automating Chromium web content through UI Automation, do not assume all renderer controls are descendants of the top-level browser HWND; include a process-scoped desktop-tree fallback and verify the element's owning browser process.
