@@ -363,3 +363,12 @@ Inspect the latest workflow YAML and CRX3 builder after the latest commit, valid
 - Commits: helper diagnostics `e9058aeb3bcc32dc2d54d935b8af87e2e75c3f95`; Inno log-path message `dc8ddff957bac054bdc982d8c1bcd6e9ae2751be`.
 - Verification status: source edits committed and must be re-fetched/reviewed; Windows PowerShell runtime, Inno compilation, CI artifact upload, and actual Yandex Browser launch remain unverified. Do not call this installer fixed or ready until a fresh successful workflow and a Windows runtime test.
 - Prevention rule: all fallible helper initialization must be inside an error boundary, and every installer failure must leave a persistent log with the last completed phase. A parser pass alone does not validate PowerShell runtime initialization.
+
+
+### INSTALLER-030 — normalize the helper-log path in the Inno error message
+
+- Follow-up source review found that the newly added Inno Setup diagnostic message contained a doubled path separator before `InstallExtension.log`.
+- Normalized the path to the standard single Windows separator. This is a presentation/path correctness follow-up to INSTALLER-029; the original entry remains unchanged.
+- Fix commit: `de5b477de86ef240458c90047137cfc56615704d`.
+- Verification: source re-fetch and exact-string review only. Inno compilation and Windows runtime access to the log remain pending.
+- Prevention rule: inspect the final emitted Inno string, not only the JavaScript replacement literal, before triggering a build.
