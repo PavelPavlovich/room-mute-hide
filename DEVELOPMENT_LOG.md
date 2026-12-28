@@ -573,3 +573,12 @@ Inspect the latest workflow YAML and CRX3 builder after the latest commit, valid
 - Observable symptom addressed: the previous immediate error listing all browser PIDs is removed; an open browser is reused, while a closed browser is started normally.
 - Verification status: source-level regression assertions and the next Windows PowerShell 5.1/installer CI run must pass. CI does not emulate an interactive Yandex session; the actual existing-window/new-tab behavior and subsequent Yandex UI Automation still require runtime confirmation.
 - Prevention rule: an already-running browser is a supported state. Never require users to close it merely to run an installer; forward the requested internal URL to the existing browser process and reserve startup-only flags for the closed-browser launch path.
+
+
+### INSTALLER-050 — correct the CI assertion for the running-browser branch
+
+- Review of the INSTALLER-049 CI update found that the marker "$browserAlreadyRunning" was placed in a PowerShell double-quoted string. PowerShell would interpolate it as a variable in the workflow script rather than search for the literal source token, making that particular assertion ineffective.
+- Correction: quote the source marker as a single-quoted literal and add a separate regression assertion that the helper does not pass the obsolete '--new-window' argument.
+- Observable symptom: no user runtime failure; this was a CI-test quality defect introduced while adding INSTALLER-049 coverage.
+- Verification status: workflow source corrected; the next Actions run must confirm the assertion and full Windows installer job pass.
+- Prevention rule: when CI searches source text for PowerShell variables or switches, use single-quoted literals and include a negative assertion for behavior explicitly removed.
