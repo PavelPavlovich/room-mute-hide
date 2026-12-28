@@ -34,6 +34,7 @@ Source: "..\..\installer-payload\vivaldi\*"; DestDir: "{app}\browsers\vivaldi"; 
 Source: "..\..\installer-payload\yandex\*"; DestDir: "{app}\browsers\yandex"; Flags: ignoreversion recursesubdirs createallsubdirs; Check: IsBrowserSelected('yandex')
 
 Source: "..\..\installer-payload\firefox\room-mute-hide-firefox.xpi"; DestDir: "{app}\browsers\firefox"; Flags: ignoreversion; Check: IsBrowserSelected('firefox')
+Source: "InstallExtension.ps1"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\\..\\installer-payload\\firefox\\firefox-signed.marker"; DestDir: "{app}\\browsers\\firefox"; Flags: ignoreversion skipifsourcedoesntexist; Check: IsBrowserSelected('firefox')
 [Code]
 var
@@ -202,53 +203,34 @@ var
   ErrorCode: Integer;
   PageUrl: String;
   LaunchParams: String;
-  ActionText: String;
+  PowerShellParams: String;
+  HelperPath: String;
 begin
   if CurStep = ssPostInstall then begin
-    PageUrl := 'chrome://extensions';
-    if SelectedBrowser = 'edge' then PageUrl := 'edge://extensions';
-    if SelectedBrowser = 'brave' then PageUrl := 'brave://extensions';
-    if SelectedBrowser = 'opera' then PageUrl := 'opera://extensions';
-    if SelectedBrowser = 'vivaldi' then PageUrl := 'vivaldi://extensions';
-    if SelectedBrowser = 'yandex' then PageUrl := 'browser://extensions';
-    if SelectedBrowser = 'firefox' then PageUrl := 'about:addons';
-
-    // Chromium browsers receive an explicit new-window switch; Firefox uses -new-tab.
-    if SelectedBrowser = 'firefox' then
-      LaunchParams := '-new-tab "' + PageUrl + '"'
-    else
-      LaunchParams := '--new-window "' + PageUrl + '"';
-
-    if not ShellExec('', SelectedBrowserExe, LaunchParams, '', SW_SHOWNORMAL, ewNoWait, ErrorCode) then
-      MsgBox('Не удалось запустить выбранный браузер. Код ошибки: ' + IntToStr(ErrorCode) + #13#10 + 'Откройте страницу расширений вручную: ' + PageUrl, mbError, MB_OK);
-
-    if ExistingInstall then
-      ActionText := 'Файлы расширения обновлены.'
-    else
-      ActionText := 'Файлы расширения подготовлены.';
-
     if SelectedBrowser = 'firefox' then begin
+      PageUrl := 'about:addons';
+      LaunchParams := '-new-tab "' + PageUrl + '"';
+      if not ShellExec('', SelectedBrowserExe, LaunchParams, '', SW_SHOWNORMAL, ewNoWait, ErrorCode) then
+        MsgBox('Не удалось запустить Firefox. Код ошибки: ' + IntToStr(ErrorCode), mbError, MB_OK);
       if FileExists(ExpandConstant('{app}\browsers\firefox\firefox-signed.marker')) then
-        MsgBox(ActionText + #13#10 + #13#10 +
-          'Пакет Firefox подписан Mozilla и подходит для обычной постоянной установки.' + #13#10 +
-          'В открытом Firefox выберите «Установить дополнение из файла…», укажите:' + #13#10 +
+        MsgBox('Пакет Firefox подписан Mozilla. В Firefox откройте меню дополнений, выберите «Установить дополнение из файла…», укажите:' + #13#10 +
           ExpandConstant('{app}\browsers\firefox\room-mute-hide-firefox.xpi') + #13#10 +
-          'и подтвердите добавление дополнения.',
+          'и подтвердите установку. Автоматический выбор XPI в Firefox пока не реализован.',
           mbInformation, MB_OK)
       else
-        MsgBox(ActionText + #13#10 + #13#10 +
-          'Пакет Firefox пока не подписан Mozilla.' + #13#10 +
-          'Обычная постоянная установка недоступна. Этот XPI можно использовать только для временной загрузки через about:debugging.' + #13#10 +
-          'Чтобы получить постоянную установку, настройте секреты AMO_JWT_ISSUER и AMO_JWT_SECRET в GitHub Actions и пересоберите установщик.',
+        MsgBox('Пакет Firefox не подписан Mozilla, поэтому обычная постоянная установка недоступна. Сейчас доступна только временная загрузка через about:debugging.' + #13#10 +
+          'Для постоянной установки настройте AMO_JWT_ISSUER и AMO_JWT_SECRET в GitHub Actions и пересоберите установщик.',
           mbInformation, MB_OK);
     end else begin
-      MsgBox(ActionText + #13#10 + #13#10 +
-        'Открыта страница расширений выбранного браузера.' + #13#10 +
-        'Включите «Режим разработчика» и нажмите «Загрузить распакованное расширение» (Load unpacked).' + #13#10 +
-        'В окне выбора папки укажите:' + #13#10 +
-        ExpandConstant('{app}\browsers\' + SelectedBrowser) + #13#10 + #13#10 +
-        'Установщик больше не открывает рядом отдельное окно Проводника.',
-        mbInformation, MB_OK);
+      HelperPath := ExpandConstant('{app}\InstallExtension.ps1');
+      PowerShellParams := '-NoProfile -ExecutionPolicy Bypass -STA -File "' + HelperPath + '"' +
+        ' -Browser "' + SelectedBrowser + '"' +
+        ' -BrowserExe "' + SelectedBrowserExe + '"' +
+        ' -ExtensionPath "' + ExpandConstant('{app}\browsers\' + SelectedBrowser) + '"';
+      if not ShellExec('', 'powershell.exe', PowerShellParams, ExpandConstant('{app}'), SW_SHOWNORMAL, ewWaitUntilTerminated, ErrorCode) then
+        MsgBox('Не удалось запустить помощник автоматической установки. Код ошибки: ' + IntToStr(ErrorCode), mbError, MB_OK)
+      else if ErrorCode <> 0 then
+        MsgBox('Помощник автоматической установки завершился с ошибкой. Проверьте сообщение помощника и страницу расширений браузера.', mbWarning, MB_OK);
     end;
   end;
 end;
