@@ -352,3 +352,14 @@ Inspect the latest workflow YAML and CRX3 builder after the latest commit, valid
 - Removed the success/instruction popup. On success, the browser remains visible on its extensions page; an error popup is retained only when a required step fails.
 - Verified package layout in `scripts/prepare_windows_installer.py`: the Yandex ZIP is extracted into `installer-payload/yandex`, and Inno Setup copies that directory to `{app}\browsers\yandex`; the helper receives that same destination and checks for `manifest.json`. The Yandex payload also contains the CRX3 file, but the unpacked-folder path is the directory root containing `manifest.json`.
 - Verification boundary: this is a source-level correction. Windows PowerShell parser validation, Inno compilation, artifact upload, and an actual Yandex Browser run are still separate required checks. Do not claim that the UI automation works until the user tests the rebuilt EXE on Windows.
+
+
+### INSTALLER-029 — capture failures during helper startup before browser launch
+
+- User tested the Windows installer and reported that only Inno Setup's generic error dialog appeared; no browser window opened and the helper's detailed error dialog was not visible.
+- Review of `installer/windows/InstallExtension.ps1` found that assembly loading (`UIAutomationClient`, `UIAutomationTypes`, `System.Windows.Forms`) and compilation of the native window helper ran before the main `try/catch`. A failure in this initialization path could terminate PowerShell before the helper's own error dialog, leaving Inno Setup to show only the generic nonzero-exit message. This is a confirmed error-handling gap; the exact runtime exception remains unknown.
+- Corrected the helper to initialize logging first, wrap assembly/native-helper initialization in its own error handler, and write timestamped startup, browser-launch, UI-stage, exception, and stack-trace records to `{app}\\InstallExtension.log`. Startup failures now attempt to show a dedicated message including the log path. The Inno Setup generic error now also points to that log.
+- Files changed: `installer/windows/InstallExtension.ps1`, `installer/windows/RoomMuteHide.iss`.
+- Commits: helper diagnostics `e9058aeb3bcc32dc2d54d935b8af87e2e75c3f95`; Inno log-path message `dc8ddff957bac054bdc982d8c1bcd6e9ae2751be`.
+- Verification status: source edits committed and must be re-fetched/reviewed; Windows PowerShell runtime, Inno compilation, CI artifact upload, and actual Yandex Browser launch remain unverified. Do not call this installer fixed or ready until a fresh successful workflow and a Windows runtime test.
+- Prevention rule: all fallible helper initialization must be inside an error boundary, and every installer failure must leave a persistent log with the last completed phase. A parser pass alone does not validate PowerShell runtime initialization.
