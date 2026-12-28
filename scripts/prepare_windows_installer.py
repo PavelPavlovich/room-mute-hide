@@ -37,15 +37,12 @@ def main():
     signed_firefox = DIST / "room-mute-hide-firefox-signed.xpi"
     if signed_firefox.is_file():
         shutil.copy2(signed_firefox, firefox_dir / "room-mute-hide-firefox.xpi")
-        (firefox_dir / "firefox-signing-status.txt").write_text(
-            "SIGNED_BY_MOZILLA\\n", encoding="utf-8"
+        (firefox_dir / "firefox-signed.marker").write_text(
+            "Mozilla signed via AMO\\n", encoding="utf-8"
         )
         print("Prepared Mozilla-signed Firefox XPI for normal persistent installation")
     else:
         shutil.copy2(firefox_archive, firefox_dir / "room-mute-hide-firefox.xpi")
-        (firefox_dir / "firefox-signing-status.txt").write_text(
-            "UNSIGNED\\n", encoding="utf-8"
-        )
         print("Prepared unsigned Firefox XPI; permanent installation requires AMO signing credentials")
 
     yandex_crx = DIST / "room-mute-hide-yandex.crx"
