@@ -29,6 +29,7 @@ button,.button{display:inline-flex;align-items:center;justify-content:center;mar
 <a id="download" class="button" href="#" target="_blank" rel="noopener" hidden>Скачать и начать установку</a>
 <button id="open" class="button secondary" type="button" hidden>Открыть страницу расширений</button>
 <p id="note" class="muted"></p>
+<p id="folder-note" class="muted" hidden></p>
 </div>
 <section id="steps" class="panel" hidden>
 <h2>Завершите установку</h2>
@@ -61,6 +62,7 @@ fetch(API,{headers:{"Accept":"application/vnd.github+json"},cache:"no-store"})
  $("download").hidden=false;
  $("download").addEventListener("click",()=>{$("steps").hidden=false;$("open").hidden=false;});
  $("note").textContent=TARGET==="firefox"?"XPI не подписан Mozilla; постоянная установка пока недоступна.":"ZIP нужно распаковать перед загрузкой через страницу расширений.";
+ if(TARGET!=="firefox"){$("folder-note").hidden=false;$("folder-note").textContent="При выборе «Загрузить распакованное расширение» укажите именно ту папку, куда вы распаковали ZIP. В ней должен находиться manifest.json. Путь зависит от выбранного вами места распаковки; не выбирайте архив ZIP или вложенную папку с исходниками.";}
  $("firefox-note").hidden=TARGET!=="firefox";
 })
 .catch(error=>{
