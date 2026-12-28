@@ -140,8 +140,11 @@ jobs:
           }
           $payload = "installer-payload/yandex/manifest.json"
           if (-not (Test-Path $payload)) { throw "Prepared Yandex unpacked extension folder is missing manifest.json." }
-          foreach ($marker in @("browser://extensions/", "--force-renderer-accessibility=complete", "--enable-features=UiaProvider", "$browserAlreadyRunning", "Браузер уже работает", "Браузер не запущен", "Переход подтверждён адресной строкой", "Загрузить распакованное расширение", "Find-FolderPicker", "ExtensionPath")) {
+          foreach ($marker in @("browser://extensions/", "--force-renderer-accessibility=complete", "--enable-features=UiaProvider", '$browserAlreadyRunning', "Браузер уже работает", "Браузер не запущен", "Переход подтверждён адресной строкой", "Загрузить распакованное расширение", "Find-FolderPicker", "ExtensionPath")) {
             if (-not $helper.Contains($marker)) { throw "Yandex unpacked install flow is missing marker: $marker" }
+          }
+          if ($helper.Contains("'--new-window'")) {
+            throw "Installer must reuse the existing browser window instead of forcing a new window."
           }
           foreach ($obsolete in @("browser://tune", "room-mute-hide-yandex.crx", "Перетащите файл")) {
             if ($helper.Contains($obsolete)) { throw "Obsolete Yandex CRX drag-and-drop flow remains: $obsolete" }
