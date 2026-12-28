@@ -67,3 +67,13 @@ This is the durable record of known bad builds, the cause found, and the commit 
 - A source review found that the rewritten release-version step would write the literal characters `\\n` to `GITHUB_OUTPUT` instead of ending the output variable with a newline.
 - Status: **fixed before any release was attempted**. The affected workflow revision must not be used for tag-based release publishing.
 - Correction: commit [e64c033](https://github.com/PavelPavlovich/room-mute-hide/commit/e64c033887eaf78ff6eb78b7a71c6950654bcbf2) restores the single newline escape. This is a workflow configuration defect, not an extension-package defect.
+
+
+### F-006 — Windows setup and browser packages are not native browser installers
+
+- A user review confirmed that the Windows EXE only copies an unpacked extension folder and asks the user to finish installation manually. The per-browser Chromium ZIP files are also not CRX packages; the Firefox XPI is unsigned.
+- Affected artifacts: workflow run [#80](https://github.com/PavelPavlovich/room-mute-hide/actions/runs/52208591637), Windows installer artifact [18015116950](https://github.com/PavelPavlovich/room-mute-hide/actions/runs/52208591637/artifacts/18015116950), and its matching browser-package artifact [18016135064](https://github.com/PavelPavlovich/room-mute-hide/actions/runs/52208591637/artifacts/18016135064).
+- Status: **DO NOT USE as a finished browser installer**. The EXE may compile and copy files, but it does not install or update the browser extension. The ZIP packages are build/test payloads only.
+- Cause: the pipeline was designed around unpacked-folder loading rather than each browser's supported distribution and signing channel. Calling the EXE an installer overstated what it does.
+- Required correction: generate a stable-key-signed CRX3 for supported direct CRX installation (notably Yandex Browser), use official extension-store distribution where browser policy requires it (Chrome/Edge and other store-based channels), and obtain a Mozilla-signed XPI for permanent Firefox installation. Preserve signing keys outside the public repository and use them only through protected CI secrets. The Windows bootstrapper must launch the correct browser-specific install flow, not copy an extension directory and call that installation.
+- Verification limit: a valid package build alone cannot prove store approval, browser acceptance, or installation. Each target must be tested separately.
