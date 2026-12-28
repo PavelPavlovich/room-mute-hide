@@ -4,25 +4,21 @@
 
 The extension changes only what you see and hear in your browser. It does not affect other people in the room and is not affiliated with Whereby.
 
-## Download
+## Install
 
-**[Get the latest browser packages](https://github.com/PavelPavlovich/room-mute-hide/releases/latest)**
+Choose the installer for your browser. Download the HTML file, then open it (double-click). It downloads only the matching browser package and guides you through the remaining browser-approved steps.
 
-Choose only the package for your browser:
-
-| Browser | Package |
+| Browser | Installer |
 |---|---|
-| Chrome | `room-mute-hide-chrome.zip` |
-| Edge | `room-mute-hide-edge.zip` |
-| Brave | `room-mute-hide-brave.zip` |
-| Opera | `room-mute-hide-opera.zip` |
-| Vivaldi | `room-mute-hide-vivaldi.zip` |
-| Yandex Browser | `room-mute-hide-yandex.zip` |
-| Firefox | `room-mute-hide-firefox.xpi` |
+| Chrome | [Install for Chrome](https://github.com/PavelPavlovich/room-mute-hide/releases/latest/download/Install-Room-Mute-Hide-Chrome.html) |
+| Edge | [Install for Edge](https://github.com/PavelPavlovich/room-mute-hide/releases/latest/download/Install-Room-Mute-Hide-Edge.html) |
+| Brave | [Install for Brave](https://github.com/PavelPavlovich/room-mute-hide/releases/latest/download/Install-Room-Mute-Hide-Brave.html) |
+| Opera | [Install for Opera](https://github.com/PavelPavlovich/room-mute-hide/releases/latest/download/Install-Room-Mute-Hide-Opera.html) |
+| Vivaldi | [Install for Vivaldi](https://github.com/PavelPavlovich/room-mute-hide/releases/latest/download/Install-Room-Mute-Hide-Vivaldi.html) |
+| Яндекс Браузер | [Установить для Яндекс Браузера](https://github.com/PavelPavlovich/room-mute-hide/releases/latest/download/Install-Room-Mute-Hide-Yandex.html) |
+| Firefox | [Install for Firefox](https://github.com/PavelPavlovich/room-mute-hide/releases/latest/download/Install-Room-Mute-Hide-Firefox.html) |
 
-You can also download the optional **universal installer** from the release. It detects your browser and points you to the matching package; it does not install extensions automatically.
-
-**No release yet?** Preview builds are available under [GitHub Actions](https://github.com/PavelPavlovich/room-mute-hide/actions/workflows/build-extension.yml).
+**Important:** Chromium browsers require extracting the ZIP and loading the unpacked extension from their extensions page. Firefox currently receives an unsigned XPI; it can be loaded temporarily for testing, but permanent installation requires Mozilla signing. Browser security does not allow an HTML file to silently install an extension.
 
 ## What it does
 
@@ -35,20 +31,20 @@ You can also download the optional **universal installer** from the release. It 
 
 ## Updates
 
-The extension checks GitHub Releases once per day. If a newer version is published, it notifies you and offers a direct download for the browser where the extension is installed. Browser security restrictions mean the extension cannot silently replace its own files; install the downloaded package through the browser's extension manager. After the update, it offers to reload open Whereby tabs.
+The extension checks GitHub Releases once per day. If a newer version is published, it notifies you and offers the matching browser package. Browser security restrictions mean the extension cannot silently replace its own files. After the browser installs an update, Room Mute & Hide offers to reload open Whereby tabs so the new version takes effect.
 
-## Installation
+## Documentation
 
 - [Installation guide — English](docs/INSTALL.md)
 - [Инструкция по установке — русский](docs/INSTALL.ru.md)
+- [Browser support and limitations](docs/BROWSER_SUPPORT.md)
+- [Building and publishing](docs/BUILDING.md)
 
 ## Browser support
 
-Packages are generated for the browsers listed above. Chromium packages currently share the same runtime code; separate archives are provided for convenience. Firefox's CI-generated XPI is unsigned and needs Mozilla signing for normal permanent installation.
+Separate packages and standalone guided installers are generated for Chrome, Edge, Brave, Opera, Vivaldi, Yandex Browser and Firefox. Chromium packages currently share the same runtime code; separate archives are provided for convenience. Firefox's CI-generated XPI is unsigned and needs Mozilla signing for normal permanent installation.
 
 Safari is not included in the current build.
-
-See [browser support and limitations](docs/BROWSER_SUPPORT.md).
 
 ## Development
 
