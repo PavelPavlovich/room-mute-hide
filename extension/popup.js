@@ -49,7 +49,7 @@ function render(state) {
     const name = document.createElement('div'); name.className = 'name'; name.textContent = item.name; name.title = item.name;
     const id = document.createElement('div'); id.className = 'id';
     id.textContent = [item.realName !== item.name && item.realName, texts[KIND[item.kind]],
-      (item.mute || item.hide) && texts[WHY[item.why]], item.kind !== 'embed' && `ID ${item.id}`]
+      item.why && texts[WHY[item.why]], item.kind !== 'embed' && `ID ${item.id}`]
       .filter(Boolean).join(' · ');
     id.title = item.id; who.append(name,id); li.append(who);
     if (item.kind !== 'embed') {
