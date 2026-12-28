@@ -2,7 +2,7 @@
 """Create stable-identity CRX3 packages from browser ZIPs.
 
 Requires CRX_PRIVATE_KEY_PEM_B64: base64-encoded PEM RSA private key.
-The same key must be retained for every release or the extension ID changes.
+Keep the same key in protected CI secrets for every release.
 """
 import base64
 import hashlib
@@ -34,13 +34,18 @@ def field_bytes(number: int, value: bytes) -> bytes:
 
 def extension_id(public_key_der: bytes) -> str:
     digest = hashlib.sha256(public_key_der).digest()[:16]
-    return "".join(chr(ord("a") + (byte >> 4)) + chr(ord("a") + (byte & 15)) for byte in digest)
+    return "".join(
+        chr(ord("a") + (byte >> 4)) + chr(ord("a") + (byte & 15))
+        for byte in digest
+    )
 
 
 def main() -> None:
     encoded = os.environ.get("CRX_PRIVATE_KEY_PEM_B64", "")
     if not encoded:
-        raise SystemExit("Missing CRX_PRIVATE_KEY_PEM_B64; refusing to create unsigned or unstable CRX packages.")
+        raise SystemExit(
+            "Missing CRX_PRIVATE_KEY_PEM_B64; refusing to create unsigned or unstable CRX packages."
+        )
     try:
         pem = base64.b64decode(encoded, validate=True)
         private_key = serialization.load_pem_private_key(pem, password=None)
@@ -55,29 +60,38 @@ def main() -> None:
     )
     crx_id = hashlib.sha256(public_der).digest()[:16]
     signed_data = field_bytes(1, crx_id)
-    archive_prefix = b"Cr24" + struct.pack("<I", 3)
-    # Header contains the signed-data length and both proof fields.
-    signed_header = field_bytes(1, signed_data)
-    # The signature input includes the final header length; construct once with a placeholder
-    # because the RSA signature has a fixed length for this key.
-    signature_placeholder = b"\0" * (private_key.key_size // 8)
-    proof_placeholder = field_bytes(1, public_der) + field_bytes(2, signature_placeholder)
+
+    # CRX3 protobuf: signed_header_data is field 10000; RSA proof is field 2.
+    signed_header = field_bytes(10000, signed_data)
+    signature_size = private_key.key_size // 8
+    proof_placeholder = field_bytes(1, public_der) + field_bytes(2, b"\0" * signature_size)
     header_placeholder = signed_header + field_bytes(2, proof_placeholder)
-    signature_input = b"CRX3 SignedData\0" + struct.pack("<I", len(header_placeholder)) + header_placeholder
-    # CRX3 signs the archive bytes as well; build the per-package signature below.
+    header_size = len(header_placeholder)
+    signature_prefix = (
+        b"CRX3 SignedData\0"
+        + struct.pack("<I", header_size)
+        + signed_header
+    )
+
     for target in TARGETS:
         zip_path = DIST / f"room-mute-hide-{target}.zip"
         if not zip_path.is_file():
             raise SystemExit(f"Missing browser ZIP: {zip_path}")
         archive = zip_path.read_bytes()
-        signed_input = signature_prefix + archive
-        signature = private_key.sign(signed_input, padding.PKCS1v15(), hashes.SHA256())
+        signature = private_key.sign(
+            signature_prefix + archive,
+            padding.PKCS1v15(),
+            hashes.SHA256(),
+        )
         proof = field_bytes(1, public_der) + field_bytes(2, signature)
         header = signed_header + field_bytes(2, proof)
-        if len(header) != len(header_placeholder):
+        if len(header) != header_size:
             raise SystemExit("Internal CRX3 header length mismatch.")
+
         output = DIST / f"room-mute-hide-{target}.crx"
-        output.write_bytes(archive_prefix + struct.pack("<I", len(header)) + header + archive)
+        output.write_bytes(
+            b"Cr24" + struct.pack("<I", 3) + struct.pack("<I", len(header)) + header + archive
+        )
         print(f"Signed {output.name}; extension ID {extension_id(public_der)}")
 
 
