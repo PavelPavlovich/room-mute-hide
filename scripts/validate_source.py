@@ -215,8 +215,8 @@ def main() -> int:
         print("The separate Language section is missing its selector.", file=sys.stderr); return 1
     if "pcb-wallpaper" in popup_css or "background-image:var(--pcb" in popup_css:
         print("Popup background must be solid, without PCB wallpaper.", file=sys.stderr); return 1
-    if "--bg:#f1f3f6" not in popup_css or "--bg:#171a20" not in popup_css or "background-image:none!important" not in popup_css:
-        print("Popup must use solid classic light/dark themes.", file=sys.stderr); return 1
+    if "--bg:#f1f3f6" not in popup_css or "--bg:#171a20" not in popup_css or "background-image" in popup_css:
+        print("Popup must use solid classic light/dark themes without any background image.", file=sys.stderr); return 1
     if "--type-md:clamp(16px" not in popup_css or "width:560px" not in popup_css:
         print("Popup typography and width must be increased for readability.", file=sys.stderr); return 1
     if 'id="stop-sign"' not in (ROOT / "assets" / "anti-ryzhiy-on.svg").read_text(encoding="utf-8"):

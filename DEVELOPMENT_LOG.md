@@ -1153,3 +1153,13 @@ Inspect the latest workflow YAML and CRX3 builder after the latest commit, valid
 - Updated source validation to reject active wallpaper references and require the `closeGaps` switch inside General with no separate Settings panel.
 - Verification status: source edits prepared in one atomic commit. CI must pass source validation, browser package generation, Windows PowerShell 5.1 startup, Inno Setup compilation, and artifact uploads. No real-browser visual/runtime test is claimed.
 - Prevention rule: when removing a UI section, move its control without changing the underlying setting key or persistence; theme changes must remove both wallpaper assets from the active cascade and any translucent patterned backgrounds, while leaving approved typography unchanged.
+
+
+### BUILD-UI022-001 — correct the solid-background validator after removing wallpaper CSS
+
+- Assistant-introduced CI failure: run #254 (ID 52264589765), commit `fb8be46c5cc928ce66fe6b127e2a8712880e5c8b`.
+- Observable symptom: source validation stopped at `Popup must use solid classic light/dark themes`; browser package generation and the Windows installer job were skipped. Run #254 has no usable artifacts.
+- Exact cause: the UI-022 CSS correctly removed every popup `background-image` declaration, leaving the theme color as the background. The new validator incorrectly required the literal declaration `background-image:none!important`, which was not needed because no background-image property remained. The check therefore rejected the intended wallpaper-free CSS.
+- Correction: validate the actual requirement directly: retain both neutral theme background variables and reject any `background-image` property in the popup stylesheet.
+- Verification status: validator and this failure record updated together; a new complete CI run is required. No package from run #254 is usable.
+- Prevention rule: test the semantic property being required (absence of background images), not one arbitrary CSS implementation of that property.
