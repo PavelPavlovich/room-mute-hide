@@ -402,33 +402,13 @@ try {
     Focus-BrowserWindow -Window $window
     Start-Sleep -Milliseconds 1200
 
-    # Verify the real address bar before looking for page controls. Preserve and
-    # restore the user's clipboard; a wrong/start page must fail immediately.
-    $clipboardBackup = $null
-    $actualUrl = ''
-    try {
-        $clipboardBackup = [System.Windows.Forms.Clipboard]::GetDataObject()
-        [System.Windows.Forms.SendKeys]::SendWait('^l')
-        Start-Sleep -Milliseconds 100
-        [System.Windows.Forms.SendKeys]::SendWait('^c')
-        Start-Sleep -Milliseconds 200
-        $actualUrl = [System.Windows.Forms.Clipboard]::GetText()
-    }
-    finally {
-        if ($clipboardBackup) {
-            [System.Windows.Forms.Clipboard]::SetDataObject($clipboardBackup, $true)
-        }
-        else {
-            [System.Windows.Forms.Clipboard]::Clear()
-        }
-        [System.Windows.Forms.SendKeys]::SendWait('{ESC}')
-    }
-    $normalizedActualUrl = $actualUrl.Trim().TrimEnd('/')
-    $normalizedExpectedUrl = $extensionsUrl.Trim().TrimEnd('/')
-    if ($normalizedActualUrl -ne $normalizedExpectedUrl) {
-        throw "Браузер не открыл страницу расширений. Ожидался адрес '$extensionsUrl', фактически в адресной строке: '$actualUrl'. Автоматизация остановлена."
-    }
-    Write-InstallLog "Переход подтверждён адресной строкой: $actualUrl"
+    # Navigate in the selected existing browser window without copying or
+    # restoring the address through the shared Windows clipboard.
+    [System.Windows.Forms.SendKeys]::SendWait('^l')
+    [System.Windows.Forms.SendKeys]::SendWait($extensionsUrl)
+    [System.Windows.Forms.SendKeys]::SendWait('{ENTER}')
+    Start-Sleep -Milliseconds 1200
+    Write-InstallLog "Команда перехода на страницу расширений отправлена в выбранное окно: $extensionsUrl"
     $root = [System.Windows.Automation.AutomationElement]::FromHandle($window.Handle)
 
     $developerNames = @(
