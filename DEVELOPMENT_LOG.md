@@ -1006,3 +1006,11 @@ Inspect the latest workflow YAML and CRX3 builder after the latest commit, valid
 - The mismatch would have caused source validation to fail even though the helper instructions were present. It was detected before a CI run; no failed workflow or artifact is being reported.
 - Correction: changed the validator to assert the exact phrase present in the helper and continue rejecting the obsolete popup instruction.
 - Prevention rule: after adding exact-string source assertions, compare them against the final committed source text before triggering CI.
+
+
+### UI-019 cross-browser correction — initialize the settings context menu with the correct API style
+
+- API compatibility review found that Firefox's `browser.contextMenus.removeAll()` is Promise-based, while Chromium's `chrome.contextMenus.removeAll()` uses the callback form on the supported baseline.
+- Correction: select the Promise path when the `browser` namespace is present and retain the callback path for Chromium. Added a regression assertion for both paths.
+- No failed CI run is associated with this correction; it was made before a workflow result was available.
+- Prevention rule: do not pass Chrome-style callbacks to Promise-only WebExtension APIs when the shared bridge selects `browser` before `chrome`.
