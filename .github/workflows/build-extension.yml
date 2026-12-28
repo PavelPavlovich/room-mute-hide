@@ -82,6 +82,7 @@ jobs:
           if not os.environ.get("CRX_PRIVATE_KEY_PEM_B64"):
               key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
               pem = key.private_bytes(serialization.Encoding.PEM, serialization.PrivateFormat.PKCS8, serialization.NoEncryption())
+              os.environ["CRX_PRIVATE_KEY_PEM_B64"] = base64.b64encode(pem).decode("ascii")
               with open(os.environ["GITHUB_ENV"], "a") as env:
                   env.write("CRX_PRIVATE_KEY_PEM_B64=" + base64.b64encode(pem).decode("ascii") + "\n")
               print("Generated temporary CRX3 test key; package identity will not persist across builds.")
