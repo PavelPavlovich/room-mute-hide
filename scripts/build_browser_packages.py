@@ -95,6 +95,15 @@ def build_brand_assets():
     svg = source.read_bytes()
     png = cairosvg.svg2png(bytestring=svg, output_width=128, output_height=128)
     (SOURCE / "icon128.png").write_bytes(png)
+    icons_dir = SOURCE / "icons"
+    icons_dir.mkdir(exist_ok=True)
+    for state in ("on", "off"):
+        variant = ROOT / "assets" / f"anti-ryzhiy-{state}.svg"
+        if not variant.is_file():
+            raise SystemExit(f"Missing {state} state icon: {variant}")
+        for size in (16, 48, 128):
+            rendered = cairosvg.svg2png(url=str(variant), output_width=size, output_height=size)
+            (icons_dir / f"{state}{size}.png").write_bytes(rendered)
     image = Image.open(io.BytesIO(png)).convert("RGBA")
     image.save(OUT / "room-mute-hide.ico", format="ICO", sizes=[(16, 16), (32, 32), (48, 48), (128, 128)])
 
