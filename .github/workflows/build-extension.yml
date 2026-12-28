@@ -153,6 +153,22 @@ jobs:
         run: |
           python scripts/prepare_windows_installer.py
 
+      - name: Validate PowerShell installer helper syntax
+        shell: pwsh
+        run: |
+          $tokens = $null
+          $errors = $null
+          [System.Management.Automation.Language.Parser]::ParseFile(
+            "installer/windows/InstallExtension.ps1",
+            [ref]$tokens,
+            [ref]$errors
+          ) | Out-Null
+          if ($errors.Count -gt 0) {
+            $errors | ForEach-Object { Write-Error $_.Message }
+            exit 1
+          }
+          Write-Host "InstallExtension.ps1 syntax is valid."
+
       - name: Install Inno Setup
         run: choco install innosetup --no-progress -y
 
