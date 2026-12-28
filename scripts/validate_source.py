@@ -174,23 +174,24 @@ def main() -> int:
     for browser in ("Google Chrome","Microsoft Edge","Brave","Opera","Vivaldi","Яндекс Браузер","Mozilla Firefox"):
         if browser not in (ROOT / "docs" / "INSTALL.ru.md").read_text(encoding="utf-8"):
             print(f"Russian browser-specific guide is missing: {browser}", file=sys.stderr); return 1
-    # UI-016: clean, wallpaper-free mobile-style popup surfaces and consistent SVG iconography.
-    if "--pcb-wallpaper" in popup_css or "background-image: var(--pcb-wallpaper)" in popup_css:
-        print("Popup must use clean solid surfaces without PCB wallpaper or repeating background images.", file=sys.stderr); return 1
-    if "background: var(--bg); color: var(--text);" not in popup_css:
-        print("Popup body must use the solid theme background.", file=sys.stderr); return 1
-    if "pcb-light.svg" in popup_css or "pcb-dark.svg" in popup_css:
-        print("Legacy PCB artwork must not be referenced by the active popup stylesheet.", file=sys.stderr); return 1
+    # UI-017: theme-aware PCB wallpaper and saturated, crisp section icons.
+    if '--pcb-wallpaper: url("pcb-light.svg")' not in popup_css or '--pcb-wallpaper: url("pcb-dark.svg")' not in popup_css:
+        print("Light and dark themes must select their matching PCB wallpaper assets.", file=sys.stderr); return 1
+    if "background-image: var(--pcb-wallpaper)" not in popup_css or "background-repeat: repeat" not in popup_css:
+        print("Popup must visibly tile the selected PCB wallpaper.", file=sys.stderr); return 1
+    for asset in ("pcb-light.svg", "pcb-dark.svg"):
+        if not (ROOT / "extension" / asset).is_file():
+            print(f"Missing theme PCB wallpaper asset: {asset}", file=sys.stderr); return 1
     icon_rules = popup_css[popup_css.find(".fold-panel details > summary .tab-icon"):popup_css.find(".fold-panel details > summary::after")]
-    if "stroke-width: 1.9" not in icon_rules or "stroke: currentColor" not in icon_rules or "background: var(--surface-secondary)" not in icon_rules:
-        print("Section icons must share one restrained SVG line style and neutral tile surface.", file=sys.stderr); return 1
-    if "linear-gradient(" in icon_rules or "drop-shadow(" in icon_rules:
-        print("Section icons must not use multicolor gradients or glow.", file=sys.stderr); return 1
-    for theme_token in ("--bg: #f3f5f8", "--surface: #ffffff", "--accent: #2878e5", "--bg: #141a22", "--surface: #1e2732", "--accent: #69a8ff"):
+    if "stroke-width: 2.1" not in icon_rules or "stroke: currentColor" not in icon_rules or "--icon-accent" not in icon_rules:
+        print("Section icons must use crisp, saturated per-section accent colors.", file=sys.stderr); return 1
+    if "drop-shadow(" in icon_rules or "filter:" in icon_rules:
+        print("Section icons must remain crisp without blurred glow.", file=sys.stderr); return 1
+    for theme_token in ("--icon-cyan: #159fc7", "--icon-cyan: #45d7ff", "--icon-amber: #ffc15b", "--icon-coral: #ff7898", "--icon-blue: #83aaff", "--icon-green: #4ce2a1"):
         if theme_token not in popup_css:
-            print(f"Popup light/dark mobile palette is missing: {theme_token}", file=sys.stderr); return 1
-    if manifest["version"] != "1.4.6":
-        print("Manifest version must be advanced for the wallpaper-free mobile-style popup update.", file=sys.stderr); return 1
+            print(f"Popup theme wallpaper or saturated icon palette is missing: {theme_token}", file=sys.stderr); return 1
+    if manifest["version"] != "1.4.7":
+        print("Manifest version must be 1.4.7 for the PCB wallpaper and saturated icon update.", file=sys.stderr); return 1
     # INSTALLER-059: use the actual Inno Setup destination, with Desktop as the new-install default.
     helper = (ROOT / "installer" / "windows" / "InstallExtension.ps1").read_text(encoding="utf-8-sig")
     iss = (ROOT / "installer" / "windows" / "RoomMuteHide.iss").read_text(encoding="utf-8")
@@ -198,6 +199,8 @@ def main() -> int:
         print("Installer helper must use the exact destination passed by Inno Setup.", file=sys.stderr); return 1
     if "Файлы находятся в выбранной папке установки:" not in helper:
         print("Installer wizard must display its actual selected extension path.", file=sys.stderr); return 1
+    if "Проверьте версию и включение" not in helper or "$PackageVersion" not in helper or "-PackageVersion" not in iss:
+        print("Installer wizard must verify the exact version passed by Inno Setup.", file=sys.stderr); return 1
     if "DesktopDirectory" in helper or "Remove-Item -LiteralPath $targetPath" in helper or "Copy-Item -Destination $targetPath" in helper:
         print("Installer helper must not force Desktop, delete, or duplicate the selected destination.", file=sys.stderr); return 1
     if "DefaultDirName={userdesktop}\\Room Mute & Hide" not in iss:

@@ -228,7 +228,7 @@ begin
     ExtensionFolder := ExpandConstant('{app}\browsers\' + SelectedBrowser);
     CommandLine := '/D /S /C ""powershell.exe" -NoLogo -NoProfile -ExecutionPolicy Bypass -STA -File "' +
       HelperPath + '" -Browser "' + SelectedBrowser + '" -BrowserExe "' + SelectedBrowserExe +
-      '" -ExtensionPath "' + ExtensionFolder + '" >> "' + LogPath + '" 2>&1"';
+      '" -ExtensionPath "' + ExtensionFolder + '" -PackageVersion "' + '{#AppVersion}' + '" >> "' + LogPath + '" 2>&1"';
     SaveStringToFile(LogPath,
       '[' + GetDateTimeString('yyyy-mm-dd hh:nn:ss', '-', ':') + '] INSTALLER: запуск пошагового мастера PowerShell' + #13#10, True);
     if not ShellExec('', CmdPath, CommandLine, ExpandConstant('{app}'), SW_SHOWNORMAL, ewWaitUntilTerminated, ErrorCode) then begin

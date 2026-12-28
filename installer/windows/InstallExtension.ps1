@@ -1,7 +1,8 @@
-﻿param(
+﻿﻿param(
  [Parameter(Mandatory=$true)][ValidateSet('chrome','edge','brave','opera','vivaldi','yandex','firefox')][string]$Browser,
  [Parameter(Mandatory=$true)][string]$BrowserExe,
  [Parameter(Mandatory=$true)][string]$ExtensionPath,
+ [string]$PackageVersion='unknown',
  [switch]$SelfTest
 )
 $ErrorActionPreference='Stop'
@@ -57,8 +58,8 @@ try {
   $steps.Add(@{Title='Откройте браузер';Body=('Если выбранный браузер закрыт, запустите его обычным способом. Если он уже открыт, оставьте его открытым.'+$nl+$nl+'Затем нажмите «Выполнил». Мастер попробует открыть страницу расширений в новой вкладке уже работающего окна. Если не получилось, скопируйте адрес кнопкой ниже, вставьте его в адресную строку и нажмите Enter.')})
  $steps.Add(@{Title='Откройте страницу расширений';Body=("Адрес страницы для этого браузера:"+$nl+$info.Url+$nl+$nl+'Нажмите «Скопировать адрес», затем в браузере нажмите Ctrl+L, вставьте адрес клавишами Ctrl+V и нажмите Enter.')})
   $steps.Add(@{Title='Включите режим разработчика';Body='Найдите переключатель «Режим разработчика» / Developer mode и включите его.'})
-  $steps.Add(@{Title='Загрузите распакованное расширение';Body=("Нажмите «Загрузить распакованное» / «Load unpacked» и выберите папку:"+$nl+$targetPath+$nl+$nl+'Выберите папку, внутри которой находится manifest.json.')})
-  $steps.Add(@{Title='Проверьте установку';Body='Убедитесь, что карточка Room Mute & Hide появилась на странице расширений и расширение включено. Если появилась ошибка, сохраните её текст для диагностики.'})
+  $steps.Add(@{Title='Обновите или загрузите расширение';Body=("Если карточка Room Mute & Hide уже есть и она использует эту же папку, нажмите на ней кнопку перезагрузки (значок круглой стрелки)."+$nl+$nl+"Если старая карточка загружена из другой папки, удалите старую копию, затем нажмите «Загрузить распакованное» / «Load unpacked» и выберите эту папку:"+$nl+$targetPath+$nl+$nl+"Внутри папки должен находиться manifest.json. Не оставляйте одновременно старую и новую копии. После обновления откройте popup и проверьте версию: "+$PackageVersion)})
+  $steps.Add(@{Title='Проверьте версию и включение';Body=("Убедитесь, что Room Mute & Hide включено. Откройте popup расширения: в строке под названием должна отображаться версия "+$PackageVersion+". Если указана другая версия, браузер всё ещё загружает другую папку. Сверьте путь и перезагрузите правильную карточку. Если появилась ошибка, сохраните её текст для диагностики.")})
   $steps.Add(@{Title='Обновите страницу Whereby';Body='Обязательно вернитесь на вкладку с открытой комнатой Whereby и обновите страницу клавишей Ctrl+R или кнопкой обновления браузера. Только после этого АнтиРыжий начнёт работать в текущей комнате.'})
  }
  $form=New-Object System.Windows.Forms.Form
@@ -83,7 +84,7 @@ try {
  $sideTitle.Font=New-Object Drawing.Font('Segoe UI',8,[Drawing.FontStyle]::Bold)
  $sideTitle.Location=New-Object Drawing.Point(27,178);$sideTitle.Size=New-Object Drawing.Size(175,22);$sidebar.Controls.Add($sideTitle)
  $sideSteps=New-Object Windows.Forms.Label
- $sideSteps.Text=('01   Подготовка файлов'+[Environment]::NewLine+[Environment]::NewLine+'02   Страница расширений'+[Environment]::NewLine+[Environment]::NewLine+'03   Режим разработчика'+[Environment]::NewLine+[Environment]::NewLine+'04   Загрузка расширения'+[Environment]::NewLine+[Environment]::NewLine+'05   Проверка'+[Environment]::NewLine+[Environment]::NewLine+'06   Обновление Whereby')
+ $sideSteps.Text=('01   Подготовка файлов'+[Environment]::NewLine+[Environment]::NewLine+'02   Запуск браузера'+[Environment]::NewLine+[Environment]::NewLine+'03   Страница расширений'+[Environment]::NewLine+[Environment]::NewLine+'04   Режим разработчика'+[Environment]::NewLine+[Environment]::NewLine+'05   Обновление / загрузка'+[Environment]::NewLine+[Environment]::NewLine+'06   Проверка версии'+[Environment]::NewLine+[Environment]::NewLine+'07   Обновление Whereby')
  $sideSteps.ForeColor=[Drawing.Color]::FromArgb(245,245,247);$sideSteps.Font=New-Object Drawing.Font('Segoe UI',9)
  $sideSteps.Location=New-Object Drawing.Point(27,216);$sideSteps.Size=New-Object Drawing.Size(178,240);$sidebar.Controls.Add($sideSteps)
  $sideNote=New-Object Windows.Forms.Label

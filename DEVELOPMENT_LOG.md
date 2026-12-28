@@ -914,3 +914,22 @@ Inspect the latest workflow YAML and CRX3 builder after the latest commit, valid
 - Files changed: `extension/popup.css`, `extension/manifest.json`, `scripts/validate_source.py`, and this log.
 - Verification status: source changes committed. CI must validate source and JavaScript syntax, build browser packages, run Windows PowerShell 5.1 helper checks, compile the Windows installer, and upload artifacts. No real-browser popup screenshot or interaction test has yet been performed.
 - Prevention rule: keep the extension popup wallpaper-free in both explicit and automatic theme modes; keep light/dark surfaces coordinated and section iconography consistent. Do not remove historical assets solely because they are no longer active; validator assertions must test the intended active styling rather than stale visual history.
+
+
+### UI-017 — restore the requested theme-aware PCB wallpaper and vivid OLED-style icons
+
+- User's latest visual request supersedes UI-016: the popup background must resemble a Telegram-style desktop wallpaper built from a circuit board with many small traces, chips, pads, and components; light and dark themes must switch to matching artwork. Section icons must be brighter and more saturated, with a crisp OLED-screen impression.
+- Root cause of the wrong 1.4.6 appearance: UI-016 implemented a wallpaper-free interface and added CI assertions that explicitly rejected any PCB wallpaper, despite the user's later request to restore and expand that visual direction.
+- Correction: re-enable the light/dark PCB assets as a repeating popup background; increase their density with a micro-component/circuit-board pattern; retain translucent theme-matched section surfaces for readability; assign saturated per-section icon colors for both themes, using crisp strokes and no blurred glow. Bump the extension version to 1.4.7.
+- Files changed: extension/popup.css, extension/pcb-light.svg, extension/pcb-dark.svg, extension/manifest.json, scripts/validate_source.py, and this log.
+- Verification status: source validation, SVG/package inclusion, browser-package generation, Windows PowerShell 5.1 helper test, Inno Setup compilation, and artifact upload must pass in CI. A real browser popup screenshot and theme-toggle rendering still require user-side runtime confirmation.
+- Prevention rule: the latest explicit user request wins over older design-log entries. Do not retain validator rules that prohibit a feature the user subsequently requested; validate the active light/dark assets and the requested visual behavior instead.
+
+
+### INSTALLER-060 — make updates distinguish the loaded folder and the package version
+
+- User reported that the browser still displayed extension version 1.4.4 after receiving a package described as 1.4.6. Source inspection confirmed that the popup reads the actual loaded version from runtime.getManifest(), while the installer wizard only instructed users to load the unpacked folder again and did not distinguish reloading an existing card from replacing a card loaded from a different folder.
+- Correction: pass the actual Inno Setup AppVersion into the PowerShell helper as -PackageVersion; make the wizard explain that an existing card loaded from the same folder must be reloaded, while a card loaded from another folder must be replaced with the newly prepared folder; explicitly ask the user to verify the version shown in the popup. Update the wizard's sidebar to show all seven Chromium installation/update stages.
+- Files changed: installer/windows/RoomMuteHide.iss, installer/windows/InstallExtension.ps1, .github/workflows/build-extension.yml, scripts/validate_source.py, and this log.
+- Verification status: CI must confirm the Inno-to-PowerShell version handoff, Windows PowerShell 5.1 startup, helper source assertions, Inno compilation, and artifact upload. This does not claim that a real browser installation was performed.
+- Prevention rule: never call a wizard completion or successful CI package upload proof that the browser has loaded the new extension. The wizard must show the exact package version and explain the loaded-folder reload/replacement distinction; the popup's runtime manifest version remains the source of truth.
