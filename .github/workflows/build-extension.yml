@@ -137,11 +137,11 @@ jobs:
         shell: pwsh
         run: |
           $helper = Get-Content "installer/windows/InstallExtension.ps1" -Raw
-          foreach ($marker in @('Get-Process -Name $names', '--new-tab', '-new-tab', 'MainWindowHandle', 'SmoothingMode', 'FillEllipse', 'Открыть вкладку расширений', 'не будет запускать новое окно браузера')) {
+          foreach ($marker in @('Get-Process -Name $names', 'MainWindowHandle', 'ArgumentList @($info.Url)', 'Clipboard]::SetText', 'Скопировать адрес', 'SmoothingMode', 'FillEllipse', 'Открыть страницу', 'не будет запускать новое окно браузера')) {
             if (-not $helper.Contains($marker)) { throw "Installer navigation/design regression check failed: $marker" }
           }
-          if ($helper.Contains('Start-Process -FilePath $BrowserExe -ArgumentList $arguments')) {
-            throw "Unconditional browser launch is forbidden."
+          if ($helper.Contains('Start-Process -FilePath $BrowserExe -ArgumentList $arguments') -or $helper.Contains('--new-tab')) {
+            throw "Unconditional or second-window-prone browser launch is forbidden."
           }
           Write-Host "Existing-window-only browser navigation and GDI+ vector wizard checks passed."
 
@@ -151,10 +151,10 @@ jobs:
           $helper = Get-Content "installer/windows/InstallExtension.ps1" -Raw
           $guide = Get-Content "installer/browser-installer-template.html" -Raw
           $background = Get-Content "extension/background.js" -Raw
-          foreach ($marker in @("Обновите страницу Whereby", "АнтиРыжий", "249,244,237")) {
+          foreach ($marker in @("Обновите страницу Whereby", "АнтиРыжий", "245,245,247", "0,122,255")) {
             if (-not $helper.Contains($marker)) { throw "Windows wizard is missing: $marker" }
           }
-          foreach ($marker in @("вернитесь на вкладку с комнатой Whereby", "обновите страницу", "#f0e6da")) {
+          foreach ($marker in @("вернитесь на вкладку с комнатой Whereby", "обновите страницу", "#f5f5f7", "#007aff", "Скопировать адрес страницы")) {
             if (-not $guide.Contains($marker)) { throw "Browser guide is missing: $marker" }
           }
           foreach ($asset in @("assets/anti-ryzhiy-on.svg", "assets/anti-ryzhiy-off.svg")) {
@@ -163,7 +163,7 @@ jobs:
           if (-not $background.Contains("api.action.setIcon") -or -not $background.Contains("changes.enabled")) {
             throw "Toolbar icon state is not synchronized with the enabled setting."
           }
-          Write-Host "Warm palette, explicit Whereby refresh, exact brand spelling, and enabled/disabled icon state checks passed."
+          Write-Host "Extension-matched neutral palette, copyable browser URL, Whereby refresh, exact brand spelling, and state icon checks passed."
 
       - name: Review installer regression history and encoding
         shell: pwsh
