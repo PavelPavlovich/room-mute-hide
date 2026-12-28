@@ -1,0 +1,60 @@
+# Install Room Mute & Hide
+
+## Before you start
+1. Download the ZIP package for your browser.
+2. Right-click the ZIP file and choose **Extract All**.
+3. Keep the extracted folder in place. The browser loads the extension from that folder.
+4. The selected folder must contain `manifest.json`.
+
+## Google Chrome
+1. Open Chrome.
+2. Enter `chrome://extensions/` in the address bar and press Enter.
+3. Turn on **Developer mode** in the top-right corner.
+4. Click **Load unpacked**.
+5. Select the extracted folder containing `manifest.json`, then click **Select Folder**.
+
+## Microsoft Edge
+1. Open Edge.
+2. Enter `edge://extensions/` and press Enter.
+3. Turn on **Developer mode** in the left sidebar.
+4. In the main area, click **Load unpacked**.
+5. Select the extracted folder containing `manifest.json` and confirm.
+
+## Brave
+1. Open Brave.
+2. Enter `brave://extensions/` and press Enter.
+3. Turn on **Developer mode** in the top-right corner.
+4. Click **Load unpacked**.
+5. Select the extracted folder containing `manifest.json`.
+
+## Opera
+1. Open Opera.
+2. Enter `opera://extensions/` and press Enter.
+3. Turn on **Developer mode** in the top-right corner.
+4. Click **Load Unpacked Extension**.
+5. Select the extracted folder containing `manifest.json`.
+
+## Vivaldi
+1. Open Vivaldi Menu → **Tools** → **Extensions**, or enter `vivaldi://extensions/`.
+2. Turn on **Developer mode** in the top-right corner.
+3. Click **Load unpacked**.
+4. Select the extracted folder containing `manifest.json`, then click **Select Folder**.
+
+## Yandex Browser
+1. Open Yandex Browser.
+2. Enter `browser://extensions/` and press Enter.
+3. Turn on **Developer mode** in the top-right corner.
+4. Above the extension list, click **Load unpacked extension**.
+5. Select the folder containing `manifest.json`.
+
+## Mozilla Firefox
+1. Open Firefox.
+2. Enter `about:debugging#/runtime/this-firefox/` and press Enter.
+3. Select **This Firefox** in the left menu.
+4. Click **Load Temporary Add-on…**.
+5. Select `room-mute-hide-firefox.xpi`.
+
+**Important:** a temporary Firefox add-on is removed when Firefox closes. Permanent installation requires an XPI signed by Mozilla.
+
+## After installation
+Return to your Whereby room tab and press **Ctrl+R**. Do not run the extension and the userscript at the same time in one browser.

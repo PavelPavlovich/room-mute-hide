@@ -37,7 +37,11 @@
     <button id="reset" type="button" class="link" data-t="reset" hidden></button>
   </div>
   <p id="status" role="status"></p>
-  <ul id="list"></ul>
+  <div class="participant-tabs" role="tablist" aria-label="Participants">
+    <button id="blockedTab" class="participant-tab blocked-tab" type="button" role="tab" aria-selected="true" aria-controls="list"><span data-t="blockedTab"></span><span id="blockedCount" class="participant-tab-count">0</span></button>
+    <button id="clearTab" class="participant-tab clear-tab" type="button" role="tab" aria-selected="false" aria-controls="list"><span data-t="clearTab"></span><span id="clearCount" class="participant-tab-count">0</span></button>
+  </div>
+  <ul id="list" role="tabpanel" aria-live="polite"></ul>
 </section>
 
 <section class="fold-panel">

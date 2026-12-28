@@ -121,6 +121,33 @@ def main() -> int:
     if "Ctrl+L" not in (ROOT / "docs" / "INSTALL.ru.md").read_text(encoding="utf-8"):
         print("Russian guide must explain the copy/paste address-bar shortcut.", file=sys.stderr)
         return 1
+    # UI-012: presentation-only participant tabs, automatic-only Ukrainian locale, and per-browser guides.
+    if 'id="blockedTab"' not in popup_html or 'id="clearTab"' not in popup_html:
+        print("Participant status tabs are missing.", file=sys.stderr); return 1
+    if "item.mute || item.hide" not in popup_js or "participantView" not in popup_js:
+        print("Participant tabs must derive from existing mute/hide state.", file=sys.stderr); return 1
+    if "participant-blocked" not in popup_css or "participant-clear" not in popup_css:
+        print("Blocked and unblocked rows need separate visual accents.", file=sys.stderr); return 1
+    if not (ROOT / "extension" / "biomech-pattern.svg").is_file() or "biomech-pattern.svg" not in popup_css:
+        print("The biomechanical popup wallpaper is missing.", file=sys.stderr); return 1
+    if "globalThis.WB_TEXT.uk" not in i18n_js or "blockedTab:'Заблоковані'" not in i18n_js:
+        print("Automatic Ukrainian localization is missing.", file=sys.stderr); return 1
+    if 'value="uk"' in popup_html or "value='uk'" in popup_html:
+        print("Ukrainian must not be selectable in the language picker.", file=sys.stderr); return 1
+    if "navigator.language" not in i18n_js:
+        print("Browser-locale language detection is missing.", file=sys.stderr); return 1
+    guide = (ROOT / "installer" / "browser-installer-template.html").read_text(encoding="utf-8")
+    for browser in ("chrome","edge","brave","opera","vivaldi","yandex","firefox"):
+        if f"{browser}:" not in guide:
+            print(f"Browser-specific guide is missing: {browser}", file=sys.stderr); return 1
+    for language in ("ru:","en:","uk:"):
+        if language not in guide:
+            print(f"Browser guide language is missing: {language}", file=sys.stderr); return 1
+    if not (ROOT / "docs" / "INSTALL.en.md").is_file():
+        print("English offline installation guide is missing.", file=sys.stderr); return 1
+    for browser in ("Google Chrome","Microsoft Edge","Brave","Opera","Vivaldi","Яндекс Браузер","Mozilla Firefox"):
+        if browser not in (ROOT / "docs" / "INSTALL.ru.md").read_text(encoding="utf-8"):
+            print(f"Russian browser-specific guide is missing: {browser}", file=sys.stderr); return 1
     print(
         f"Source validation passed: Manifest V{manifest['manifest_version']} "
         f"{manifest['version']}, {len(js_files)} JavaScript files, Python scripts."

@@ -1,77 +1,20 @@
-<!doctype html>
-<html lang="ru">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="Установщик Room Mute &amp; Hide для __BROWSER_NAME__.">
-<title>Room Mute &amp; Hide — __BROWSER_NAME__</title>
-<style>
-:root{color-scheme:light;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:#f5f5f7;color:#1d1d1f}
-*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:22px;background:radial-gradient(ellipse at top,#e8e8ed,#f5f5f7 72%)}
-main{width:min(650px,100%);padding:clamp(22px,5vw,36px);background:#fff;border:1px solid #d2d2d7;border-radius:20px;box-shadow:0 18px 55px #0002}
-.eyebrow{font-size:.75rem;letter-spacing:.14em;font-weight:750;color:#007aff}h1{font-size:clamp(1.7rem,5vw,2.4rem);line-height:1.15;margin:.4rem 0 1rem}
-p,li{line-height:1.6;color:#1d1d1f}.muted,.foot{color:#6e6e73;font-size:.92rem}
-button,.button{display:inline-flex;align-items:center;justify-content:center;margin:10px 8px 10px 0;padding:12px 18px;border:0;border-radius:11px;background:#007aff;color:#fff;font:inherit;font-weight:700;text-decoration:none;cursor:pointer}
-.secondary{background:#e8e8ed;color:#1d1d1f}.panel{padding:16px 18px;margin-top:18px;border:1px solid #d2d2d7;border-radius:14px;background:#f5f5f7}
-.warning{color:#b45309}.step{padding-left:1.2rem}.foot a{color:#007aff}.url-line{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:12px 0}
-.url-line code{display:block;flex:1 1 260px;min-width:0;padding:10px 12px;border:1px solid #d2d2d7;border-radius:9px;background:#fff;color:#1d1d1f;overflow-wrap:anywhere;user-select:all}
-[hidden]{display:none!important}</style>
-</head>
-<body>
-<main>
-<p class="eyebrow">ROOM MUTE &amp; HIDE · ВЕРСИЯ __VERSION__</p>
-<h1>АнтиРыжий — установка для __BROWSER_NAME__</h1>
-<p>Этот файл предназначен только для <strong>__BROWSER_NAME__</strong>. Он скачает соответствующую сборку и откроет нужную страницу управления расширениями.</p>
-<div class="panel">
-<p id="status" aria-live="polite">Проверяем последнюю опубликованную версию…</p>
-<a id="download" class="button" href="#" target="_blank" rel="noopener" hidden>Скачать и начать установку</a>
-<button id="copy-url" class="button secondary" type="button" hidden>Скопировать адрес страницы</button>
-<p id="note" class="muted"></p>
-<p id="folder-note" class="muted" hidden></p>
-<p id="browser-step" class="muted" hidden>Если браузер закрыт, сначала откройте его. Затем нажмите Ctrl+L, вставьте адрес клавишами Ctrl+V и нажмите Enter.</p>
-<div id="url-line" class="url-line" hidden><code id="extensions-url">__EXTENSIONS_URL__</code></div>
-</div>
-<section id="steps" class="panel" hidden>
-<h2>Завершите установку</h2>
-<ol class="step" id="instructions"><li>Откройте нужный браузер. Если он уже открыт, оставьте его открытым.</li><li>Нажмите «Скопировать адрес страницы».</li><li>В браузере нажмите Ctrl+L, затем Ctrl+V и Enter.</li><li>Включите «Режим разработчика».</li><li>Нажмите «Загрузить распакованное расширение» и выберите папку, где лежит manifest.json.</li></ol>
-<p id="firefox-note" class="warning" hidden>Внимание: XPI в текущей сборке не подписан Mozilla. Firefox разрешает загрузить его как временное дополнение; для постоянной установки нужна подписанная версия.</p>
-<p><strong>После установки:</strong> обязательно вернитесь на вкладку с комнатой Whereby и обновите страницу (Ctrl+R или кнопка обновления браузера). Только после перезагрузки страницы расширение начнёт работать в этой комнате.</p>
-<button id="whereby" class="button secondary" type="button">Открыть Whereby</button>
-</section>
-<p class="foot">Установщик не обходит защиту браузера и не устанавливает расширение без разрешения. <a href="https://github.com/PavelPavlovich/room-mute-hide">Исходный код</a> · <a href="https://github.com/PavelPavlovich/room-mute-hide/releases">Все релизы</a></p>
-</main>
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Room Mute &amp; Hide — __BROWSER_NAME__</title><style>
+:root{font-family:system-ui;background:#f5f5f7;color:#1d1d1f}*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:22px}main{width:min(700px,100%);padding:30px;background:white;border:1px solid #d2d2d7;border-radius:20px;box-shadow:0 18px 55px #0002}button,.button{display:inline-flex;margin:10px 8px 10px 0;padding:12px 18px;border:0;border-radius:11px;background:#007aff;color:white;font:inherit;font-weight:700;text-decoration:none;cursor:pointer}.secondary{background:#e8e8ed;color:#1d1d1f}.panel{padding:16px;margin-top:18px;border:1px solid #d2d2d7;border-radius:14px;background:#f5f5f7}p,li{line-height:1.6}.muted{color:#6e6e73;font-size:.92rem}[hidden]{display:none!important}code{user-select:all;overflow-wrap:anywhere}</style></head><body><main>
+<p id="version">ROOM MUTE &amp; HIDE · __VERSION__</p><h1 id="heading"></h1><p id="intro"></p><div class="panel"><p id="status"></p><a id="download" class="button" href="#" target="_blank" rel="noopener" hidden></a><button id="copy" class="secondary" hidden></button><p id="hint" class="muted" hidden></p><p><code>__EXTENSIONS_URL__</code></p></div>
+<section id="steps" class="panel" hidden><h2 id="stepsTitle"></h2><ol id="stepList"></ol><p id="firefox" hidden></p><p id="after"></p><button id="whereby" class="secondary"></button></section><p id="foot" class="muted"></p></main>
 <script>
-(() => {
-"use strict";
-const TARGET="__BROWSER_KEY__";
-const FILE="__PACKAGE_NAME__";
-const EXTENSIONS_URL="__EXTENSIONS_URL__";
-const API="https://api.github.com/repos/PavelPavlovich/room-mute-hide/releases/latest";
-const $=id=>document.getElementById(id);
-const guideSteps=TARGET==="firefox"?["Откройте Firefox. Если он уже открыт, оставьте его открытым.","Нажмите «Скопировать адрес страницы».","Нажмите Ctrl+L, затем Ctrl+V и Enter.","Нажмите «Загрузить временное дополнение…» и выберите скачанный XPI-файл.","Вернитесь на вкладку Whereby и нажмите Ctrl+R."]:["Откройте выбранный браузер. Если он уже открыт, оставьте его открытым.","Нажмите «Скопировать адрес страницы».","В браузере нажмите Ctrl+L, затем Ctrl+V и Enter.","Включите «Режим разработчика».","Нажмите «Загрузить распакованное расширение» и выберите папку, где лежит manifest.json.","Вернитесь на вкладку Whereby и нажмите Ctrl+R."];
-$("instructions").replaceChildren(...guideSteps.map(value=>{const item=document.createElement("li");item.textContent=value;return item;}));
-let packageUrl="";
-$("copy-url").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(EXTENSIONS_URL);$("copy-url").textContent="Адрес скопирован";}catch{$("note").textContent="Не удалось скопировать. Выделите адрес выше и скопируйте его вручную.";}});
-$("whereby").addEventListener("click",()=>window.location.assign("https://whereby.com/"));
-fetch(API,{headers:{"Accept":"application/vnd.github+json"},cache:"no-store"})
-.then(response=>{if(!response.ok)throw new Error("GitHub вернул HTTP "+response.status);return response.json();})
-.then(release=>{
- const asset=(release.assets||[]).find(item=>item.name===FILE);
- if(!asset)throw new Error("В последнем релизе пока нет файла "+FILE);
- packageUrl=asset.browser_download_url;
- $("status").textContent="Найдена версия "+(release.tag_name||release.name)+". Можно скачать пакет для __BROWSER_NAME__.";
- $("download").href=packageUrl;
- $("download").hidden=false;
- $("download").addEventListener("click",()=>{$("steps").hidden=false;$("copy-url").hidden=false;$("browser-step").hidden=false;$("url-line").hidden=false;});
- $("note").textContent=TARGET==="firefox"?"XPI не подписан Mozilla; постоянная установка пока недоступна.":"ZIP нужно распаковать перед загрузкой через страницу расширений.";
- if(TARGET!=="firefox"){$("folder-note").hidden=false;$("folder-note").textContent="При выборе «Загрузить распакованное расширение» укажите именно ту папку, куда вы распаковали ZIP. В ней должен находиться manifest.json. Путь зависит от выбранного вами места распаковки; не выбирайте архив ZIP или вложенную папку с исходниками.";}
- $("firefox-note").hidden=TARGET!=="firefox";
-})
-.catch(error=>{
- $("status").textContent="Не удалось получить установочный файл: "+error.message;
- $("note").textContent="Проверьте, опубликован ли релиз. Если релиз ещё не создан, сначала запустите сборку и публикацию в GitHub Actions.";
-});
+(()=>{const T="__BROWSER_KEY__",F="__PACKAGE_NAME__",U="__EXTENSIONS_URL__",API="https://api.github.com/repos/PavelPavlovich/room-mute-hide/releases/latest",e=id=>document.getElementById(id),L=(navigator.language||"en").toLowerCase().startsWith("uk")?"uk":(navigator.language||"en").toLowerCase().startsWith("ru")?"ru":"en";
+const C={
+ru:{h:"АнтиРыжий — установка для __BROWSER_NAME__",intro:"Инструкция подготовлена отдельно для этого браузера.",status:"Проверяем опубликованную версию…",download:"Скачать пакет для __BROWSER_NAME__",copy:"Скопировать адрес страницы",hint:"Если браузер закрыт, откройте его. Нажмите Ctrl+L, вставьте адрес через Ctrl+V и нажмите Enter.",steps:"Завершите установку",firefox:"Временное дополнение Firefox отключается после закрытия браузера. Для постоянной установки нужен XPI, подписанный Mozilla.",after:"После установки вернитесь в Whereby и нажмите Ctrl+R.",whereby:"Открыть Whereby",foot:"Не выбирайте ZIP-файл: нужна распакованная папка с manifest.json.",found:"Опубликованная версия найдена.",error:"Не удалось получить пакет. Проверьте публикацию релиза."},
+en:{h:"Anti-Ginger — install for __BROWSER_NAME__",intro:"This guide is specific to this browser.",status:"Checking the published version…",download:"Download __BROWSER_NAME__ package",copy:"Copy extensions-page address",hint:"If the browser is closed, open it. Press Ctrl+L, paste with Ctrl+V, then press Enter.",steps:"Finish installation",firefox:"A temporary Firefox add-on is removed when Firefox closes. Permanent installation requires an XPI signed by Mozilla.",after:"After installation, return to Whereby and press Ctrl+R.",whereby:"Open Whereby",foot:"Do not select the ZIP file: choose the extracted folder containing manifest.json.",found:"A published version was found.",error:"Could not retrieve the package. Check the release."},
+uk:{h:"АнтиРыжий — встановлення для __BROWSER_NAME__",intro:"Інструкцію створено окремо для цього браузера.",status:"Перевіряємо опубліковану версію…",download:"Завантажити пакет __BROWSER_NAME__",copy:"Скопіювати адресу сторінки",hint:"Якщо браузер закритий, відкрийте його. Натисніть Ctrl+L, вставте через Ctrl+V та натисніть Enter.",steps:"Завершіть встановлення",firefox:"Тимчасове доповнення Firefox видаляється після закриття браузера. Для постійного встановлення потрібен XPI з підписом Mozilla.",after:"Після встановлення поверніться до Whereby та натисніть Ctrl+R.",whereby:"Відкрити Whereby",foot:"Не вибирайте ZIP: потрібна розпакована папка з manifest.json.",found:"Опубліковану версію знайдено.",error:"Не вдалося отримати пакет. Перевірте реліз."}};
+const S={
+ru:{chrome:["Откройте Chrome → chrome://extensions/.","Включите «Режим разработчика» в правом верхнем углу.","Нажмите «Загрузить распакованное расширение».","Выберите распакованную папку с manifest.json."],edge:["Откройте Edge → edge://extensions/.","Включите «Режим разработчика» в левой боковой панели.","В основной области нажмите «Загрузить распакованное».","Выберите папку с manifest.json."],brave:["Откройте Brave → brave://extensions/.","Включите «Режим разработчика» справа вверху.","Нажмите «Загрузить распакованное».","Выберите папку с manifest.json."],opera:["Откройте Opera → opera://extensions/.","Включите Developer mode справа вверху.","Нажмите Load Unpacked Extension.","Выберите папку с manifest.json."],vivaldi:["Меню Vivaldi → Инструменты → Расширения или vivaldi://extensions/.","Включите «Режим разработчика» справа вверху.","Нажмите Load unpacked.","Выберите папку с manifest.json."],yandex:["Откройте Яндекс Браузер → browser://extensions/.","Включите «Режим разработчика» справа вверху.","Нажмите над списком «Загрузить распакованное расширение».","Выберите папку с manifest.json."],firefox:["Откройте Firefox → about:debugging#/runtime/this-firefox/.","Выберите слева «Этот Firefox».","Нажмите «Загрузить временное дополнение…».","Выберите room-mute-hide-firefox.xpi."]},
+en:{chrome:["Open Chrome → chrome://extensions/.","Turn on Developer mode in the top-right corner.","Click Load unpacked.","Select the extracted folder containing manifest.json."],edge:["Open Edge → edge://extensions/.","Turn on Developer mode in the left sidebar.","Click Load unpacked in the main area.","Select the folder containing manifest.json."],brave:["Open Brave → brave://extensions/.","Turn on Developer mode in the top-right corner.","Click Load unpacked.","Select the folder containing manifest.json."],opera:["Open Opera → opera://extensions/.","Turn on Developer mode in the top-right corner.","Click Load Unpacked Extension.","Select the folder containing manifest.json."],vivaldi:["Vivaldi Menu → Tools → Extensions, or vivaldi://extensions/.","Turn on Developer mode in the top-right corner.","Click Load unpacked.","Select the folder containing manifest.json."],yandex:["Open Yandex Browser → browser://extensions/.","Turn on Developer mode in the top-right corner.","Click Load unpacked extension above the list.","Select the folder containing manifest.json."],firefox:["Open Firefox → about:debugging#/runtime/this-firefox/.","Choose This Firefox in the left menu.","Click Load Temporary Add-on….","Select room-mute-hide-firefox.xpi."]},
+uk:{chrome:["Відкрийте Chrome → chrome://extensions/.","Угорі праворуч увімкніть «Режим розробника».","Натисніть Load unpacked («Завантажити розпаковане»).","Виберіть папку з manifest.json."],edge:["Відкрийте Edge → edge://extensions/.","У лівій бічній панелі ввімкніть «Режим розробника».","В основній області натисніть Load unpacked.","Виберіть папку з manifest.json."],brave:["Відкрийте Brave → brave://extensions/.","Угорі праворуч увімкніть «Режим розробника».","Натисніть Load unpacked.","Виберіть папку з manifest.json."],opera:["Відкрийте Opera → opera://extensions/.","Угорі праворуч увімкніть Developer mode.","Натисніть Load Unpacked Extension.","Виберіть папку з manifest.json."],vivaldi:["Меню Vivaldi → Tools → Extensions або vivaldi://extensions/.","Угорі праворуч увімкніть «Режим розробника».","Натисніть Load unpacked.","Виберіть папку з manifest.json."],yandex:["Відкрийте Яндекс Браузер → browser://extensions/.","Угорі праворуч увімкніть «Режим розробника».","Натисніть над списком «Завантажити розпаковане розширення».","Виберіть папку з manifest.json."],firefox:["Відкрийте Firefox → about:debugging#/runtime/this-firefox/.","Виберіть This Firefox.","Натисніть Load Temporary Add-on….","Виберіть room-mute-hide-firefox.xpi."]}};
+const t=C[L],n="__BROWSER_NAME__";document.documentElement.lang=L;e("heading").textContent=t.h.replaceAll("__BROWSER_NAME__",n);e("intro").textContent=t.intro;e("status").textContent=t.status;e("download").textContent=t.download.replaceAll("__BROWSER_NAME__",n);e("copy").textContent=t.copy;e("hint").textContent=t.hint;e("stepsTitle").textContent=t.steps;e("firefox").textContent=t.firefox;e("after").textContent=t.after;e("whereby").textContent=t.whereby;e("foot").textContent=t.foot;
+e("stepList").replaceChildren(...S[L][T].map(x=>{const li=document.createElement("li");li.textContent=x;return li;}));if(T==="firefox")e("firefox").hidden=false;else e("hint").textContent+=" "+(L==="ru"?"Выберите распакованную папку, где лежит manifest.json.":L==="uk"?"Виберіть розпаковану папку з manifest.json.":"Choose the extracted folder containing manifest.json.");
+e("copy").onclick=async()=>{try{await navigator.clipboard.writeText(U);}catch{e("hint").textContent="Ctrl+L → Ctrl+C / copy the address manually.";}};e("whereby").onclick=()=>location.assign("https://whereby.com/");e("download").onclick=()=>{e("steps").hidden=false;e("copy").hidden=false;e("hint").hidden=false;};
+fetch(API,{headers:{"Accept":"application/vnd.github+json"},cache:"no-store"}).then(r=>{if(!r.ok)throw Error("HTTP "+r.status);return r.json();}).then(d=>{const a=(d.assets||[]).find(x=>x.name===F);if(!a)throw Error("Package not found: "+F);e("status").textContent=(d.tag_name||d.name)+" — "+t.found;e("download").href=a.browser_download_url;e("download").hidden=false;}).catch(x=>e("status").textContent=t.error+" "+x.message);
 })();
-</script>
-</body>
-</html>
+</script></body></html>

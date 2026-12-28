@@ -4,7 +4,7 @@ const $ = id => root.getElementById(id);
 const WHY = { name: 'whyName', screen: 'whyScreen', profiles: 'whyProfiles', masks: 'whyMasks' };
 const KIND = { screen: 'kindScreen', embed: 'kindEmbed' };
 let texts = globalThis.wbTexts('auto');
-let tabId, misses = 0, shown = '', currentSettings = null, roomItems = [];
+let tabId, misses = 0, shown = '', currentSettings = null, roomItems = [], latestState = null, participantView = 'blocked';
 const THEME_ORDER = ['auto','light','dark'];
 function applyTheme(theme) {
   const value = THEME_ORDER.includes(theme) ? theme : 'auto';
@@ -61,6 +61,7 @@ function toggle(item, key) {
   return b;
 }
 function render(state) {
+  latestState = state;
   const text = JSON.stringify(state);
   if (text === shown) return;
   shown = text;
@@ -68,6 +69,16 @@ function render(state) {
   const items = (state?.active ?? []).map(item => ({ ...item, name: item.name || texts[KIND[item.kind]] || texts.noName }))
     .sort((a,b) => a.name.localeCompare(b.name) || a.id.localeCompare(b.id));
   roomItems = items;
+  const blockedItems = items.filter(item => item.mute || item.hide);
+  const clearItems = items.filter(item => !item.mute && !item.hide);
+  if (participantView === 'blocked' && blockedItems.length === 0 && clearItems.length > 0) participantView = 'clear';
+  $('blockedCount').textContent = blockedItems.length;
+  $('clearCount').textContent = clearItems.length;
+  $('blockedTab').setAttribute('aria-selected', String(participantView === 'blocked'));
+  $('clearTab').setAttribute('aria-selected', String(participantView === 'clear'));
+  $('blockedTab').tabIndex = participantView === 'blocked' ? 0 : -1;
+  $('clearTab').tabIndex = participantView === 'clear' ? 0 : -1;
+  const visibleItems = participantView === 'blocked' ? blockedItems : clearItems;
   const target = $('maskTarget'), previousTarget = target.value;
   const maskable = items.filter(item => item.kind !== 'embed');
   target.replaceChildren(new Option(texts.maskChoose, ''), ...maskable.map(item => new Option(item.name, item.id)));
@@ -75,9 +86,10 @@ function render(state) {
   $('createMask').disabled = !target.value;
   $('count').textContent = items.length ? `(${items.length})` : '';
   $('reset').hidden = !state?.hasManual;
-  $('status').textContent = !state ? texts.noRoom : items.length ? '' : texts.empty;
-  $('list').replaceChildren(...items.map(item => {
+  $('status').textContent = !state ? texts.noRoom : !items.length ? texts.empty : visibleItems.length ? '' : participantView === 'blocked' ? texts.noBlocked : texts.noClear;
+  $('list').replaceChildren(...visibleItems.map(item => {
     const li = document.createElement('li'), who = document.createElement('div');
+    li.className = item.mute || item.hide ? 'participant-blocked' : 'participant-clear';
     who.className = 'who';
     const name = document.createElement('div'); name.className = 'name'; name.textContent = item.name; name.title = item.name;
     const id = document.createElement('div'); id.className = 'id';
@@ -188,6 +200,11 @@ async function start() {
   currentSettings.profiles=(currentSettings.profiles||[]).map(normalizeProfile);
   currentSettings.masks=currentSettings.masks||[];
   for(const el of controls)el.disabled=false;
+  const setParticipantView = view => { participantView = view; shown = ''; render(latestState); };
+  $('blockedTab').onclick = () => setParticipantView('blocked');
+  $('clearTab').onclick = () => setParticipantView('clear');
+  $('blockedTab').onkeydown = event => { if (event.key === 'ArrowRight') { setParticipantView('clear'); $('clearTab').focus(); } };
+  $('clearTab').onkeydown = event => { if (event.key === 'ArrowLeft') { setParticipantView('blocked'); $('blockedTab').focus(); } };
   const setLanguage=value=>{texts=globalThis.wbTexts(value);globalThis.wbTranslate(root,texts);shown='';if(currentSettings)applyTheme(currentSettings.theme);const first=$('maskTarget')?.options[0];if(first)first.textContent=texts.maskChoose;};
   setLanguage(currentSettings.language);$('language').value=currentSettings.language;
   const installedVersion = api.runtime.getManifest().version;
