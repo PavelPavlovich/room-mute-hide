@@ -174,6 +174,61 @@ jobs:
           Remove-Item -LiteralPath $log -Force
           Write-Host "Windows PowerShell 5.1 helper startup and shared-log redirection passed."
 
+      - name: Verify uninstall removes runtime log
+        shell: pwsh
+        run: |
+          $iss = Get-Content "installer/windows/RoomMuteHide.iss" -Raw
+          $section = ($iss -split '(?m)^\\[UninstallDelete\\]\\s*        run: choco install innosetup --no-progress -y
+
+      - name: Compile Windows installer
+        shell: pwsh
+        run: |
+          & "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" "installer/windows/RoomMuteHide.iss"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Upload Windows installer
+        uses: actions/upload-artifact@v4
+        with:
+          name: room-mute-hide-windows-installer
+          path: dist/Room-Mute-Hide-Setup.exe
+          if-no-files-found: error
+          retention-days: 30
+
+  release:
+    name: Publish GitHub Release
+    if: startsWith(github.ref, 'refs/tags/v') || (github.event_name == 'workflow_dispatch' && inputs.publish_release)
+    needs: [build, windows-installer]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Download browser packages
+        uses: actions/download-artifact@v4
+        with:
+          name: room-mute-hide-browser-packages
+          path: dist
+
+      - name: Download Windows installer
+        uses: actions/download-artifact@v4
+        with:
+          name: room-mute-hide-windows-installer
+          path: dist
+
+      - name: Publish release assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ needs.build.outputs.release_tag }}
+        run: |
+          gh release create "$RELEASE_TAG" dist/* \
+            --title "Room Mute & Hide $RELEASE_TAG" \
+            --generate-notes \
+            --target main
+, 2)[1] -split '(?m)^\\[', 2 | Select-Object -First 1
+          if ($section -notmatch 'Type:\\s*files;\\s*Name:\\s*"{app}\\\\InstallExtension\\.log"') {
+            throw "UninstallDelete must explicitly remove the runtime-created InstallExtension.log."
+          }
+          Write-Host "Uninstall cleanup rule for InstallExtension.log passed."
+
       - name: Install Inno Setup
         run: choco install innosetup --no-progress -y
 

@@ -25,6 +25,10 @@ Name: "english"; MessagesFile: "compiler:Default.isl"
 [InstallDelete]
 Type: filesandordirs; Name: "{app}\browsers"
 
+[UninstallDelete]
+; The installer creates this runtime log; it is not registered in [Files].
+Type: files; Name: "{app}\InstallExtension.log"
+
 [Files]
 Source: "..\..\installer-payload\chrome\*"; DestDir: "{app}\browsers\chrome"; Flags: ignoreversion recursesubdirs createallsubdirs; Check: IsBrowserSelected('chrome')
 Source: "..\..\installer-payload\edge\*"; DestDir: "{app}\browsers\edge"; Flags: ignoreversion recursesubdirs createallsubdirs; Check: IsBrowserSelected('edge')

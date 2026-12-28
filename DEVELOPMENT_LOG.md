@@ -462,3 +462,12 @@ Inspect the latest workflow YAML and CRX3 builder after the latest commit, valid
 - Observable symptom fixed: parser errors before the first script statement, no `HELPER START`, and helper exit code 1.
 - Verification status: exact failure reproduced in GitHub's Windows runner. BOM correction committed; the next CI run must pass the Windows PowerShell 5.1 self-test and Inno compilation before a replacement installer is provided. Actual Yandex Browser UI automation remains unverified.
 - Prevention rule: every PowerShell script containing non-ASCII text that must run under Windows PowerShell 5.1 must be UTF-8 with BOM, and CI must execute it under that exact host rather than relying only on PowerShell 7 parsing.
+
+
+### INSTALLER-038 — remove the runtime log during uninstall
+
+- User reported that uninstalling Room Mute & Hide left the installation directory behind because `InstallExtension.log` remained in `{app}`.
+- Root cause: the log is created at runtime by Inno Setup/PowerShell and is not declared as a packaged file in the `[Files]` section. Inno Setup therefore does not automatically know to remove it during uninstall; its presence prevents the application directory from becoming empty and being removed.
+- Correction: add an explicit `[UninstallDelete]` rule for `{app}\\InstallExtension.log`. After the registered program files and this runtime log are removed, Inno Setup can remove the now-empty installation directory. The rule is scoped to this one known runtime log and does not recursively delete unrelated user files or data outside the application directory.
+- Add a Windows CI regression check that fails if the explicit uninstall cleanup rule is missing. Inno Setup compilation remains the packaging validation; actual uninstall behavior on Windows must still be confirmed with the new installer.
+- Prevention rule: every file created dynamically inside `{app}` must have an explicit uninstall cleanup rule or a verified cleanup path; review runtime-created files separately from files listed in `[Files]`.
