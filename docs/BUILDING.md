@@ -39,3 +39,7 @@ The HTML installers are self-contained. They fetch the latest release metadata, 
 - Firefox XPI is unsigned in CI. It can be loaded temporarily, but permanent installation requires Mozilla signing.
 - Chromium packages currently share the same runtime source; separate browser-specific functional testing is still required.
 - Safari is not included.
+
+## Upstream source monitoring
+
+The scheduled workflow `.github/workflows/upstream-monitor.yml` checks the original `vtitushyn/room-mute-hide` repository daily at 08:00 UTC and can also be started manually. It compares upstream-changed files with the current fork, uploads a Markdown report, and creates or updates one review issue. It does not merge or copy upstream changes automatically.
