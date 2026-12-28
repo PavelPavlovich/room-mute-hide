@@ -334,3 +334,10 @@ Inspect the latest workflow YAML and CRX3 builder after the latest commit, valid
 
 - Reviewed the helper source after adding the Windows parser validation step and corrected spacing around the ToggleState comparison operator.
 - The correction is committed on the feature branch. It has not yet been validated by a completed Windows CI run or by a real Yandex Browser installation. Do not treat the helper as runtime-proven.
+
+
+### INSTALLER-027 — fix Inno Setup message box constant in UI automation error path
+
+- Windows CI run #144 passed the PowerShell helper parser validation, then failed Inno Setup compilation at `RoomMuteHide.iss` line 233 because `mbWarning` is not a valid Inno Setup message-box constant.
+- Replaced `mbWarning` with the supported `mbError`. The failure is retained in run #144; no installer artifact was uploaded from that run.
+- Rebuild required from the latest branch head. The helper has not yet been tested against a live browser UI; a successful compile will still not prove the automation works on the user's Windows machine.
