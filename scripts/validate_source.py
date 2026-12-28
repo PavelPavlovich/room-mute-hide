@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import subprocess
+import xml.etree.ElementTree as ET
 import sys
 from pathlib import Path
 
@@ -211,8 +212,15 @@ def main() -> int:
     for marker in ("settings:'Settings'", "settings:'Настройки'", "settings:'Налаштування'"):
         if marker not in i18n_js:
             print("The Settings section title must be translated in all locales.", file=sys.stderr); return 1
-    if "background-image:none!important" not in popup_css or "--bg:#f1f3f6" not in popup_css or "--bg:#111827" not in popup_css:
-        print("Popup must use clean classic light/dark themes without the PCB wallpaper.", file=sys.stderr); return 1
+    if "background-image:var(--pcb-wallpaper)!important" not in popup_css or "--bg:#f1f3f6" not in popup_css or "--bg:#111827" not in popup_css:
+        print("Popup must use classic light/dark themes with the matching PCB wallpaper.", file=sys.stderr); return 1
+    if '--pcb-wallpaper:url("pcb-light.svg")' not in popup_css or '--pcb-wallpaper:url("pcb-dark.svg")' not in popup_css or "background-repeat:repeat" not in popup_css:
+        print("Both theme-specific PCB wallpapers must be active and repeat seamlessly.", file=sys.stderr); return 1
+    for artwork in ("pcb-light.svg", "pcb-dark.svg"):
+        try:
+            ET.parse(ROOT / "extension" / artwork)
+        except ET.ParseError as exc:
+            print(f"Invalid PCB wallpaper SVG {artwork}: {exc}", file=sys.stderr); return 1
     if "--type-md:clamp(16px" not in popup_css or "width:560px" not in popup_css:
         print("Popup typography and width must be increased for readability.", file=sys.stderr); return 1
     if 'id="stop-sign"' not in (ROOT / "assets" / "anti-ryzhiy-on.svg").read_text(encoding="utf-8"):
