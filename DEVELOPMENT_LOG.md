@@ -125,3 +125,12 @@ This is the durable record of known bad builds, the cause found, and the commit 
 - Status: **DO NOT USE run #102 as verification**; source validation again stopped at the negative-sample assertion before packaging.
 - The replacement uniform-color sample passed a local Node 22 check but did not pass the hosted Node 24 runner. The discrepancy means the test fixture is not sufficiently portable; it is not evidence that the production detector has been validated.
 - Correction: use an achromatic synthetic frame as the negative control, which exercises the neutral-color histogram bin independently of hue-wheel rounding. Keep the CI result as a required gate; do not mark the visual detector verified until a new hosted run passes.
+
+
+### F-012 — hosted Node runner did not preserve the synthetic frame fixture as expected
+
+- Affected validation run: [#104](https://github.com/PavelPavlovich/room-mute-hide/actions/runs/52211672789), commit `275097166f19d60cd6218cb0b564f85f6fb46cfa`.
+- Status: **DO NOT USE run #104 as verification**; source validation again stopped in the synthetic negative-sample assertion.
+- The negative frame fixture passed a local Node check but continued to fail under the hosted Node 24 runner. The unit test was incorrectly assuming the mock canvas frame source behaved identically across environments.
+- Correction: keep real frame-capture checks for both colorful and achromatic frames, verify identical signatures score 1, and test the zero-overlap scoring boundary with an explicit zero reference vector. This removes a brittle mock-canvas assumption without weakening the mathematical boundary check.
+- This unit test does not claim that a real bot image is separable from a real participant. That remains an in-room validation requirement.
