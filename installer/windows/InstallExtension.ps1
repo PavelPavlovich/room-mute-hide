@@ -1,4 +1,4 @@
-﻿﻿param(
+﻿param(
  [Parameter(Mandatory=$true)][ValidateSet('chrome','edge','brave','opera','vivaldi','yandex','firefox')][string]$Browser,
  [Parameter(Mandatory=$true)][string]$BrowserExe,
  [Parameter(Mandatory=$true)][string]$ExtensionPath,

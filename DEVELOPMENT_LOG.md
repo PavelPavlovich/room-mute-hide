@@ -933,3 +933,13 @@ Inspect the latest workflow YAML and CRX3 builder after the latest commit, valid
 - Files changed: installer/windows/RoomMuteHide.iss, installer/windows/InstallExtension.ps1, .github/workflows/build-extension.yml, scripts/validate_source.py, and this log.
 - Verification status: CI must confirm the Inno-to-PowerShell version handoff, Windows PowerShell 5.1 startup, helper source assertions, Inno compilation, and artifact upload. This does not claim that a real browser installation was performed.
 - Prevention rule: never call a wizard completion or successful CI package upload proof that the browser has loaded the new extension. The wizard must show the exact package version and explain the loaded-folder reload/replacement distinction; the popup's runtime manifest version remains the source of truth.
+
+
+### INSTALLER-061 — normalize the Windows PowerShell helper to exactly one UTF-8 BOM
+
+- A source review immediately after the UI-017 / INSTALLER-060 commit found that the helper update had prepended a UTF-8 BOM to content that the GitHub file reader had already returned with its BOM intact.
+- Potential symptom: two consecutive BOM markers at the start of InstallExtension.ps1 could leave an unexpected U+FEFF character before the PowerShell param block and break Windows PowerShell 5.1 parsing.
+- Detection boundary: caught by re-fetching the committed helper before the CI run; no successful or failed Windows installer build is claimed for the double-BOM version.
+- Correction: normalize the helper source to exactly one UTF-8 BOM. Extend the CI encoding preflight to reject a second BOM immediately after the first.
+- Files changed: installer/windows/InstallExtension.ps1, .github/workflows/build-extension.yml, and this log.
+- Prevention rule: when a file-fetch operation preserves a BOM, strip existing leading BOM characters before writing exactly one. Verify the first six bytes and test the actual Windows PowerShell 5.1 host before compiling the installer.

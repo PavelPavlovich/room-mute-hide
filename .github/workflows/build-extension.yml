@@ -173,12 +173,15 @@ jobs:
         shell: pwsh
         run: |
           $log = Get-Content "DEVELOPMENT_LOG.md" -Raw
-          foreach ($entry in @("INSTALLER-051", "INSTALLER-052", "INSTALLER-053", "INSTALLER-054", "INSTALLER-055", "INSTALLER-056", "INSTALLER-057", "INSTALLER-059", "INSTALLER-060", "UI-017")) {
+          foreach ($entry in @("INSTALLER-051", "INSTALLER-052", "INSTALLER-053", "INSTALLER-054", "INSTALLER-055", "INSTALLER-056", "INSTALLER-057", "INSTALLER-059", "INSTALLER-060", "INSTALLER-061", "UI-017")) {
             if (-not $log.Contains($entry)) { throw "Required installer regression history is missing: $entry" }
           }
           $helperBytes = [System.IO.File]::ReadAllBytes("installer/windows/InstallExtension.ps1")
           if ($helperBytes.Length -lt 3 -or $helperBytes[0] -ne 0xEF -or $helperBytes[1] -ne 0xBB -or $helperBytes[2] -ne 0xBF) {
             throw "InstallExtension.ps1 must be UTF-8 with BOM for Windows PowerShell 5.1."
+          }
+          if ($helperBytes.Length -ge 6 -and $helperBytes[3] -eq 0xEF -and $helperBytes[4] -eq 0xBB -and $helperBytes[5] -eq 0xBF) {
+            throw "InstallExtension.ps1 must contain exactly one UTF-8 BOM, not two."
           }
           $helper = [System.IO.File]::ReadAllText("installer/windows/InstallExtension.ps1", [System.Text.Encoding]::UTF8)
           if ($helper.Contains("Ð") -or $helper.Contains("Ñ")) { throw "Possible UTF-8 mojibake detected in installer source." }
