@@ -98,6 +98,19 @@ def main() -> int:
     if "АнтиРыжий" not in (ROOT / "extension" / "popup.html").read_text(encoding="utf-8"):
         print("The Russian product label must be spelled АнтиРыжий.", file=sys.stderr)
         return 1
+
+    if "width: 500px" not in popup_css or ".profile-color-control" not in popup_css:
+        print("Popup width and custom color swatch layout must be present.", file=sys.stderr)
+        return 1
+    if "grid-template-columns: 38px minmax(0, 1fr)" not in popup_css or ".mask-card .profile-top" not in popup_css:
+        print("Profile and mask card controls must use non-overlapping responsive rows.", file=sys.stderr)
+        return 1
+    if "colorHex.textContent" not in popup_js or "color.oninput" not in popup_js:
+        print("Color picker must show its current HEX value while selecting.", file=sys.stderr)
+        return 1
+    if "manifest.json" not in (ROOT / "docs" / "INSTALL.ru.md").read_text(encoding="utf-8"):
+        print("Russian installation guide must identify the selected unpacked folder by manifest.json.", file=sys.stderr)
+        return 1
     print(
         f"Source validation passed: Manifest V{manifest['manifest_version']} "
         f"{manifest['version']}, {len(js_files)} JavaScript files, Python scripts."
