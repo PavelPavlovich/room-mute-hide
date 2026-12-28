@@ -1,5 +1,7 @@
 # Install Room Mute & Hide
 
+> The diagrams are browser-specific visual guides, not exact screenshots. Labels and placement may vary by version and language.
+
 ## Before you start
 1. Download the ZIP package for your browser.
 2. Right-click the ZIP file and choose **Extract All**.
@@ -9,6 +11,8 @@
 If the extensions page does not open automatically, press **Ctrl+L**, paste the address with **Ctrl+V**, and press **Enter**.
 
 ## Google Chrome
+
+![Google Chrome installation diagram](illustrations/chrome.svg)
 1. Open Chrome.
 2. Enter `chrome://extensions/` in the address bar and press Enter.
 3. Turn on **Developer mode** in the top-right corner.
@@ -16,6 +20,8 @@ If the extensions page does not open automatically, press **Ctrl+L**, paste the 
 5. Select the extracted folder containing `manifest.json`, then click **Select Folder**.
 
 ## Microsoft Edge
+
+![Microsoft Edge installation diagram](illustrations/edge.svg)
 1. Open Edge.
 2. Enter `edge://extensions/` and press Enter.
 3. Turn on **Developer mode** in the left sidebar.
@@ -23,6 +29,8 @@ If the extensions page does not open automatically, press **Ctrl+L**, paste the 
 5. Select the extracted folder containing `manifest.json` and confirm.
 
 ## Brave
+
+![Brave installation diagram](illustrations/brave.svg)
 1. Open Brave.
 2. Enter `brave://extensions/` and press Enter.
 3. Turn on **Developer mode** in the top-right corner.
@@ -30,6 +38,8 @@ If the extensions page does not open automatically, press **Ctrl+L**, paste the 
 5. Select the extracted folder containing `manifest.json`.
 
 ## Opera
+
+![Opera installation diagram](illustrations/opera.svg)
 1. Open Opera.
 2. Enter `opera://extensions/` and press Enter.
 3. Turn on **Developer mode** in the top-right corner.
@@ -37,12 +47,16 @@ If the extensions page does not open automatically, press **Ctrl+L**, paste the 
 5. Select the extracted folder containing `manifest.json`.
 
 ## Vivaldi
+
+![Vivaldi installation diagram](illustrations/vivaldi.svg)
 1. Open Vivaldi Menu → **Tools** → **Extensions**, or enter `vivaldi://extensions/`.
 2. Turn on **Developer mode** in the top-right corner.
 3. Click **Load unpacked**.
 4. Select the extracted folder containing `manifest.json`, then click **Select Folder**.
 
 ## Yandex Browser
+
+![Yandex Browser installation diagram](illustrations/yandex.svg)
 1. Open Yandex Browser.
 2. Enter `browser://extensions/` and press Enter.
 3. Turn on **Developer mode** in the top-right corner.
@@ -50,6 +64,8 @@ If the extensions page does not open automatically, press **Ctrl+L**, paste the 
 5. Select the folder containing `manifest.json`.
 
 ## Mozilla Firefox
+
+![Mozilla Firefox installation diagram](illustrations/firefox.svg)
 1. Open Firefox.
 2. Enter `about:debugging#/runtime/this-firefox` and press Enter.
 3. Select **This Firefox** in the left menu.
