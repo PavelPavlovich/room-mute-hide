@@ -452,3 +452,13 @@ Inspect the latest workflow YAML and CRX3 builder after the latest commit, valid
 - Files changed: \`installer/windows/RoomMuteHide.iss\`, \`installer/windows/InstallExtension.ps1\`, \`.github/workflows/build-extension.yml\`.
 - Verification status: source changes are prepared for CI. This does not yet prove the browser UI automation; the Windows PowerShell 5.1 self-test and fresh Inno compilation must pass before a new installer artifact is offered. Actual Yandex Browser runtime remains a separate test.
 - Prevention rule: test the exact PowerShell edition/version launched by the installer, not merely a newer parser; capture stdout/stderr at the process boundary so a nonzero exit cannot leave only an unexplained exit code.
+
+
+### INSTALLER-037 — add UTF-8 BOM required by Windows PowerShell 5.1
+
+- The Windows PowerShell 5.1 self-test added in INSTALLER-036 ran the exact helper launch and captured the previously missing parser output. It reproduced a parser failure before `HELPER START`.
+- Confirmed root cause: `InstallExtension.ps1` contained Cyrillic UI/error strings but was stored as UTF-8 without a BOM. Windows PowerShell 5.1 interprets BOM-less script files using the active ANSI code page; Cyrillic bytes were decoded as mojibake, which corrupted quoted strings and regular expressions and caused multiple parser errors. This precisely explains the user's log containing only the Inno launch marker and exit code 1.
+- Correction: save the PowerShell helper as UTF-8 with BOM so Windows PowerShell 5.1 detects the encoding and parses Cyrillic text correctly. Keep the INSTALLER-036 stdout/stderr redirection and Windows PowerShell 5.1 self-test; they exposed this failure and must remain.
+- Observable symptom fixed: parser errors before the first script statement, no `HELPER START`, and helper exit code 1.
+- Verification status: exact failure reproduced in GitHub's Windows runner. BOM correction committed; the next CI run must pass the Windows PowerShell 5.1 self-test and Inno compilation before a replacement installer is provided. Actual Yandex Browser UI automation remains unverified.
+- Prevention rule: every PowerShell script containing non-ASCII text that must run under Windows PowerShell 5.1 must be UTF-8 with BOM, and CI must execute it under that exact host rather than relying only on PowerShell 7 parsing.
