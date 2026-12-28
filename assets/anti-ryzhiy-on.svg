@@ -10,4 +10,4 @@
 <path d="M60 75q4 4 8 0" fill="none" stroke="#9e4f37" stroke-width="3" stroke-linecap="round"/>
 <path d="M47 84q17 13 34 0" fill="none" stroke="#fff1df" stroke-width="4" stroke-linecap="round"/>
 <path d="m88 39 8 8" stroke="#fff6ea" stroke-width="4" stroke-linecap="round"/>
-</svg>
+<g id="stop-sign" transform="translate(0 0)"><circle cx="92" cy="92" r="25" fill="#ffffff" stroke="#ffffff" stroke-width="8"/><circle cx="92" cy="92" r="22" fill="#fff" stroke="#dc2626" stroke-width="7"/><path d="M76.5 107.5 107.5 76.5" stroke="#dc2626" stroke-width="8" stroke-linecap="round"/></g></svg>
