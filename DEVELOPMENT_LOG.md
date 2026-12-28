@@ -400,3 +400,18 @@ Inspect the latest workflow YAML and CRX3 builder after the latest commit, valid
 - Fix commit: recorded in the feature branch immediately after INSTALLER-031; source was re-fetched after the update.
 - Verification: source-level reference check only so far. The Windows PowerShell parser and full CI run must confirm syntax and packaging.
 - Prevention rule: after renaming a parameter, search the entire function and all callers for every old identifier before committing; include the no-window timeout path in review.
+
+
+### INSTALLER-033 — prevent duplicate Enter and guard native folder-picker focus
+
+- Source review of the latest helper found a concrete unsafe transition: after pasting the extension path, it sent Enter, then attempted to find a confirmation button and sent a second Enter when that button was not exposed through UI Automation. If the first Enter had already closed the picker, the second keystroke could reach the browser or another foreground application.
+- The previous picker lookup also depended primarily on localized window-title text and called SetFocus() without verifying that the picker HWND actually became the foreground window before keyboard input.
+- Correction in installer/windows/InstallExtension.ps1:
+  - Snapshot top-level HWNDs before opening the picker and identify the newly created dialog using title, browser process ID, window class, and foreground state; log the candidate window identity.
+  - Require a valid picker HWND and verify the exact picker HWND is foreground before Ctrl+L, clipboard paste, and path navigation. Abort keyboard input immediately if focus changes.
+  - Add an IsWindow check to detect whether the picker closed during path navigation.
+  - Remove the automatic second Enter and all synthetic final confirmation. The helper now leaves the picker open with the target path navigated and waits up to 120 seconds for the user to click the browser's final Select folder confirmation. Only after that window closes does it verify the extension card.
+- Affected workflow/artifact: prior run #158 / Windows installer artifact 18019039706 contains the older helper and must not be used to validate this correction.
+- Observable symptom addressed: accidental extra Enter could be delivered after the native picker closed; focus drift could send the path to the wrong application; localized picker titles could prevent recognition.
+- Verification status: source-level edit only at commit time. PowerShell parser, full CI, EXE compilation, artifact upload, and actual Yandex Browser runtime are pending and must be reported separately.
+- Prevention rule: never send a fallback keystroke after a dialog action without re-checking its HWND and foreground state; never treat SetFocus as proof of focus; leave browser security confirmation to the user.
