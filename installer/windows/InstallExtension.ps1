@@ -27,7 +27,7 @@ function ClickUI($e) {
 }
 function GetWindow($name) {
  $until=(Get-Date).AddSeconds(35)
- while((Get-Date)-lt $until) {
+ while((Get-Date) -lt $until) {
   foreach($p in @(Get-Process -Name $name -ErrorAction SilentlyContinue | Where-Object {$_.MainWindowHandle -ne 0})) {
    try {$e=[System.Windows.Automation.AutomationElement]::FromHandle($p.MainWindowHandle);if($e){return @{P=$p;E=$e}}}catch{}
   }
@@ -53,7 +53,7 @@ try {
  if(!$dev){throw "Не найден переключатель «Режим разработчика». Браузер мог изменить интерфейс или не предоставить его через UI Automation."}
  try {
   $state=$dev.GetCurrentPattern([System.Windows.Automation.TogglePattern]::Pattern).Current.ToggleState
-  if($state-ne[System.Windows.Automation.ToggleState]::On){ClickUI $dev}
+  if($state -ne[System.Windows.Automation.ToggleState]::On){ClickUI $dev}
  } catch {ClickUI $dev}
  Start-Sleep -Seconds 2
 
@@ -64,10 +64,10 @@ try {
 
  $dialog=$null
  $until=(Get-Date).AddSeconds(15)
- while((Get-Date)-lt $until -and !$dialog) {
+ while((Get-Date) -lt $until -and !$dialog) {
   $wins=[System.Windows.Automation.AutomationElement]::RootElement.FindAll([System.Windows.Automation.TreeScope]::Children,[System.Windows.Automation.Condition]::TrueCondition)
   foreach($candidate in $wins) {
-   try {if($candidate.Current.Name-match 'Select.*(folder|directory)|Выбор папки|Выберите папку|Выбор каталога'){$dialog=$candidate;break}}catch{}
+   try {if($candidate.Current.Name -match 'Select.*(folder|directory)|Выбор папки|Выберите папку|Выбор каталога'){$dialog=$candidate;break}}catch{}
   }
   if(!$dialog){Start-Sleep -Milliseconds 400}
  }
