@@ -154,7 +154,7 @@ jobs:
           foreach ($marker in @("Обновите страницу Whereby", "АнтиРыжий", "249,244,237")) {
             if (-not $helper.Contains($marker)) { throw "Windows wizard is missing: $marker" }
           }
-          foreach ($marker in @("вернитесь на вкладку с комнатой Whereby", "обновите страницу", "#eee3d7")) {
+          foreach ($marker in @("вернитесь на вкладку с комнатой Whereby", "обновите страницу", "#f0e6da")) {
             if (-not $guide.Contains($marker)) { throw "Browser guide is missing: $marker" }
           }
           foreach ($asset in @("assets/anti-ryzhiy-on.svg", "assets/anti-ryzhiy-off.svg")) {
