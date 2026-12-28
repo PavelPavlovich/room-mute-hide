@@ -51,7 +51,7 @@ try {
    $manifest=Join-Path $ExtensionPath 'manifest.json'
    if (Test-Path -LiteralPath $manifest) { Copy-Item -LiteralPath $manifest -Destination (Join-Path $targetPath 'manifest.json') -Force }
    $steps.Add(@{Title='Откройте отладку дополнений';Body='Откройте about:debugging#/runtime/this-firefox и нажмите «Загрузить временное дополнение…».'})
-   $steps.Add(@{Title='Выберите manifest.json';Body=("Выберите файл room-mute-hide-firefox.xpi в папке:"+$nl+$targetPath+$nl+$nl+'Важно: неподписанный пакет загружается временно и отключается после перезапуска Firefox. Это ограничение Firefox.')})
+   $steps.Add(@{Title='Выберите manifest.json';Body=("В окне выбора укажите файл manifest.json в подготовленной папке:"+$nl+$targetPath+$nl+$nl+'Важно: неподписанное дополнение загружается временно и отключается после перезапуска Firefox. Это ограничение Firefox.')})
    $steps.Add(@{Title='Проверьте временную установку';Body='Убедитесь, что Room Mute & Hide появился в списке временных дополнений. После перезапуска его потребуется загрузить снова.'})
    $steps.Add(@{Title='Обновите страницу Whereby';Body='Обязательно вернитесь на вкладку с открытой комнатой Whereby и обновите страницу клавишей Ctrl+R или кнопкой обновления браузера. Только после этого АнтиРыжий начнёт работать в текущей комнате.'})
   }
