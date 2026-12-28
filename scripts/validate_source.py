@@ -193,7 +193,7 @@ def main() -> int:
         artwork = (ROOT / "extension" / asset).read_text(encoding="utf-8")
         if artwork.count("<rect") < 9 or artwork.count("<circle") < 50 or "<path" not in artwork:
             print(f"PCB wallpaper must contain chips, traces, and micro-components: {asset}", file=sys.stderr); return 1
-    if manifest["version"] != "1.4.8": print("Manifest version must be 1.4.8 for the popup UI update.", file=sys.stderr); return 1
+    if manifest["version"] != "1.4.9": print("Manifest version must be 1.4.9 for the popup UI update.", file=sys.stderr); return 1
     # UI-019: large readable text, classic themes, separate settings, and toolbar master switch.
     if manifest["version"] != "1.4.9":
         print("Manifest version must be 1.4.9 for UI-019.", file=sys.stderr); return 1
