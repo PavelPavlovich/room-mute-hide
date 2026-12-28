@@ -111,6 +111,16 @@ def main() -> int:
     if "manifest.json" not in (ROOT / "docs" / "INSTALL.ru.md").read_text(encoding="utf-8"):
         print("Russian installation guide must identify the selected unpacked folder by manifest.json.", file=sys.stderr)
         return 1
+    installer = (ROOT / "installer" / "windows" / "InstallExtension.ps1").read_text(encoding="utf-8-sig")
+    if "Скопировать адрес" not in installer or "Clipboard]::SetText" not in installer:
+        print("Windows wizard must provide a copyable browser extensions URL.", file=sys.stderr)
+        return 1
+    if "ArgumentList @($info.Url)" not in installer or "--new-tab" in installer:
+        print("Chromium URL navigation must reuse the existing browser instance without --new-tab.", file=sys.stderr)
+        return 1
+    if "Ctrl+L" not in (ROOT / "docs" / "INSTALL.ru.md").read_text(encoding="utf-8"):
+        print("Russian guide must explain the copy/paste address-bar shortcut.", file=sys.stderr)
+        return 1
     print(
         f"Source validation passed: Manifest V{manifest['manifest_version']} "
         f"{manifest['version']}, {len(js_files)} JavaScript files, Python scripts."
