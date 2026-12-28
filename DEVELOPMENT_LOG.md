@@ -147,3 +147,10 @@ This is the durable record of known bad builds, the cause found, and the commit 
 - Icon update: recovered the user's latest approved image from the previous conversation, generated the 128×128 app icon asset from that exact image, and pointed all manifest icon sizes to the same high-resolution source so the browser can downscale it.
 - Manifest version advanced to 1.3.1.
 - Verification boundary: this source change must pass CI and the resulting EXE must be tested on Windows. It does not create store signing, publisher approval, or a native silent-install capability.
+
+
+### F-014 — first icon blob was truncated during binary transfer
+
+- **DO NOT USE** commit `a939119c7945ea3834fc95ef82753d3a3cf1d0f8` as a distributable icon build: the first manually transferred base64 payload was incomplete. Its Git blob must be replaced before packaging.
+- Cause: the binary payload was truncated while being transferred into the GitHub blob API.
+- Correction: replace the icon with a freshly quantized, complete 128×128 PNG generated from the exact recovered source image. Verify the PNG signature, dimensions, and terminal IEND chunk before considering the asset valid.
