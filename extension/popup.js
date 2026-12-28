@@ -53,9 +53,13 @@ async function send(msg) {
 }
 function toggle(item, key) {
   const b = document.createElement('button');
-  b.type = 'button'; b.textContent = texts[key];
+  const actionKey = key === 'mute' ? (item.mute ? 'unmuteAction' : 'muteAction') : (item.hide ? 'showAction' : 'hideAction');
+  b.type = 'button';
+  b.className = `participant-action participant-action-${key}`;
+  b.textContent = texts[actionKey];
+  b.title = `${texts[actionKey]} — ${item.name}`;
   b.setAttribute('aria-pressed', String(item[key]));
-  b.setAttribute('aria-label', `${texts[key]}: ${item.name}`);
+  b.setAttribute('aria-label', `${texts[actionKey]}: ${item.name}`);
   b.dataset.focus = `${item.id} ${key}`;
   b.onclick = () => send({ type: 'set', id: item.id, key, value: !item[key] });
   return b;
@@ -89,7 +93,7 @@ function render(state) {
   $('status').textContent = !state ? texts.noRoom : !items.length ? texts.empty : visibleItems.length ? '' : participantView === 'blocked' ? texts.noBlocked : texts.noClear;
   $('list').replaceChildren(...visibleItems.map(item => {
     const li = document.createElement('li'), who = document.createElement('div');
-    li.className = item.mute || item.hide ? 'participant-blocked' : 'participant-clear';
+    li.className = (item.mute || item.hide ? 'participant-blocked' : 'participant-clear') + (item.kind === 'embed' ? ' participant-embed' : '');
     who.className = 'who';
     const name = document.createElement('div'); name.className = 'name'; name.textContent = item.name; name.title = item.name;
     const id = document.createElement('div'); id.className = 'id';
@@ -97,12 +101,9 @@ function render(state) {
       item.why && texts[WHY[item.why]], item.kind !== 'embed' && `ID ${item.id}`]
       .filter(Boolean).join(' · ');
     id.title = item.id; who.append(name,id); li.append(who);
-    if (item.kind !== 'embed') {
-      li.append(toggle(item,'mute'));
-      const make=document.createElement('button');make.type='button';make.className='mask-create';make.textContent='✦ '+texts.makeMask;
-      make.title=texts.makeMask+' — '+item.name;make.onclick=()=>makeMask(item,make);li.append(make);
-    }
-    li.append(toggle(item,'hide')); return li;
+    if (item.kind !== 'embed') li.append(toggle(item,'mute'));
+    li.append(toggle(item,'hide'));
+    return li;
   }));
   if (focus) root.querySelector(`[data-focus="${CSS.escape(focus)}"]`)?.focus();
 }

@@ -174,6 +174,26 @@ def main() -> int:
     for browser in ("Google Chrome","Microsoft Edge","Brave","Opera","Vivaldi","Яндекс Браузер","Mozilla Firefox"):
         if browser not in (ROOT / "docs" / "INSTALL.ru.md").read_text(encoding="utf-8"):
             print(f"Russian browser-specific guide is missing: {browser}", file=sys.stderr); return 1
+    # UI-018: two participant actions, preserved gap filling, responsive type, and localized controls.
+    if 'data-setting="closeGaps"' not in popup_html or "closeGaps: true" not in (ROOT / "extension" / "settings.js").read_text(encoding="utf-8"):
+        print("The fill-hidden-space preference and its default must remain available.", file=sys.stderr); return 1
+    for marker in ("closeGaps:'Заполнять место скрытых окон'", "closeGaps:'Fill the space left by hidden windows'", "closeGaps:'Заповнювати місце прихованих вікон'"):
+        if marker not in i18n_js: print("Gap-filling translations are incomplete.", file=sys.stderr); return 1
+    if "const make=document.createElement('button')" in popup_js or "li.append(toggle(item,'mute'))" not in popup_js or "li.append(toggle(item,'hide'))" not in popup_js:
+        print("Participant rows must expose only sound and video actions; mask creation belongs in its own section.", file=sys.stderr); return 1
+    for marker in ("muteAction:'Mute sound'", "unmuteAction:'Turn sound on'", "hideAction:'Hide video'", "showAction:'Show video'",
+                   "muteAction:'Заглушить звук'", "unmuteAction:'Включить звук'", "hideAction:'Скрыть видео'", "showAction:'Показать видео'",
+                   "muteAction:'Вимкнути звук'", "unmuteAction:'Увімкнути звук'", "hideAction:'Приховати відео'", "showAction:'Показати відео'"):
+        if marker not in i18n_js: print(f"Missing participant action translation: {marker}", file=sys.stderr); return 1
+    if "grid-template-columns:minmax(0,1fr) repeat(2,minmax(86px,auto))" not in popup_css or "--type-md:clamp(" not in popup_css or "overflow-wrap:anywhere" not in popup_css:
+        print("Participant actions must fit without overlap and use responsive typography.", file=sys.stderr); return 1
+    for marker in ('data-t-label="participantsLabel"', 'data-t-label="helpLabel"', 'data-t-label="closeLabel"', 'data-t-label="chooseParticipant"'):
+        if marker not in popup_html: print(f"Missing localized popup accessibility label: {marker}", file=sys.stderr); return 1
+    for asset in ("pcb-light.svg", "pcb-dark.svg"):
+        artwork = (ROOT / "extension" / asset).read_text(encoding="utf-8")
+        if artwork.count("<rect") < 9 or artwork.count("<circle") < 50 or "<path" not in artwork:
+            print(f"PCB wallpaper must contain chips, traces, and micro-components: {asset}", file=sys.stderr); return 1
+    if manifest["version"] != "1.4.8": print("Manifest version must be 1.4.8 for the popup UI update.", file=sys.stderr); return 1
     # UI-017: theme-aware PCB wallpaper and saturated, crisp section icons.
     if '--pcb-wallpaper: url("pcb-light.svg")' not in popup_css or '--pcb-wallpaper: url("pcb-dark.svg")' not in popup_css:
         print("Light and dark themes must select their matching PCB wallpaper assets.", file=sys.stderr); return 1
@@ -187,11 +207,11 @@ def main() -> int:
         print("Section icons must use crisp, saturated per-section accent colors.", file=sys.stderr); return 1
     if "drop-shadow(" in icon_rules or "filter:" in icon_rules:
         print("Section icons must remain crisp without blurred glow.", file=sys.stderr); return 1
-    for theme_token in ("--icon-cyan: #159fc7", "--icon-cyan: #45d7ff", "--icon-amber: #ffc15b", "--icon-coral: #ff7898", "--icon-blue: #83aaff", "--icon-green: #4ce2a1"):
+    for theme_token in ("--icon-cyan:#087f9d", "--icon-cyan:#53dcf4", "--icon-amber:#ffd078", "--icon-coral:#ff907e", "--icon-blue:#91baff", "--icon-green:#62e2a5"):
         if theme_token not in popup_css:
             print(f"Popup theme wallpaper or saturated icon palette is missing: {theme_token}", file=sys.stderr); return 1
-    if manifest["version"] != "1.4.7":
-        print("Manifest version must be 1.4.7 for the PCB wallpaper and saturated icon update.", file=sys.stderr); return 1
+    if manifest["version"] != "1.4.8":
+        print("Manifest version must be 1.4.8 for the PCB wallpaper and saturated icon update.", file=sys.stderr); return 1
     # INSTALLER-059: use the actual Inno Setup destination, with Desktop as the new-install default.
     helper = (ROOT / "installer" / "windows" / "InstallExtension.ps1").read_text(encoding="utf-8-sig")
     iss = (ROOT / "installer" / "windows" / "RoomMuteHide.iss").read_text(encoding="utf-8")

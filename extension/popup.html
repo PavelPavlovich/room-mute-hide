@@ -37,7 +37,7 @@
     <button id="reset" type="button" class="link" data-t="reset" hidden></button>
   </div>
   <p id="status" role="status"></p>
-  <div class="participant-tabs" role="tablist" aria-label="Participants">
+  <div class="participant-tabs" role="tablist" data-t-label="participantsLabel">
     <button id="blockedTab" class="participant-tab blocked-tab" type="button" role="tab" aria-selected="true" aria-controls="list"><span data-t="blockedTab"></span><span id="blockedCount" class="participant-tab-count">0</span></button>
     <button id="clearTab" class="participant-tab clear-tab" type="button" role="tab" aria-selected="false" aria-controls="list"><span data-t="clearTab"></span><span id="clearCount" class="participant-tab-count">0</span></button>
   </div>
@@ -55,11 +55,11 @@
 
 <section class="fold-panel">
   <details>
-    <summary><svg class="tab-icon tab-icon-mask" aria-hidden="true"><use href="#icon-mask"/></svg><span data-t="masks"></span><button class="help-icon" type="button" data-help="masks" aria-label="Help">?</button></summary>
+    <summary><svg class="tab-icon tab-icon-mask" aria-hidden="true"><use href="#icon-mask"/></svg><span data-t="masks"></span><button class="help-icon" type="button" data-help="masks" data-t-label="helpLabel">?</button></summary>
     <p class="hint" data-t="masksHint"></p>
     <div class="mask-create-row">
       <label class="mask-target-label" for="maskTarget"><span data-t="maskTargetLabel"></span>
-        <select id="maskTarget" aria-label="Choose a participant">
+        <select id="maskTarget" data-t-label="chooseParticipant">
           <option value="" data-t="maskChoose"></option>
         </select>
       </label>
@@ -85,7 +85,7 @@
 
 <section class="fold-panel">
   <details>
-    <summary><svg class="tab-icon tab-icon-names" aria-hidden="true"><use href="#icon-ban"/></svg><span data-t="names"></span><button class="help-icon" type="button" data-help="names" aria-label="Help">?</button></summary>
+    <summary><svg class="tab-icon tab-icon-names" aria-hidden="true"><use href="#icon-ban"/></svg><span data-t="names"></span><button class="help-icon" type="button" data-help="names" data-t-label="helpLabel">?</button></summary>
     <textarea id="names" rows="2" data-t-hint="namesHint" spellcheck="false"></textarea>
   </details>
 </section>
@@ -105,7 +105,7 @@
 </section>
 
 <dialog id="helpDialog" class="help-dialog" aria-labelledby="helpTitle">
-  <div class="help-head"><h2 id="helpTitle"></h2><button id="helpClose" class="help-close" type="button" aria-label="Close">×</button></div>
+  <div class="help-head"><h2 id="helpTitle"></h2><button id="helpClose" class="help-close" type="button" data-t-label="closeLabel">×</button></div>
   <div id="helpContent" class="help-content"></div>
 </dialog>
 
