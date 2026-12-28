@@ -55,7 +55,7 @@ jobs:
           if tag != expected:
               raise SystemExit(f"Release tag {tag} does not match manifest version {expected}")
           with open(os.environ["GITHUB_OUTPUT"], "a") as output:
-              output.write(f"tag={tag}\\n")
+              output.write(f"tag={tag}\n")
           print(f"Release version verified: {tag}")
           PY
 
