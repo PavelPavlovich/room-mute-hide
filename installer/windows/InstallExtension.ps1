@@ -167,7 +167,7 @@ function Get-BrowserWindow {
         Start-Sleep -Milliseconds 400
     }
 
-    throw "Не удалось получить видимое окно процесса браузера '$ProcessName'."
+    throw "Не удалось получить видимое окно процессов браузера '$($ProcessNames -join ', ')'."
 }
 
 function Focus-BrowserWindow {
