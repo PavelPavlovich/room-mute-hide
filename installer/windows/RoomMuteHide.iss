@@ -227,10 +227,18 @@ begin
         ' -Browser "' + SelectedBrowser + '"' +
         ' -BrowserExe "' + SelectedBrowserExe + '"' +
         ' -ExtensionPath "' + ExpandConstant('{app}\browsers\' + SelectedBrowser) + '"';
-      if not ShellExec('', 'powershell.exe', PowerShellParams, ExpandConstant('{app}'), SW_SHOWNORMAL, ewWaitUntilTerminated, ErrorCode) then
-        MsgBox('Не удалось запустить помощник автоматической установки. Код ошибки: ' + IntToStr(ErrorCode), mbError, MB_OK)
-      else if ErrorCode <> 0 then
-        MsgBox('Помощник автоматической установки завершился с ошибкой.' + #13#10 + 'Подробный журнал: ' + ExpandConstant('{app}\InstallExtension.log'), mbError, MB_OK);
+      SaveStringToFile(ExpandConstant('{app}\InstallExtension.log'),
+        '[' + GetDateTimeString('yyyy-mm-dd hh:nn:ss', '-', ':') + '] INSTALLER: запуск PowerShell helper' + #13#10, True);
+      if not ShellExec('', 'powershell.exe', PowerShellParams, ExpandConstant('{app}'), SW_SHOWNORMAL, ewWaitUntilTerminated, ErrorCode) then begin
+        SaveStringToFile(ExpandConstant('{app}\InstallExtension.log'),
+          'INSTALLER ERROR: ShellExec не смог запустить powershell.exe; code=' + IntToStr(ErrorCode) + #13#10, True);
+        MsgBox('Не удалось запустить помощник автоматической установки. Код ошибки: ' + IntToStr(ErrorCode), mbError, MB_OK);
+      end else begin
+        SaveStringToFile(ExpandConstant('{app}\InstallExtension.log'),
+          'INSTALLER: PowerShell завершился; exit code=' + IntToStr(ErrorCode) + #13#10, True);
+        if ErrorCode <> 0 then
+          MsgBox('Помощник автоматической установки завершился с ошибкой.' + #13#10 + 'Журнал: ' + ExpandConstant('{app}\InstallExtension.log'), mbError, MB_OK);
+      end;
     end;
   end;
 end;
