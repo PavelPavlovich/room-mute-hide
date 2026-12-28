@@ -128,11 +128,12 @@ li button[aria-pressed="true"] { border-color: var(--accent); background: var(--
 .fold-panel details > :not(summary) { margin-left: 12px; margin-right: 12px; }
 .fold-panel details > .hint:first-of-type { margin-top: 10px; margin-bottom: 10px; font-size: 11px; line-height: 1.45; }
 .profile, .mask-card { margin: 7px 0; padding: 10px; border: 1px solid var(--line); border-radius: 11px; background: var(--surface-secondary); }
-.profile-top { display: grid; grid-template-columns: 38px minmax(0, 1fr); align-items: center; gap: 8px; }
-.profile-top > .inline, .profile-top > .danger, .profile-top > .hint { grid-row: 2; }
-.profile-top > .inline { justify-self: start; }
-.profile-top > .danger { justify-self: end; }
-.profile-top > .hint { grid-column: 1 / -1; grid-row: 3; }
+.profile-top { display: grid; grid-template-columns: 38px minmax(0, 1fr); align-items: center; gap: 9px 10px; }
+.profile-top > input[type="text"] { grid-column: 2; grid-row: 1; width: 100%; }
+.profile-top > .profile-color-control { grid-column: 1; grid-row: 1; }
+.profile-top > .inline { grid-column: 1; grid-row: 2; justify-self: start; }
+.profile-top > .danger { grid-column: 2; grid-row: 2; justify-self: end; }
+.profile-top > .hint { grid-column: 1 / -1; grid-row: 3; min-width: 0; overflow-wrap: anywhere; }
 .profile-color-control { position: relative; display: grid; grid-template-columns: 38px auto; align-items: center; gap: 7px; min-width: 0; color: var(--muted); font: 10px/1 ui-monospace, SFMono-Regular, Menlo, monospace; }
 .profile-top input[type="color"] { width: 38px; height: 38px; padding: 3px; border: 1px solid var(--line); border-radius: 11px; background: var(--surface); cursor: pointer; }
 .profile-top input[type="color"]::-webkit-color-swatch-wrapper { padding: 1px; }
@@ -140,9 +141,10 @@ li button[aria-pressed="true"] { border-color: var(--accent); background: var(--
 .profile-top input[type="color"]::-moz-color-swatch { border: 0; border-radius: 7px; }
 .profile-color-control span { overflow: hidden; text-overflow: ellipsis; }
 .mask-card .profile-top { grid-template-columns: minmax(0, 1fr) auto; }
-.mask-card .profile-top > .inline { grid-column: 1; grid-row: 2; }
-.mask-card .profile-top > .hint { grid-column: 1; grid-row: 3; }
-.mask-card .profile-top > .danger { grid-column: 2; grid-row: 2; }
+.mask-card .profile-top > input[type="text"] { grid-column: 1; grid-row: 1; width: 100%; }
+.mask-card .profile-top > .inline { grid-column: 2; grid-row: 1; justify-self: end; }
+.mask-card .profile-top > .hint { grid-column: 1; grid-row: 2; }
+.mask-card .profile-top > .danger { grid-column: 2; grid-row: 2; justify-self: end; }
 .profile-top input[type="color"] { width: 30px; height: 30px; padding: 2px; border: 1px solid var(--line); border-radius: 7px; background: var(--surface); }
 .profile-top input[type="text"], .mask-card input[type="text"] {
   width: 100%; min-width: 0; padding: 7px 8px; border: 1px solid var(--line);
