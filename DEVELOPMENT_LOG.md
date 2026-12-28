@@ -61,3 +61,9 @@ This is the durable record of known bad builds, the cause found, and the commit 
 3. Keep separate statuses: source review, CI build, installer launch, browser detection, extension load, and live Whereby behavior. Do not promote one status based on another.
 4. Before publishing a release, compare the fork with upstream, inspect changed files, validate JSON and JavaScript syntax, build every browser package, compile the Windows installer, and record any checks that cannot be run in CI.
 5. Keep Beta-only diagnostic bridge code and permissions out of public Release packages. Never commit private Beta source in plaintext.
+
+### F-005 — release workflow output newline was double-escaped in a workflow refactor
+
+- A source review found that the rewritten release-version step would write the literal characters `\\n` to `GITHUB_OUTPUT` instead of ending the output variable with a newline.
+- Status: **fixed before any release was attempted**. The affected workflow revision must not be used for tag-based release publishing.
+- Correction: the follow-up commit `[recorded in the next workflow run]` restores the single newline escape. This is a workflow configuration defect, not an extension-package defect.
