@@ -77,3 +77,12 @@ This is the durable record of known bad builds, the cause found, and the commit 
 - Cause: the pipeline was designed around unpacked-folder loading rather than each browser's supported distribution and signing channel. Calling the EXE an installer overstated what it does.
 - Required correction: generate a stable-key-signed CRX3 for supported direct CRX installation (notably Yandex Browser), use official extension-store distribution where browser policy requires it (Chrome/Edge and other store-based channels), and obtain a Mozilla-signed XPI for permanent Firefox installation. Preserve signing keys outside the public repository and use them only through protected CI secrets. The Windows bootstrapper must launch the correct browser-specific install flow, not copy an extension directory and call that installation.
 - Verification limit: a valid package build alone cannot prove store approval, browser acceptance, or installation. Each target must be tested separately.
+
+
+### F-007 — first CRX3 encoder revisions were invalid; corrected in the feature branch
+
+- **DO NOT USE** commit [732228d](https://github.com/PavelPavlovich/room-mute-hide/commit/732228d121326bc603b7f31530c43bcebcbc9f9a): the first encoder draft used the wrong protobuf field and signed the wrong header bytes.
+- **DO NOT USE** commit [489bb3e](https://github.com/PavelPavlovich/room-mute-hide/commit/489bb3e68f962fb4fffa40c191cfbcc682a3f8f9): the attempted correction did not fully replace the old header construction and left an undefined variable.
+- Corrected implementation: [ca43581](https://github.com/PavelPavlovich/room-mute-hide/commit/ca43581e30dabf49977a763d0041c15dfc983a5a), which uses the CRX3 signed-header-data field and signs the specified domain separator, header length, signed header data, and ZIP payload.
+- Added disposable-key self-test in [0097dd2](https://github.com/PavelPavlovich/room-mute-hide/commit/0097dd2be30b3f162f5e9203c24c760629e75683). It verifies generated signatures and archive structure without retaining or exporting the test key.
+- Status: implementation is **not release-approved** until the self-test runs in CI and a browser accepts the resulting package. A stable production private key must be supplied through protected GitHub Actions secrets; it must never be committed to the repository.
