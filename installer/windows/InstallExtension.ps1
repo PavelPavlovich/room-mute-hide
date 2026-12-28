@@ -51,7 +51,7 @@ try {
    $manifest=Join-Path $ExtensionPath 'manifest.json'
    if (Test-Path -LiteralPath $manifest) { Copy-Item -LiteralPath $manifest -Destination (Join-Path $targetPath 'manifest.json') -Force }
    $steps.Add(@{Title='Откройте отладку дополнений';Body='Откройте about:debugging#/runtime/this-firefox и нажмите «Загрузить временное дополнение…».'})
-   $steps.Add(@{Title='Выберите manifest.json';Body=("Выберите manifest.json в папке:"+$nl+$targetPath+$nl+$nl+'Важно: неподписанный пакет загружается временно и отключается после перезапуска Firefox. Это ограничение Firefox.')})
+   $steps.Add(@{Title='Выберите manifest.json';Body=("Выберите файл room-mute-hide-firefox.xpi в папке:"+$nl+$targetPath+$nl+$nl+'Важно: неподписанный пакет загружается временно и отключается после перезапуска Firefox. Это ограничение Firefox.')})
    $steps.Add(@{Title='Проверьте временную установку';Body='Убедитесь, что Room Mute & Hide появился в списке временных дополнений. После перезапуска его потребуется загрузить снова.'})
   }
  } else {
@@ -91,6 +91,19 @@ try {
   $s=$steps[$script:stepIndex];$count.Text="ШАГ $($script:stepIndex+1) ИЗ $($steps.Count)";$heading.Text=$s.Title;$body.Text=$s.Body
   $bar.Value=$script:stepIndex;$back.Enabled=($script:stepIndex -gt 0)
   if ($script:stepIndex -eq ($steps.Count-1)) {$next.Text='Завершить ✓'} else {$next.Text='Выполнил →'}
+  $newBitmap=New-Object Drawing.Bitmap(620,105)
+  $canvas=[Drawing.Graphics]::FromImage($newBitmap)
+  $canvas.Clear([Drawing.Color]::FromArgb(230,237,246))
+  $accent=New-Object Drawing.SolidBrush([Drawing.Color]::FromArgb(42,112,190))
+  $textBrush=New-Object Drawing.SolidBrush([Drawing.Color]::FromArgb(39,53,70))
+  $numberFont=New-Object Drawing.Font('Segoe UI',22,[Drawing.FontStyle]::Bold)
+  $stepFont=New-Object Drawing.Font('Segoe UI',13,[Drawing.FontStyle]::Bold)
+  $canvas.FillEllipse($accent,18,22,58,58)
+  $canvas.DrawString([string]($script:stepIndex+1),$numberFont,[Drawing.Brushes]::White,34,32)
+  $canvas.DrawString('ИНСТРУКЦИЯ ДЛЯ '+$info.Name.ToUpperInvariant(),$stepFont,$accent,96,24)
+  $canvas.DrawString($s.Title,$stepFont,$textBrush,96,55)
+  $canvas.Dispose();$accent.Dispose();$textBrush.Dispose();$numberFont.Dispose();$stepFont.Dispose()
+  $oldImage=$picture.Image;$picture.Image=$newBitmap;if($oldImage){$oldImage.Dispose()}
  }
  $back.Add_Click({if($script:stepIndex -gt 0){$script:stepIndex--;&$render}})
  $next.Add_Click({
