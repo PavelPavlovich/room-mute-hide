@@ -23,7 +23,7 @@ Workflow: [Build browser extensions](../.github/workflows/build-extension.yml).
 - Artifacts are retained for 30 days.
 - A GitHub Release is created when a version tag is pushed.
 
-To run manually: open **Actions → Build browser extensions → Run workflow**.
+To run a build manually: open **Actions → Build browser extensions → Run workflow**. To publish a release without creating a tag locally, select **Publish a GitHub Release from the current main branch** before starting the workflow. It uses the version from `extension/manifest.json` and creates the matching `v<version>` tag and release.
 
 ## Publishing a release
 
