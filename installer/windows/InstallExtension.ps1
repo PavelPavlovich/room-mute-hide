@@ -40,6 +40,7 @@ try {
  $steps=New-Object 'System.Collections.Generic.List[object]'
  $steps.Add(@{Title='Файлы расширения подготовлены';Body=("Пакет скопирован в папку на Рабочем столе:"+$nl+$targetPath+$nl+$nl+'Не перемещайте и не удаляйте эту папку, пока используете расширение.')})
  if ($Browser -eq 'firefox') {
+  $steps.Add(@{Title='Откройте Firefox';Body=('Если Firefox закрыт, запустите его обычным способом. Если он уже открыт, оставьте его открытым.'+$nl+$nl+'Затем нажмите «Выполнил». Мастер попробует открыть страницу дополнений в новой вкладке уже работающего окна. Если не получилось, скопируйте адрес кнопкой ниже и вставьте его в адресную строку: Ctrl+L, Ctrl+V, Enter.')})
   $xpi=Join-Path $ExtensionPath 'room-mute-hide-firefox.xpi'
   if (-not (Test-Path -LiteralPath $xpi -PathType Leaf)) { throw "Не найден Firefox XPI: $xpi" }
   Copy-Item -LiteralPath $xpi -Destination (Join-Path $targetPath 'room-mute-hide-firefox.xpi') -Force
@@ -47,6 +48,7 @@ try {
    $steps.Add(@{Title='Откройте дополнения Firefox';Body='На странице about:addons откройте меню управления дополнениями и выберите «Установить дополнение из файла…».'})
    $steps.Add(@{Title='Выберите файл расширения';Body=("Выберите файл:"+$nl+(Join-Path $targetPath 'room-mute-hide-firefox.xpi')+$nl+$nl+'Подтвердите установку, если Firefox покажет запрос.')})
    $steps.Add(@{Title='Проверьте установку';Body='Убедитесь, что Room Mute & Hide появился в списке расширений и включён.'})
+   $steps.Add(@{Title='Обновите страницу Whereby';Body='Вернитесь на вкладку с комнатой Whereby и нажмите Ctrl+R. После обновления расширение начнёт работать.'})
   } else {
    $manifest=Join-Path $ExtensionPath 'manifest.json'
    if (Test-Path -LiteralPath $manifest) { Copy-Item -LiteralPath $manifest -Destination (Join-Path $targetPath 'manifest.json') -Force }
