@@ -635,3 +635,13 @@ Inspect the latest workflow YAML and CRX3 builder after the latest commit, valid
 - Files changed: extension/popup.html, extension/popup.css, extension/popup.js, extension/i18n.js, extension/manifest.json, and this log.
 - Verification status: source syntax, both-language help rendering, click handlers, package contents, and CI build must pass. Character toggle remains pending until the two exact image assets are committed. Real popup interaction still requires user testing.
 - Prevention rule: help text must describe implemented matching semantics, not generic guesses. Reuse the user's exact character artwork; do not generate a substitute or display a broken image path.
+
+
+### UI-004 — repair popup width and malformed help-script insertion
+
+- User reported the popup collapsed into a narrow vertical strip and controls overlapped after UI-003.
+- Root causes confirmed in source and CI: the help event handlers had literal escaped newline sequences inserted between JavaScript statements, causing the source syntax validation job to fail. The popup width also depended on `96vw` and was reset to `auto` for coarse pointers, allowing extension popup intrinsic sizing to collapse. The narrow-screen participant grid declared only two columns for four children, creating implicit rows and overlap.
+- Correction: use explicit 420px popup width with a 360px minimum and viewport cap; preserve the explicit width for coarse-pointer layouts; keep all four participant-row columns; replace malformed JavaScript separators with real source line breaks; make help paragraph separators actual newline escapes.
+- Observable symptom addressed: popup must open at a stable usable width, participant controls remain in their intended row, and help event handlers parse.
+- Verification status: prior run 183 failed at source syntax validation; this correction is not considered delivered until a new CI run succeeds and its package is inspected. Browser runtime geometry still needs confirmation by the user.
+- Prevention rule: never inject escaped newline text between JavaScript statements. Run syntax validation immediately after scripted source edits, inspect popup width at desktop and narrow viewport breakpoints, and do not provide an artifact from a failed CI run.
