@@ -227,17 +227,19 @@ function Find-FolderPicker {
         foreach ($candidate in $windows) {
             try {
                 $handle = [int]$candidate.Current.NativeWindowHandle
-                $pid = [int]$candidate.Current.ProcessId
+                # $PID is a read-only automatic PowerShell variable (case-insensitive).
+                # Never use $pid for a window's process ID.
+                $windowProcessId = [int]$candidate.Current.ProcessId
                 $className = [string]$candidate.Current.ClassName
                 $title = [string]$candidate.Current.Name
                 if ($handle -eq 0 -or $handle -eq [int]$BrowserHandle) { continue }
 
                 $isNew = $KnownHandles -notcontains $handle
                 $titleMatch = ($title -match $titlePattern)
-                $nativeDialogMatch = ($isNew -and $pid -eq $BrowserProcessId -and $className -eq '#32770')
+                $nativeDialogMatch = ($isNew -and $windowProcessId -eq $BrowserProcessId -and $className -eq '#32770')
                 $foregroundDialogMatch = ($isNew -and $foreground -eq [IntPtr]$handle -and $className -match '(?i)(#32770|dialog|window)')
                 if ($titleMatch -or $nativeDialogMatch -or $foregroundDialogMatch) {
-                    Write-InstallLog ("Диалог-кандидат: title='$title'; class='$className'; pid=$pid; hwnd=$handle; new=$isNew; foreground=$($foreground -eq [IntPtr]$handle)")
+                    Write-InstallLog ("Диалог-кандидат: title='$title'; class='$className'; pid=$windowProcessId; hwnd=$handle; new=$isNew; foreground=$($foreground -eq [IntPtr]$handle)")
                     return $candidate
                 }
             }
@@ -380,16 +382,14 @@ try {
         throw "На странице $extensionsUrl не найдена кнопка «Загрузить распакованное расширение»."
     }
 
-    Write-InstallLog 'Кнопка загрузки расширения найдена; нажимаю.'
-    Invoke-UIElement -Element $loadButton
-
-    # Snapshot top-level windows before opening the native picker. This lets us
-    # distinguish the browser-owned folder dialog from unrelated desktop windows.
+    # Snapshot desktop windows BEFORE invoking Load unpacked. The picker is
+    # created by that single click; clicking the stale browser element twice can
+    # dismiss or replace the picker before we detect it.
     $knownWindowHandles = @(Get-TopLevelWindowHandles)
     $browserProcessId = [int]$window.ProcessId
     $browserHandle = [IntPtr]$window.Handle
 
-    Write-InstallLog 'Кнопка загрузки расширения найдена; нажимаю.'
+    Write-InstallLog 'Кнопка загрузки расширения найдена; нажимаю один раз.'
     Invoke-UIElement -Element $loadButton
 
     $dialog = Find-FolderPicker -BrowserProcessId $browserProcessId -BrowserHandle $browserHandle -KnownHandles $knownWindowHandles -TimeoutSeconds 25
