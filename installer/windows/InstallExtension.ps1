@@ -11,13 +11,27 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
+$LogPath = Join-Path $PSScriptRoot 'InstallExtension.log'
 
-Add-Type -AssemblyName UIAutomationClient
-Add-Type -AssemblyName UIAutomationTypes
-Add-Type -AssemblyName System.Windows.Forms
+function Write-InstallLog {
+    param([string]$Message)
+    try {
+        Add-Content -LiteralPath $LogPath -Value ("[{0:yyyy-MM-dd HH:mm:ss.fff}] {1}" -f (Get-Date), $Message) -Encoding UTF8
+    }
+    catch {
+        # Logging must never hide the original installer failure.
+    }
+}
 
-if (-not ('RoomMuteHideWindowApi' -as [type])) {
-    Add-Type -TypeDefinition @'
+try {
+    Set-Content -LiteralPath $LogPath -Value ("[{0:yyyy-MM-dd HH:mm:ss.fff}] START" -f (Get-Date)) -Encoding UTF8
+    Write-InstallLog "Параметры: Browser=$Browser; BrowserExe=$BrowserExe; ExtensionPath=$ExtensionPath"
+    Add-Type -AssemblyName System.Windows.Forms
+    Add-Type -AssemblyName UIAutomationClient
+    Add-Type -AssemblyName UIAutomationTypes
+
+    if (-not ('RoomMuteHideWindowApi' -as [type])) {
+        Add-Type -TypeDefinition @'
 using System;
 using System.Runtime.InteropServices;
 
@@ -36,6 +50,23 @@ public static class RoomMuteHideWindowApi
     public static extern uint GetWindowThreadProcessId(IntPtr hWnd, out uint processId);
 }
 '@
+    }
+}
+catch {
+    $initError = $_
+    Write-InstallLog ("INIT ERROR: " + $initError.Exception.Message)
+    Write-InstallLog ("INIT STACK: " + $initError.ScriptStackTrace)
+    try {
+        [System.Windows.Forms.MessageBox]::Show(
+            ("Не удалось запустить компоненты помощника установки.`r`n`r`n" +
+             $initError.Exception.Message + "`r`n`r`nЖурнал: " + $LogPath),
+            'Room Mute & Hide — ошибка запуска помощника',
+            [System.Windows.Forms.MessageBoxButtons]::OK,
+            [System.Windows.Forms.MessageBoxIcon]::Error
+        ) | Out-Null
+    }
+    catch {}
+    exit 1
 }
 
 function Find-NamedElement {
@@ -177,6 +208,7 @@ function Find-FolderPicker {
 }
 
 try {
+    Write-InstallLog 'Инициализация завершена; проверка браузера и пакета.'
     if (-not (Test-Path -LiteralPath $BrowserExe -PathType Leaf)) {
         throw "Исполняемый файл браузера не найден: $BrowserExe"
     }
@@ -201,12 +233,14 @@ try {
     $extensionsUrl = $urls[$Browser]
     $processName = [IO.Path]::GetFileNameWithoutExtension($BrowserExe)
 
+    Write-InstallLog "Проверки пройдены; запускаю браузер: $BrowserExe -> $extensionsUrl"
     # First ask the selected browser to open a fresh window at its extension manager.
     # A Chromium single-instance process may forward this request to an already-running
     # browser and exit, so the process returned by Start-Process is not used as the window.
     Start-Process -FilePath $BrowserExe -ArgumentList @('--new-window', $extensionsUrl) | Out-Null
 
     $window = Get-BrowserWindow -ProcessName $processName
+    Write-InstallLog "Окно браузера найдено; HWND=$($window.Handle); PID=$($window.ProcessId)"
     Focus-BrowserWindow -Window $window
 
     # Explicitly navigate the selected browser's foreground window. This also covers
@@ -216,6 +250,7 @@ try {
     [System.Windows.Forms.SendKeys]::SendWait($extensionsUrl)
     [System.Windows.Forms.SendKeys]::SendWait('{ENTER}')
     Start-Sleep -Seconds 4
+    Write-InstallLog "Переход на страницу расширений выполнен: $extensionsUrl"
 
     $window = Get-BrowserWindow -ProcessName $processName
     Focus-BrowserWindow -Window $window
@@ -245,6 +280,7 @@ try {
     if (-not $developer) {
         throw "Страница $extensionsUrl открыта, но переключатель «Режим разработчика» не найден в UI Automation."
     }
+    Write-InstallLog 'Переключатель режима разработчика найден.'
 
     $isEnabled = $false
     try {
@@ -276,9 +312,11 @@ try {
         throw "На странице $extensionsUrl не найдена кнопка «Загрузить распакованное расширение»."
     }
 
+    Write-InstallLog 'Кнопка загрузки расширения найдена; нажимаю.'
     Invoke-UIElement -Element $loadButton
 
     $dialog = Find-FolderPicker -TimeoutSeconds 20
+    Write-InstallLog "Системный диалог выбора папки найден: $($dialog.Current.Name)"
     $dialog.SetFocus()
     Start-Sleep -Milliseconds 250
 
@@ -313,9 +351,12 @@ try {
     Start-Sleep -Seconds 3
     $window = Get-BrowserWindow -ProcessName $processName
     Focus-BrowserWindow -Window $window
+    Write-InstallLog 'SUCCESS: сценарий помощника завершён.'
     exit 0
 }
 catch {
+    Write-InstallLog ("ERROR: " + $_.Exception.Message)
+    Write-InstallLog ("STACK: " + $_.ScriptStackTrace)
     $message = @(
         'Автоматическая установка не завершилась.',
         '',
@@ -324,6 +365,7 @@ catch {
         "Браузер: $Browser",
         "Страница расширений: $($urls[$Browser])",
         "Папка расширения: $ExtensionPath",
+        "Журнал: $LogPath",
         '',
         'Защита браузера не обходилась. Исправьте указанную проблему и повторите установку.'
     ) -join [Environment]::NewLine
