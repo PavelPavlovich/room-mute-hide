@@ -34,7 +34,7 @@ Source: "..\..\installer-payload\vivaldi\*"; DestDir: "{app}\browsers\vivaldi"; 
 Source: "..\..\installer-payload\yandex\*"; DestDir: "{app}\browsers\yandex"; Flags: ignoreversion recursesubdirs createallsubdirs; Check: IsBrowserSelected('yandex')
 
 Source: "..\..\installer-payload\firefox\room-mute-hide-firefox.xpi"; DestDir: "{app}\browsers\firefox"; Flags: ignoreversion; Check: IsBrowserSelected('firefox')
-Source: "..\..\installer-payload\firefox\firefox-signing-status.txt"; DestDir: "{app}\browsers\firefox"; Flags: ignoreversion; Check: IsBrowserSelected('firefox')
+Source: "..\\..\\installer-payload\\firefox\\firefox-signed.marker"; DestDir: "{app}\\browsers\\firefox"; Flags: ignoreversion skipifsourcedoesntexist; Check: IsBrowserSelected('firefox')
 [Code]
 var
   BrowserPage: TInputOptionWizardPage;
@@ -43,7 +43,6 @@ var
   SelectedBrowser: String;
   SelectedBrowserExe: String;
   ExistingInstall: Boolean;
-  FirefoxSigningStatus: String;
 
 function ExistingFile(Path: String): String;
 begin
@@ -229,9 +228,7 @@ begin
       ActionText := 'Файлы расширения подготовлены.';
 
     if SelectedBrowser = 'firefox' then begin
-      FirefoxSigningStatus := 'UNSIGNED';
-      LoadStringFromFile(ExpandConstant('{app}\browsers\firefox\firefox-signing-status.txt'), FirefoxSigningStatus);
-      if Pos('SIGNED_BY_MOZILLA', FirefoxSigningStatus) > 0 then
+      if FileExists(ExpandConstant('{app}\browsers\firefox\firefox-signed.marker')) then
         MsgBox(ActionText + #13#10 + #13#10 +
           'Пакет Firefox подписан Mozilla и подходит для обычной постоянной установки.' + #13#10 +
           'В открытом Firefox выберите «Установить дополнение из файла…», укажите:' + #13#10 +
