@@ -213,18 +213,14 @@ begin
     if SelectedBrowser = 'yandex' then PageUrl := 'browser://extensions';
     if SelectedBrowser = 'firefox' then PageUrl := 'about:addons';
 
-    { Chromium browsers require an explicit new-window switch so the internal URL
-      is treated as navigation input rather than a bare process argument. Firefox
-      uses its own -new-tab switch. }
+    // Chromium browsers receive an explicit new-window switch; Firefox uses -new-tab.
     if SelectedBrowser = 'firefox' then
       LaunchParams := '-new-tab "' + PageUrl + '"'
     else
       LaunchParams := '--new-window "' + PageUrl + '"';
 
     if not ShellExec('', SelectedBrowserExe, LaunchParams, '', SW_SHOWNORMAL, ewNoWait, ErrorCode) then
-      MsgBox('Не удалось запустить выбранный браузер. Код ошибки: ' + IntToStr(ErrorCode) +
-        #13#10 + 'Откройте страницу расширений вручную: ' + PageUrl,
-        mbError, MB_OK);
+      MsgBox('Не удалось запустить выбранный браузер. Код ошибки: ' + IntToStr(ErrorCode) + #13#10 + 'Откройте страницу расширений вручную: ' + PageUrl, mbError, MB_OK);
 
     if ExistingInstall then
       ActionText := 'Файлы расширения обновлены.'
