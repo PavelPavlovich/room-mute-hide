@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="320" viewBox="0 0 320 320" fill="none">
+<g stroke="#6aa9c2" stroke-opacity=".27" stroke-width="1">
+<path d="M0 42h24v18h22v18h18M0 148h34v-20h24v-16h22M320 34h-28v20h-22v18h-24M320 156h-34v-18h-20v-18h-24M0 276h28v-18h24v-18h22M320 280h-24v-20h-22v-18h-20"/>
+<path d="M84 0v22h18v20h20M244 0v26h-18v18h-18M0 220h18v-18h18v-18h20M320 224h-18v-18h-18v-18h-20"/>
+<path d="M116 96h26v-14h28v14h24M118 228h22v-16h28v16h28M206 116h18v-18h20v-16h18"/>
+</g>
+<g stroke="#6aa9c2" stroke-opacity=".30" fill=" #171d25" fill-opacity=".18">
+<rect x="28" y="28" width="44" height="34" rx="4"/><rect x="36" y="36" width="28" height="18" rx="2"/>
+<rect x="210" y="30" width="52" height="38" rx="4"/><rect x="219" y="38" width="34" height="22" rx="2"/>
+<rect x="142" y="132" width="54" height="42" rx="4"/><rect x="151" y="141" width="36" height="24" rx="2"/>
+<rect x="38" y="238" width="52" height="38" rx="4"/><rect x="47" y="246" width="34" height="22" rx="2"/>
+<rect x="230" y="236" width="48" height="38" rx="4"/><rect x="238" y="244" width="32" height="22" rx="2"/>
+</g>
+<g stroke="#6aa9c2" stroke-opacity=".28" stroke-width="1">
+<path d="M32 24v-6m8 6v-6m8 6v-6m8 6v-6M32 66v6m8-6v6m8-6v6m8-6v6M214 26v-6m8 6v-6m8 6v-6m8 6v-6m8 6v-6m8 6v-6M214 72v6m8-6v6m8-6v6m8-6v6m8-6v6m8-6v6"/>
+<path d="M146 128v-7m8 7v-7m8 7v-7m8 7v-7m8 7v-7m8 7v-7M146 178v7m8-7v7m8-7v7m8-7v7m8-7v7m8-7v7"/>
+<path d="M42 234v-7m8 7v-7m8 7v-7m8 7v-7m8 7v-7m8 7v-7M42 280v7m8-7v7m8-7v7m8-7v7m8-7v7m8-7v7"/>
+<path d="M234 232v-7m8 7v-7m8 7v-7m8 7v-7m8 7v-7m8 7v-7M234 278v7m8-7v7m8-7v7m8-7v7m8-7v7m8-7v7"/>
+</g>
+<g fill="#6aa9c2" fill-opacity=".34"><circle cx="24" cy="42" r="2"/><circle cx="46" cy="78" r="2"/><circle cx="292" cy="34" r="2"/><circle cx="246" cy="82" r="2"/><circle cx="84" cy="148" r="2"/><circle cx="224" cy="116" r="2"/><circle cx="28" cy="276" r="2"/><circle cx="230" cy="280" r="2"/><circle cx="116" cy="96" r="2"/><circle cx="202" cy="228" r="2"/></g>
+<g stroke="#c99a59" stroke-opacity=".27" stroke-width="1"><path d="M100 104h14v12h14v14M202 184h18v-12h14v-14M98 202h-12v-14H72v-14M270 190h-12v-12h-14v-14"/><rect x="96" y="118" width="12" height="8" rx="1"/><rect x="218" y="174" width="12" height="8" rx="1"/></g>
+</svg>
