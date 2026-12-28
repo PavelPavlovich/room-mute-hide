@@ -122,10 +122,10 @@ def main() -> int:
     background = (ROOT / "extension" / "background.js").read_text(encoding="utf-8")
     if "action.onClicked" in background or "contextMenus" in background or "setIcon" in background:
         print("Toolbar icon must not toggle enabled state or use a context-menu workaround.", file=sys.stderr); return 1
-    settings_at = popup_html.find('class="fold-panel settings-panel"')
+    auto_at = popup_html.find('data-t="auto"')
     language_at = popup_html.find('class="fold-panel language-panel"')
-    if "closeGaps" not in popup_html or settings_at < 0 or language_at < 0 or settings_at > language_at:
-        print("Fill-gaps option must remain in Settings, before Language.", file=sys.stderr); return 1
+    if 'class="fold-panel settings-panel"' in popup_html or auto_at < 0 or language_at < 0 or auto_at > language_at or 'data-setting="closeGaps"' not in popup_html[auto_at:language_at]:
+        print("Fill-gaps must be a switch in the General section; the separate Settings section must be absent.", file=sys.stderr); return 1
     if "--bg:#f1f3f6" not in popup_css or '--bg:#171a20' not in popup_css or "--bg:#e9e1d4" in popup_css:
         print("Popup must use the classic neutral light/dark theme palettes.", file=sys.stderr); return 1
     if "Ctrl+L" not in (ROOT / "docs" / "INSTALL.ru.md").read_text(encoding="utf-8"):
@@ -199,34 +199,24 @@ def main() -> int:
         print("Participant actions must fit without overlap and use responsive typography.", file=sys.stderr); return 1
     for marker in ('data-t-label="participantsLabel"', 'data-t-label="helpLabel"', 'data-t-label="closeLabel"', 'data-t-label="chooseParticipant"'):
         if marker not in popup_html: print(f"Missing localized popup accessibility label: {marker}", file=sys.stderr); return 1
-    for asset in ("pcb-light.svg", "pcb-dark.svg"):
-        artwork = (ROOT / "extension" / asset).read_text(encoding="utf-8")
-        if artwork.count("<rect") < 9 or artwork.count("<circle") < 10 or "micro-grid" not in artwork or "<path" not in artwork:
-            print(f"PCB wallpaper must contain chips, traces, and micro-components: {asset}", file=sys.stderr); return 1
+    if "pcb-wallpaper" in popup_css or "background-image:var(--pcb" in popup_css:
+        print("Popup must use a solid background without wallpaper artwork.", file=sys.stderr); return 1
     if manifest["version"] != "1.4.9": print("Manifest version must be 1.4.9 for the popup UI update.", file=sys.stderr); return 1
-    # UI-019: large readable text, classic themes, separate settings, and toolbar master switch.
+    # UI-019/UI-022: readable typography, solid classic themes, General switches, and toolbar popup.
     if manifest["version"] != "1.4.9":
         print("Manifest version must be 1.4.9 for UI-019.", file=sys.stderr); return 1
-    settings_at = popup_html.find('class="fold-panel settings-panel"')
+    auto_at = popup_html.find('data-t="auto"')
     language_at = popup_html.find('class="fold-panel language-panel"')
-    if settings_at < 0 or language_at < 0 or settings_at > language_at:
-        print("General settings and language must be separate sections, with settings first.", file=sys.stderr); return 1
-    if 'data-setting="closeGaps"' not in popup_html[settings_at:language_at]:
-        print("The closeGaps option must be in general Settings, not inside Language.", file=sys.stderr); return 1
+    if 'class="fold-panel settings-panel"' in popup_html or auto_at < 0 or language_at < 0 or auto_at > language_at:
+        print("The separate Settings panel must be removed; General and Language remain separate.", file=sys.stderr); return 1
+    if 'data-setting="closeGaps"' not in popup_html[auto_at:language_at]:
+        print("The closeGaps switch must be inside the General section.", file=sys.stderr); return 1
     if 'id="language"' not in popup_html[language_at:]:
         print("The separate Language section is missing its selector.", file=sys.stderr); return 1
-    for marker in ("settings:'Settings'", "settings:'Настройки'", "settings:'Налаштування'"):
-        if marker not in i18n_js:
-            print("The Settings section title must be translated in all locales.", file=sys.stderr); return 1
-    if "background-image:var(--pcb-wallpaper)!important" not in popup_css or "--bg:#f1f3f6" not in popup_css or "--bg:#171a20" not in popup_css:
-        print("Popup must use classic light/dark themes with the matching PCB wallpaper.", file=sys.stderr); return 1
-    if '--pcb-wallpaper:url("pcb-light.svg")' not in popup_css or '--pcb-wallpaper:url("pcb-dark.svg")' not in popup_css or "background-repeat:repeat" not in popup_css:
-        print("Both theme-specific PCB wallpapers must be active and repeat seamlessly.", file=sys.stderr); return 1
-    for artwork in ("pcb-light.svg", "pcb-dark.svg"):
-        try:
-            ET.parse(ROOT / "extension" / artwork)
-        except ET.ParseError as exc:
-            print(f"Invalid PCB wallpaper SVG {artwork}: {exc}", file=sys.stderr); return 1
+    if "pcb-wallpaper" in popup_css or "background-image:var(--pcb" in popup_css:
+        print("Popup background must be solid, without PCB wallpaper.", file=sys.stderr); return 1
+    if "--bg:#f1f3f6" not in popup_css or "--bg:#171a20" not in popup_css or "background-image:none!important" not in popup_css:
+        print("Popup must use solid classic light/dark themes.", file=sys.stderr); return 1
     if "--type-md:clamp(16px" not in popup_css or "width:560px" not in popup_css:
         print("Popup typography and width must be increased for readability.", file=sys.stderr); return 1
     if 'id="stop-sign"' not in (ROOT / "assets" / "anti-ryzhiy-on.svg").read_text(encoding="utf-8"):
