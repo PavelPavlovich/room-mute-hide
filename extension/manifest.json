@@ -1,28 +1,53 @@
 {
   "manifest_version": 3,
   "name": "Room Mute & Hide for Whereby",
-  "version": "1.2.2",
+  "version": "1.2.3",
   "description": "Mute and hide participants, shared screens, embedded videos and captions in Whereby rooms. Only changes what you see and hear.",
-  "permissions": ["storage", "alarms", "notifications", "tabs"],
-  "host_permissions": ["https://api.github.com/*"],
-  "icons": { "16": "icon16.png", "48": "icon48.png", "128": "icon128.png" },
+  "permissions": [
+    "storage",
+    "alarms",
+    "notifications",
+    "tabs"
+  ],
+  "host_permissions": [
+    "https://api.github.com/*"
+  ],
+  "icons": {
+    "16": "icon16.png",
+    "48": "icon48.png",
+    "128": "icon128.png"
+  },
   "action": {
     "default_popup": "popup.html",
     "default_title": "Room Mute & Hide",
-    "default_icon": { "16": "icon16.png", "48": "icon48.png" }
+    "default_icon": {
+      "16": "icon16.png",
+      "48": "icon48.png"
+    }
   },
   "background": {
     "service_worker": "background.js"
   },
   "content_scripts": [
     {
-      "matches": ["https://whereby.com/*", "https://*.whereby.com/*"],
-      "js": ["settings.js", "content.js"],
+      "matches": [
+        "https://whereby.com/*",
+        "https://*.whereby.com/*"
+      ],
+      "js": [
+        "settings.js",
+        "content.js"
+      ],
       "run_at": "document_idle"
     },
     {
-      "matches": ["https://whereby.com/*", "https://*.whereby.com/*"],
-      "js": ["page-layout.js"],
+      "matches": [
+        "https://whereby.com/*",
+        "https://*.whereby.com/*"
+      ],
+      "js": [
+        "page-layout.js"
+      ],
       "run_at": "document_idle",
       "world": "MAIN"
     }
@@ -32,8 +57,14 @@
     "gecko": {
       "id": "room-mute-hide@extension.local",
       "strict_min_version": "128.0",
-      "data_collection_permissions": { "required": ["none"] }
+      "data_collection_permissions": {
+        "required": [
+          "none"
+        ]
+      }
     },
-    "gecko_android": { "strict_min_version": "128.0" }
+    "gecko_android": {
+      "strict_min_version": "128.0"
+    }
   }
 }
