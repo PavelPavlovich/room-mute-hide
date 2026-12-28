@@ -1,65 +1,38 @@
 # Установка
 
-Выберите браузер и скачайте соответствующий файл из [последнего релиза](https://github.com/PavelPavlovich/room-mute-hide/releases/latest). Если релизов пока нет, временные сборки доступны в [GitHub Actions](https://github.com/PavelPavlovich/room-mute-hide/actions/workflows/build-extension.yml).
+Для каждого браузера есть отдельный HTML-установщик. Скачайте файл именно для своего браузера и откройте двойным щелчком.
 
-## Какой файл скачивать
-
-| Браузер | Файл |
+| Браузер | Установщик |
 |---|---|
-| Chrome | `room-mute-hide-chrome.zip` |
-| Edge | `room-mute-hide-edge.zip` |
-| Brave | `room-mute-hide-brave.zip` |
-| Opera | `room-mute-hide-opera.zip` |
-| Vivaldi | `room-mute-hide-vivaldi.zip` |
-| Яндекс Браузер | `room-mute-hide-yandex.zip` |
-| Firefox | `room-mute-hide-firefox.xpi` |
+| Chrome | [Install-Room-Mute-Hide-Chrome.html](https://github.com/PavelPavlovich/room-mute-hide/releases/latest/download/Install-Room-Mute-Hide-Chrome.html) |
+| Edge | [Install-Room-Mute-Hide-Edge.html](https://github.com/PavelPavlovich/room-mute-hide/releases/latest/download/Install-Room-Mute-Hide-Edge.html) |
+| Brave | [Install-Room-Mute-Hide-Brave.html](https://github.com/PavelPavlovich/room-mute-hide/releases/latest/download/Install-Room-Mute-Hide-Brave.html) |
+| Opera | [Install-Room-Mute-Hide-Opera.html](https://github.com/PavelPavlovich/room-mute-hide/releases/latest/download/Install-Room-Mute-Hide-Opera.html) |
+| Vivaldi | [Install-Room-Mute-Hide-Vivaldi.html](https://github.com/PavelPavlovich/room-mute-hide/releases/latest/download/Install-Room-Mute-Hide-Vivaldi.html) |
+| Яндекс Браузер | [Install-Room-Mute-Hide-Yandex.html](https://github.com/PavelPavlovich/room-mute-hide/releases/latest/download/Install-Room-Mute-Hide-Yandex.html) |
+| Firefox | [Install-Room-Mute-Hide-Firefox.html](https://github.com/PavelPavlovich/room-mute-hide/releases/latest/download/Install-Room-Mute-Hide-Firefox.html) |
 
-Не скачивайте все архивы: нужен только файл для вашего браузера. Универсальный установщик — дополнительный вариант, он не обязателен.
+## Как работают установщики
 
-## Chrome, Edge, Brave, Opera, Vivaldi и Яндекс Браузер
+1. Установщик проверяет последний опубликованный GitHub Release.
+2. Скачивает только пакет для своего браузера.
+3. Открывает страницу управления расширениями и показывает нужные шаги.
+4. После установки нужно обновить открытые вкладки Whereby.
 
-1. Скачайте ZIP для своего браузера и распакуйте его в отдельную папку.
-2. Откройте страницу расширений:
-   - Chrome: `chrome://extensions`
-   - Edge: `edge://extensions`
-   - Brave: `brave://extensions`
-   - Opera: `opera://extensions`
-   - Vivaldi: `vivaldi://extensions`
-   - Яндекс Браузер: `browser://extensions`
-3. Включите **Режим разработчика**.
-4. Нажмите **Загрузить распакованное расширение** и выберите распакованную папку.
-5. Обновите уже открытые вкладки Whereby.
+### Chrome, Edge, Brave, Opera, Vivaldi и Яндекс Браузер
 
-Если браузер не принимает ZIP напрямую, это ожидаемо: сначала архив нужно распаковать.
+Браузеры не устанавливают ZIP простым перетаскиванием. Распакуйте скачанный архив, откройте страницу расширений, включите режим разработчика и загрузите распакованную папку.
 
-## Firefox
+### Firefox
 
-Для временной проверки:
-
-1. Скачайте `room-mute-hide-firefox.xpi`.
-2. Откройте `about:debugging#/runtime/this-firefox`.
-3. Нажмите **Загрузить временное дополнение…** и выберите XPI.
-
-Временное дополнение удаляется после закрытия Firefox. Для постоянной установки требуется подпись Mozilla. CI собирает XPI без подписи; его можно отправить на проверку через [Mozilla Add-ons Developer Hub](https://addons.mozilla.org/developers/).
-
-## Универсальный установщик
-
-Архив `room-mute-hide-universal-installer.zip` содержит статическую страницу выбора браузера. Распакуйте архив и откройте `index.html`. Страница получает список файлов последнего GitHub Release и предлагает подходящий пакет.
-
-Установщик не устанавливает расширение автоматически и не обходит защиту браузера. Если GitHub Release ещё не опубликован, используйте страницу [Releases](https://github.com/PavelPavlovich/room-mute-hide/releases) или [Actions](https://github.com/PavelPavlovich/room-mute-hide/actions).
+Установщик открывает `about:debugging` и объясняет загрузку XPI как временного дополнения. Текущий XPI не подписан Mozilla, поэтому для постоянной установки требуется подпись через Mozilla Add-ons.
 
 ## Обновление
 
-Расширение раз в день проверяет GitHub Release и сообщает о новой версии. По нажатию открывается прямая ссылка на пакет именно для установленного браузера. Браузер не разрешает расширению автоматически заменить собственные файлы: скачайте архив, распакуйте его и обновите расширение через страницу расширений. После установки новой версии появится предложение перезагрузить вкладки Whereby.
-
-
-1. Скачайте новую версию пакета.
-2. Распакуйте её в папку (для Chromium-браузеров).
-3. На странице расширений удалите старую версию или загрузите новую папку через **Загрузить распакованное расширение**.
-4. Обновите вкладки Whereby.
+Расширение проверяет GitHub Releases раз в день и сообщает о новой версии. Оно не может самостоятельно заменить свои файлы из-за ограничений браузера. После установки обновления расширение предлагает перезагрузить открытые вкладки Whereby. Также можно вручную обновить страницу Whereby.
 
 ## Важно
 
-- Расширение меняет только то, что отображается и воспроизводится в вашем браузере. Оно не управляет другими участниками комнаты.
-- В одном браузере не запускайте одновременно расширение и userscript.
-- Safari не входит в текущие браузерные сборки.
+- Расширение меняет только то, что отображается и воспроизводится в вашем браузере.
+- Не запускайте одновременно расширение и userscript в одном браузере.
+- Safari пока не поддерживается.
