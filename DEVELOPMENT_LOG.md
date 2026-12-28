@@ -202,3 +202,12 @@ This is the durable record of known bad builds, the cause found, and the commit 
 - Cause: the workflow generated a temporary signing key and wrote it to `GITHUB_ENV`, which only updates subsequent steps. The CRX3 builder was invoked in the same step and therefore did not receive the generated environment variable.
 - Correction: assign the generated base64 key to the current Python process environment before invoking `scripts/build_crx3.py`, while retaining the `GITHUB_ENV` export for later steps.
 - Verification required: rerun CI; confirm CRX3 build, Yandex payload preparation, and Windows EXE compilation all succeed.
+
+
+### F-018 — second CRX3 key handoff fix still launched a separate process without inheriting the key
+
+- Affected CI run: [#121](https://github.com/PavelPavlovich/room-mute-hide/actions/runs/52215199590), commit `6c23635f117bcebe1fe3ca92b5c4c09410ee64cb`.
+- Status: **DO NOT USE run #121**; CRX3 signing stopped before package upload and Windows installer compilation.
+- Cause: the workflow assigned the generated key inside a short-lived Python process, then invoked the CRX3 builder from the shell after that process exited. The shell did not inherit the Python process's modified environment.
+- Correction: invoke `scripts/build_crx3.py` as a child process from the same Python process after setting `os.environ`; the child inherits the generated or protected-secret key.
+- Verification required: rerun CI and verify CRX3 output, Windows payload preparation, and EXE compilation.
