@@ -613,3 +613,14 @@ Inspect the latest workflow YAML and CRX3 builder after the latest commit, valid
 - Observable symptom addressed: the default popup shows the active room controls first and keeps profiles, masks, automation, names, and preferences collapsed until opened; the same recognizable icon is used by browser packages and the Windows installer.
 - Verification status: source syntax, SVG-to-PNG/ICO generation, package contents, CI compilation, and artifact availability must all pass before providing a build. Actual visual layout and click behavior still require confirmation in the user's browser; no screenshot was available for pixel-level matching.
 - Prevention rule: keep a single vector source of truth for product branding; never let installer and extension icons drift. Keep optional settings collapsed by default and use grid/flex constraints with min-width: 0 to prevent popup overlap.
+
+
+### UI-002 — correct grid columns for participant and mask controls
+
+- Follow-up review of the UI-001 compact layout found two grid placement defects before the user received the new build: participant rows contain up to four controls but the desktop grid declared only three columns, and mask-card headers reused the profile header's fixed 30px color-picker column even though mask cards have no color picker.
+- Root cause: a shared layout rule was applied to two structurally different card headers, and the participant row's child count was not matched to its grid template.
+- Correction: allocate four desktop columns for participant controls; give mask-card headers a flexible first column for the mask name and a dedicated two-column mobile layout. Keep the profile header's color-picker column unchanged.
+- Files changed: extension/popup.css and this log.
+- Observable symptom addressed: hide/mask buttons no longer spill into an unintended desktop row, and mask names retain usable width instead of being squeezed into the color-picker column.
+- Verification status: the next CI build must pass. Browser popup rendering and interaction still require confirmation in the user's browser.
+- Prevention rule: define grid templates against the actual number and order of children for each component; do not share a grid template between card types with different leading controls.
