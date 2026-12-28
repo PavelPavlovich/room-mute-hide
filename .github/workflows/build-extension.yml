@@ -133,33 +133,21 @@ jobs:
         run: |
           python scripts/prepare_windows_installer.py
 
-      - name: Verify Yandex unpacked-extension install flow
+      - name: Verify browser-specific guided install flow
         shell: pwsh
         run: |
           $helper = Get-Content "installer/windows/InstallExtension.ps1" -Raw
-          $prepare = Get-Content "scripts/prepare_windows_installer.py" -Raw
-          if ($prepare.Contains("room-mute-hide-yandex.crx") -or $prepare.Contains("browser://tune")) {
-            throw "Windows payload preparation must not depend on the obsolete Yandex CRX drag-and-drop package."
+          $iss = Get-Content "installer/windows/RoomMuteHide.iss" -Raw
+          foreach ($marker in @("DesktopDirectory", "Room Mute & Hide", "Load unpacked", "about:addons", "about:debugging", "Выполнил", "Завершить", "ShowDialog", "firefox-signed.marker")) {
+            if (-not $helper.Contains($marker)) { throw "Guided installer is missing marker: $marker" }
           }
-          $payload = "installer-payload/yandex/manifest.json"
-          if (-not (Test-Path $payload)) { throw "Prepared Yandex unpacked extension folder is missing manifest.json." }
-          foreach ($marker in @("browser://extensions/", "--force-renderer-accessibility=complete", "--enable-features=UiaProvider", '$browserAlreadyRunning', "Браузер уже работает", "Браузер не запущен", "Переход на страницу расширений выполнен запуском браузера с URL", "Загрузить распакованное расширение", "Find-FolderPicker", "ExtensionPath")) {
-            if (-not $helper.Contains($marker)) { throw "Yandex unpacked install flow is missing marker: $marker" }
+          foreach ($browser in @("chrome", "edge", "brave", "opera", "vivaldi", "yandex", "firefox")) {
+            if (-not $iss.Contains("'" + $browser + "'")) { throw "Installer does not support browser: $browser" }
           }
-          $navigationBlock = ($helper -split '# The extensions URL was passed directly to the browser process above\.', 2)[1] -split '\$root = \[System\.Windows\.Automation\.AutomationElement\]::FromHandle\(\$window\.Handle\)', 2 | Select-Object -First 1
-          if (-not $navigationBlock -or $navigationBlock.Contains('SendKeys')) {
-            throw "Browser navigation must pass the URL to the browser process and must not type into the active page."
+          if ($helper.Contains("SendKeys") -or $helper.Contains("SendWait(") -or $helper.Contains("UIAutomationClient")) {
+            throw "Guided installer must not automate browser clicks or type into active applications."
           }
-          if ($helper.Contains("'--new-window'")) {
-            throw "Installer must reuse the existing browser window instead of forcing a new window."
-          }
-          if ($helper.Contains("[System.Windows.Forms.Clipboard]") -or $helper.Contains("SetDataObject")) {
-            throw "Installer navigation and folder selection must not depend on the shared Windows clipboard."
-          }
-          foreach ($obsolete in @("browser://tune", "room-mute-hide-yandex.crx", "Перетащите файл")) {
-            if ($helper.Contains($obsolete)) { throw "Obsolete Yandex CRX drag-and-drop flow remains: $obsolete" }
-          }
-          Write-Host "Yandex browser://extensions flow, payload manifest, URL verification, and folder-picker automation validated."
+          Write-Host "Desktop payload staging and browser-specific guided wizard source checks passed."
       - name: Test helper launch under Windows PowerShell 5.1
         # Exercise the same cmd.exe redirection used by Inno Setup, including log sharing.
         shell: pwsh

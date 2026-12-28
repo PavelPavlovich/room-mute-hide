@@ -208,51 +208,31 @@ end;
 procedure CurStepChanged(CurStep: TSetupStep);
 var
   ErrorCode: Integer;
-  PageUrl: String;
-  LaunchParams: String;
-  PowerShellParams: String;
   HelperPath: String;
   LogPath: String;
   CommandLine: String;
   CmdPath: String;
+  ExtensionFolder: String;
 begin
   if CurStep = ssPostInstall then begin
-    if SelectedBrowser = 'firefox' then begin
-      PageUrl := 'about:addons';
-      LaunchParams := '-new-tab "' + PageUrl + '"';
-      if not ShellExec('', SelectedBrowserExe, LaunchParams, '', SW_SHOWNORMAL, ewNoWait, ErrorCode) then
-        MsgBox('Не удалось запустить Firefox. Код ошибки: ' + IntToStr(ErrorCode), mbError, MB_OK);
-      if FileExists(ExpandConstant('{app}\browsers\firefox\firefox-signed.marker')) then
-        MsgBox('Пакет Firefox подписан Mozilla. В Firefox откройте меню дополнений, выберите «Установить дополнение из файла…», укажите:' + #13#10 +
-          ExpandConstant('{app}\browsers\firefox\room-mute-hide-firefox.xpi') + #13#10 +
-          'и подтвердите установку. Автоматический выбор XPI в Firefox пока не реализован.',
-          mbInformation, MB_OK)
-      else
-        MsgBox('Пакет Firefox не подписан Mozilla, поэтому обычная постоянная установка недоступна. Сейчас доступна только временная загрузка через about:debugging.' + #13#10 +
-          'Для постоянной установки настройте AMO_JWT_ISSUER и AMO_JWT_SECRET в GitHub Actions и пересоберите установщик.',
-          mbInformation, MB_OK);
-    end else begin
-      HelperPath := ExpandConstant('{app}\InstallExtension.ps1');
-      LogPath := ExpandConstant('{app}\InstallExtension.log');
-      CmdPath := ExpandConstant('{sys}\cmd.exe');
-      PowerShellParams := '-NoLogo -NoProfile -ExecutionPolicy Bypass -STA -File "' + HelperPath + '"' +
-        ' -Browser "' + SelectedBrowser + '"' +
-        ' -BrowserExe "' + SelectedBrowserExe + '"' +
-        ' -ExtensionPath "' + ExpandConstant('{app}\browsers\' + SelectedBrowser) + '"';
-      CommandLine := '/D /S /C ""powershell.exe" ' + PowerShellParams +
-        ' >> "' + LogPath + '" 2>&1"';
+    HelperPath := ExpandConstant('{app}\InstallExtension.ps1');
+    LogPath := ExpandConstant('{app}\InstallExtension.log');
+    CmdPath := ExpandConstant('{sys}\cmd.exe');
+    ExtensionFolder := ExpandConstant('{app}\browsers\' + SelectedBrowser);
+    CommandLine := '/D /S /C ""powershell.exe" -NoLogo -NoProfile -ExecutionPolicy Bypass -STA -File "' +
+      HelperPath + '" -Browser "' + SelectedBrowser + '" -BrowserExe "' + SelectedBrowserExe +
+      '" -ExtensionPath "' + ExtensionFolder + '" >> "' + LogPath + '" 2>&1"';
+    SaveStringToFile(LogPath,
+      '[' + GetDateTimeString('yyyy-mm-dd hh:nn:ss', '-', ':') + '] INSTALLER: запуск пошагового мастера PowerShell' + #13#10, True);
+    if not ShellExec('', CmdPath, CommandLine, ExpandConstant('{app}'), SW_SHOWNORMAL, ewWaitUntilTerminated, ErrorCode) then begin
       SaveStringToFile(LogPath,
-        '[' + GetDateTimeString('yyyy-mm-dd hh:nn:ss', '-', ':') + '] INSTALLER: запуск PowerShell helper' + #13#10, True);
-      if not ShellExec('', CmdPath, CommandLine, ExpandConstant('{app}'), SW_HIDE, ewWaitUntilTerminated, ErrorCode) then begin
-        SaveStringToFile(LogPath,
-          'INSTALLER ERROR: не удалось запустить cmd.exe для PowerShell helper; code=' + IntToStr(ErrorCode) + #13#10, True);
-        MsgBox('Не удалось запустить помощник автоматической установки. Код ошибки: ' + IntToStr(ErrorCode), mbError, MB_OK);
-      end else begin
-        SaveStringToFile(LogPath,
-          'INSTALLER: PowerShell завершился; exit code=' + IntToStr(ErrorCode) + #13#10, True);
-        if ErrorCode <> 0 then
-          MsgBox('Помощник автоматической установки завершился с ошибкой.' + #13#10 + 'Журнал: ' + LogPath, mbError, MB_OK);
-      end;
+        'INSTALLER ERROR: не удалось запустить мастер PowerShell; code=' + IntToStr(ErrorCode) + #13#10, True);
+      MsgBox('Не удалось запустить мастер установки. Код ошибки: ' + IntToStr(ErrorCode) + #13#10 + 'Журнал: ' + LogPath, mbError, MB_OK);
+    end else begin
+      SaveStringToFile(LogPath,
+        'INSTALLER: мастер завершился; exit code=' + IntToStr(ErrorCode) + #13#10, True);
+      if ErrorCode <> 0 then
+        MsgBox('Мастер установки завершился с ошибкой.' + #13#10 + 'Журнал: ' + LogPath, mbError, MB_OK);
     end;
   end;
 end;
