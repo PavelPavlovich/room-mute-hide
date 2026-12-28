@@ -164,7 +164,7 @@ var
   Description: String;
 begin
   if (BrowserPage <> nil) and (CurPageID = BrowserPage.ID) then begin
-    ExistingInstall := FileExists(ExpandConstant('{app}\extension\manifest.json'));
+    ExistingInstall := FileExists(ExpandConstant('{app}\browsers\' + SelectedBrowser + '\manifest.json')) or FileExists(ExpandConstant('{app}\browsers\firefox\room-mute-hide-firefox.xpi'));
     if ExistingInstall then
       Description := 'Найдена ранее подготовленная папка расширения. При продолжении установщик обновит её файлы до версии ' + '{#AppVersion}' + '.'
     else
@@ -211,7 +211,10 @@ begin
     if SelectedBrowser = 'firefox' then PageUrl := 'about:debugging#/runtime/this-firefox';
 
     ShellExec('', SelectedBrowserExe, '--new-window "' + PageUrl + '"', '', SW_SHOWNORMAL, ewNoWait, ErrorCode);
-    ShellExec('open', ExpandConstant('{app}\extension'), '', '', SW_SHOWNORMAL, ewNoWait, ErrorCode);
+    if SelectedBrowser = 'firefox' then
+      ShellExec('open', ExpandConstant('{app}\browsers\firefox'), '', '', SW_SHOWNORMAL, ewNoWait, ErrorCode)
+    else
+      ShellExec('open', ExpandConstant('{app}\browsers\' + SelectedBrowser), '', '', SW_SHOWNORMAL, ewNoWait, ErrorCode);
 
     if ExistingInstall then
       ActionText := 'Файлы расширения обновлены.'
