@@ -55,7 +55,7 @@ try {
    $steps.Add(@{Title='Проверьте временную установку';Body='Убедитесь, что Room Mute & Hide появился в списке временных дополнений. После перезапуска его потребуется загрузить снова.'})
   }
  } else {
-  Copy-Item -LiteralPath $ExtensionPath -Destination $targetPath -Recurse -Force
+  Get-ChildItem -LiteralPath $ExtensionPath -Force | Copy-Item -Destination $targetPath -Recurse -Force
   $steps.Add(@{Title='Откройте страницу расширений';Body=("Открыта страница "+$info.Url+". Перейдите на эту вкладку, если браузер открыл её в фоне.")})
   $steps.Add(@{Title='Включите режим разработчика';Body='Найдите переключатель «Режим разработчика» / Developer mode и включите его.'})
   $steps.Add(@{Title='Загрузите распакованное расширение';Body=("Нажмите «Загрузить распакованное» / «Load unpacked» и выберите папку:"+$nl+$targetPath+$nl+$nl+'Выберите папку, внутри которой находится manifest.json.')})
@@ -64,7 +64,7 @@ try {
  $form=New-Object System.Windows.Forms.Form
  $form.Text='Room Mute & Hide — мастер установки'
  $form.StartPosition='CenterScreen';$form.Size=New-Object Drawing.Size(720,570);$form.MinimumSize=New-Object Drawing.Size(720,570)
- $form.FormBorderStyle=[Windows.Forms.FormBorderStyle]::FixedDialog;$form.MaximizeBox=$false;$form.BackColor=[Drawing.Color]::FromArgb(245,247,250)
+ $form.FormBorderStyle=[Windows.Forms.FormBorderStyle]::FixedDialog;$form.MaximizeBox=$false;$form.ControlBox=$false;$form.BackColor=[Drawing.Color]::FromArgb(245,247,250)
  $form.Font=New-Object Drawing.Font('Segoe UI',10)
  $header=New-Object Windows.Forms.Label;$header.Text="Установка для $($info.Name)";$header.Font=New-Object Drawing.Font('Segoe UI',17,[Drawing.FontStyle]::Bold)
  $header.Location=New-Object Drawing.Point(28,20);$header.Size=New-Object Drawing.Size(650,40);$form.Controls.Add($header)
@@ -103,7 +103,8 @@ try {
   if ($Browser -eq 'opera') { $arguments=$info.Url }
   Start-Process -FilePath $BrowserExe -ArgumentList $arguments | Out-Null
  } else {
-  Start-Process -FilePath $BrowserExe -ArgumentList 'about:addons' | Out-Null
+  $firefoxUrl=if (Test-Path -LiteralPath (Join-Path $ExtensionPath 'firefox-signed.marker')) {'about:addons'} else {'about:debugging#/runtime/this-firefox'}
+  Start-Process -FilePath $BrowserExe -ArgumentList $firefoxUrl | Out-Null
  }
  Write-InstallLog "WIZARD: browser=$Browser; target=$targetPath; steps=$($steps.Count)"
  $null=$form.ShowDialog()
