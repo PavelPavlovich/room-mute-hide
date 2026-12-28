@@ -40,7 +40,7 @@ try {
  $steps=New-Object 'System.Collections.Generic.List[object]'
  $steps.Add(@{Title='Папка расширения подготовлена';Body=("Файлы находятся в выбранной папке установки:"+$nl+$targetPath+$nl+$nl+'Это фактический путь, выбранный на предыдущем шаге установщика. Мастер не создаёт вторую копию на Рабочем столе.')})
  if ($Browser -eq 'firefox') {
-  $steps.Add(@{Title='Откройте Firefox';Body=('Если Firefox закрыт, запустите его обычным способом. Если он уже открыт, оставьте его открытым.'+$nl+$nl+'Затем нажмите «Выполнил». Мастер попробует открыть страницу дополнений в новой вкладке уже работающего окна. Если не получилось, скопируйте адрес кнопкой ниже и вставьте его в адресную строку: Ctrl+L, Ctrl+V, Enter.')})
+  $steps.Add(@{Title='Откройте Firefox вручную';Body=('Сначала самостоятельно запустите Firefox. Мастер не запускает браузер и не открывает вкладки автоматически.'+$nl+$nl+'Когда Firefox будет открыт, вернитесь в это окно мастера и нажмите «Выполнил». На следующем шаге вы вручную откроете страницу дополнений.')})
   $xpi=Join-Path $ExtensionPath 'room-mute-hide-firefox.xpi'
   if (-not (Test-Path -LiteralPath $xpi -PathType Leaf)) { throw "Не найден Firefox XPI: $xpi" }
   if (Test-Path -LiteralPath (Join-Path $ExtensionPath 'firefox-signed.marker')) {
@@ -55,10 +55,10 @@ try {
    $steps.Add(@{Title='Обновите страницу Whereby';Body='Обязательно вернитесь на вкладку с открытой комнатой Whereby и обновите страницу клавишей Ctrl+R или кнопкой обновления браузера. Только после этого АнтиРыжий начнёт работать в текущей комнате.'})
   }
  } else {
-  $steps.Add(@{Title='Откройте браузер';Body=('Если выбранный браузер закрыт, запустите его обычным способом. Если он уже открыт, оставьте его открытым.'+$nl+$nl+'Затем нажмите «Выполнил». Мастер попробует открыть страницу расширений в новой вкладке уже работающего окна. Если не получилось, скопируйте адрес кнопкой ниже, вставьте его в адресную строку и нажмите Enter.')})
- $steps.Add(@{Title='Откройте страницу расширений';Body=("Адрес страницы для этого браузера:"+$nl+$info.Url+$nl+$nl+'Нажмите «Скопировать адрес», затем в браузере нажмите Ctrl+L, вставьте адрес клавишами Ctrl+V и нажмите Enter.')})
+  $steps.Add(@{Title='Откройте браузер вручную';Body=('Самостоятельно запустите '+$info.Name+'. Если браузер уже открыт, переключитесь на его окно.'+$nl+$nl+'Важно: мастер не запускает браузер и не открывает вкладки автоматически. После запуска браузера вернитесь в это окно мастера и нажмите «Выполнил».')})
+ $steps.Add(@{Title='Вручную откройте страницу расширений';Body=("Выполните действия по порядку — мастер не откроет страницу за вас:"+$nl+$nl+'1. Нажмите синюю кнопку «СКОПИРОВАТЬ АДРЕС» внизу этого окна.'+$nl+'2. Переключитесь в браузер и откройте новую вкладку: Ctrl+T или кнопка «+».'+$nl+'3. Перейдите в адресную строку: Ctrl+L или щёлкните по ней мышью.'+$nl+'4. Вставьте адрес: Ctrl+V или щёлкните правой кнопкой мыши в адресной строке и выберите «Вставить».'+$nl+'5. Нажмите Enter и дождитесь загрузки страницы расширений.'+$nl+'6. Вернитесь в мастер и только после этого нажмите «Выполнил».'+$nl+$nl+'Адрес этого браузера: '+$info.Url)})
   $steps.Add(@{Title='Включите режим разработчика';Body='Найдите переключатель «Режим разработчика» / Developer mode и включите его.'})
-  $steps.Add(@{Title='Обновите или загрузите расширение';Body=("Если карточка Room Mute & Hide уже есть и она использует эту же папку, нажмите на ней кнопку перезагрузки (значок круглой стрелки)."+$nl+$nl+"Если старая карточка загружена из другой папки, удалите старую копию, затем нажмите «Загрузить распакованное» / «Load unpacked» и выберите эту папку:"+$nl+$targetPath+$nl+$nl+"Внутри папки должен находиться manifest.json. Не оставляйте одновременно старую и новую копии. После обновления нажмите правой кнопкой мыши на значок АнтиРыжего в панели браузера и выберите «Открыть настройки АнтиРыжего». На открывшейся странице проверьте версию: "+$PackageVersion)})
+  $steps.Add(@{Title='Выберите папку установки расширения';Body=("Если карточка Room Mute & Hide уже загружена именно из этой папки, нажмите на карточке кнопку перезагрузки (значок круглой стрелки)."+$nl+$nl+"Если карточки нет или она загружена из другого места, удалите только старую карточку, затем нажмите «Загрузить распакованное» / «Load unpacked»."+$nl+$nl+"В окне выбора папки последовательно перейдите по фактическому пути ниже. Откройте именно конечную папку браузера, не ZIP и не родительскую папку:"+$nl+$targetPath+$nl+$nl+"В выбранной папке должен непосредственно находиться manifest.json. Выделите эту папку и нажмите «Выбор папки» / «Select Folder». Не выбирайте папку другого браузера и не оставляйте две карточки одной версии.")})
   $steps.Add(@{Title='Проверьте версию и включение';Body=("Убедитесь, что Room Mute & Hide включено. Откройте настройки через правый щелчок по значку АнтиРыжего и пункт «Открыть настройки АнтиРыжего»: под названием должна отображаться версия "+$PackageVersion+". Если указана другая версия, браузер всё ещё загружает другую папку. Сверьте путь и перезагрузите правильную карточку. Если появилась ошибка, сохраните её текст для диагностики. Левый щелчок по значку на панели включает или выключает расширение: цветной значок с красным знаком STOP означает, что оно включено; серый значок без перечёркивания — выключено.")})
   $steps.Add(@{Title='Обновите страницу Whereby';Body='Обязательно вернитесь на вкладку с открытой комнатой Whereby и обновите страницу клавишей Ctrl+R или кнопкой обновления браузера. Только после этого АнтиРыжий начнёт работать в текущей комнате.'})
  }
@@ -121,21 +121,21 @@ try {
  $browserHint.Location=New-Object Drawing.Point($contentX,585);$browserHint.Size=New-Object Drawing.Size(650,28)
  $browserHint.ForeColor=[Drawing.Color]::FromArgb(110,110,115);$browserHint.Font=New-Object Drawing.Font('Segoe UI',8);$form.Controls.Add($browserHint)
  $copyUrl=New-Object Windows.Forms.Button
- $copyUrl.Text='⧉  Скопировать адрес';$copyUrl.Location=New-Object Drawing.Point($contentX,620)
- $copyUrl.Size=New-Object Drawing.Size(155,38);$copyUrl.FlatStyle=[Windows.Forms.FlatStyle]::Flat
- $copyUrl.FlatAppearance.BorderColor=[Drawing.Color]::FromArgb(210,210,215);$copyUrl.BackColor=[Drawing.Color]::White
- $copyUrl.ForeColor=[Drawing.Color]::FromArgb(0,122,255);$copyUrl.Font=New-Object Drawing.Font('Segoe UI',9,[Drawing.FontStyle]::Bold);$form.Controls.Add($copyUrl)
- $openTab=New-Object Windows.Forms.Button
- $openTab.Text='↗  Открыть страницу';$openTab.Location=New-Object Drawing.Point(415,620)
- $openTab.Size=New-Object Drawing.Size(185,38);$openTab.FlatStyle=[Windows.Forms.FlatStyle]::Flat
- $openTab.FlatAppearance.BorderColor=[Drawing.Color]::FromArgb(210,210,215);$openTab.BackColor=[Drawing.Color]::White
- $openTab.ForeColor=[Drawing.Color]::FromArgb(0,122,255);$openTab.Font=New-Object Drawing.Font('Segoe UI',9,[Drawing.FontStyle]::Bold);$form.Controls.Add($openTab)
+ $copyUrl.Text='▣  СКОПИРОВАТЬ АДРЕС';$copyUrl.Location=New-Object Drawing.Point($contentX,620)
+ $copyUrl.Size=New-Object Drawing.Size(178,38);$copyUrl.FlatStyle=[Windows.Forms.FlatStyle]::Flat
+ $copyUrl.FlatAppearance.BorderSize=0;$copyUrl.BackColor=[Drawing.Color]::FromArgb(0,122,255)
+ $copyUrl.ForeColor=[Drawing.Color]::White;$copyUrl.Font=New-Object Drawing.Font('Segoe UI',9,[Drawing.FontStyle]::Bold);$form.Controls.Add($copyUrl)
+ $addressBox=New-Object Windows.Forms.TextBox
+ $addressBox.Location=New-Object Drawing.Point(438,620);$addressBox.Size=New-Object Drawing.Size(260,38)
+ $addressBox.Text=[string]$info.Url;$addressBox.ReadOnly=$true;$addressBox.TabStop=$true
+ $addressBox.BorderStyle=[Windows.Forms.BorderStyle]::FixedSingle;$addressBox.BackColor=[Drawing.Color]::FromArgb(232,240,254)
+ $addressBox.ForeColor=[Drawing.Color]::FromArgb(20,55,100);$addressBox.Font=New-Object Drawing.Font('Segoe UI',9,[Drawing.FontStyle]::Bold);$form.Controls.Add($addressBox)
  $back=New-Object Windows.Forms.Button
- $back.Text='←  Назад';$back.Location=New-Object Drawing.Point(610,620);$back.Size=New-Object Drawing.Size(100,38)
+ $back.Text='←  Назад';$back.Location=New-Object Drawing.Point(706,620);$back.Size=New-Object Drawing.Size(88,38)
  $back.Enabled=$false;$back.FlatStyle=[Windows.Forms.FlatStyle]::Flat;$back.FlatAppearance.BorderColor=[Drawing.Color]::FromArgb(210,210,215)
  $back.BackColor=[Drawing.Color]::White;$back.ForeColor=[Drawing.Color]::FromArgb(29,29,31);$form.Controls.Add($back)
  $next=New-Object Windows.Forms.Button
- $next.Text='Выполнил  →';$next.Location=New-Object Drawing.Point(720,620);$next.Size=New-Object Drawing.Size(180,38)
+ $next.Text='Выполнил  →';$next.Location=New-Object Drawing.Point(802,620);$next.Size=New-Object Drawing.Size(98,38)
  $next.BackColor=[Drawing.Color]::FromArgb(0,122,255);$next.ForeColor=[Drawing.Color]::White
  $next.FlatStyle=[Windows.Forms.FlatStyle]::Flat;$next.FlatAppearance.BorderSize=0
  $next.Font=New-Object Drawing.Font('Segoe UI',9,[Drawing.FontStyle]::Bold);$form.Controls.Add($next)
@@ -209,44 +209,14 @@ try {
   }else{switch($script:stepIndex){0{$script:visualType='files'} 1{$script:visualType='extensions'} 2{$script:visualType='extensions'} 3{$script:visualType='developer'} 4{$script:visualType='folder'} 5{$script:visualType='done'} default{$script:visualType='refresh'}}}
   $picture.Invalidate()
  }
- $copyUrl.Add_Click({try{[Windows.Forms.Clipboard]::SetText([string]$info.Url);$browserHint.Text='Адрес скопирован. В браузере нажмите Ctrl+L, затем Ctrl+V и Enter.'}catch{$browserHint.Text='Не удалось скопировать адрес. Выделите его в тексте шага и скопируйте вручную.'}})
+ $copyUrl.Add_Click({try{[Windows.Forms.Clipboard]::SetText([string]$info.Url);$browserHint.Text='АДРЕС СКОПИРОВАН. В браузере откройте новую вкладку (Ctrl+T), вставьте его (Ctrl+V) и нажмите Enter.';$copyUrl.Text='✓  АДРЕС СКОПИРОВАН';$addressBox.SelectAll()}catch{$browserHint.Text='Не удалось скопировать автоматически. Выделите адрес справа, нажмите Ctrl+C и продолжите вручную.';$addressBox.Focus();$addressBox.SelectAll()}})
  $back.Add_Click({if($script:stepIndex -gt 0){$script:stepIndex--;&$render}})
  $next.Add_Click({
   Write-InstallLog ("WIZARD: step {0}/{1} confirmed" -f ($script:stepIndex+1),$steps.Count)
   if($script:stepIndex -lt ($steps.Count-1)){$script:stepIndex++;&$render}else{$form.DialogResult=[Windows.Forms.DialogResult]::OK;$form.Close()}
  })
  $render.Invoke()
- function Open-ExistingBrowserTab {
-  $names=switch($Browser){
-   'chrome' {@('chrome')}
-   'edge' {@('msedge')}
-   'brave' {@('brave')}
-   'opera' {@('opera')}
-   'vivaldi' {@('vivaldi')}
-   'yandex' {@('browser')}
-   'firefox' {@('firefox')}
-  }
-  $expectedExe=[System.IO.Path]::GetFullPath($BrowserExe)
- $visible=Get-Process -Name $names -ErrorAction SilentlyContinue | Where-Object {
-  $_.MainWindowHandle -ne [IntPtr]::Zero -and $_.Path -and ([System.IO.Path]::GetFullPath($_.Path) -ieq $expectedExe)
- } | Select-Object -First 1
-  if(-not $visible){return $false}
-  # Pass only the URL to Chromium. Its single-instance handler opens a tab in the existing profile.
-  # Avoid extra launch switches; let the browser route the URL through its running instance.
-  if($Browser -eq 'firefox'){Start-Process -FilePath $BrowserExe -ArgumentList @('-new-tab',$info.Url) | Out-Null}
-  else{Start-Process -FilePath $BrowserExe -ArgumentList @($info.Url) | Out-Null}
-  return $true
- }
- $openTab.Add_Click({
-  if(-not (Open-ExistingBrowserTab)){
-   $message="Окно $($info.Name) не найдено."+[Environment]::NewLine+[Environment]::NewLine+"Сначала откройте браузер обычным способом, затем нажмите эту кнопку ещё раз. Мастер не будет запускать новое окно браузера."
-   [Windows.Forms.MessageBox]::Show($message,'Браузер не запущен',[Windows.Forms.MessageBoxButtons]::OK,[Windows.Forms.MessageBoxIcon]::Information)|Out-Null
-  }else{$browserHint.Text='Страница расширений открыта в новой вкладке существующего окна.'}
- })
- if(Open-ExistingBrowserTab){$browserHint.Text='Страница расширений открыта в новой вкладке существующего окна.'}
- else{$browserHint.Text='Браузер не запущен: откройте его вручную, затем нажмите «Открыть вкладку расширений».'
- }
- $null=$form.ShowDialog()
+$null=$form.ShowDialog()
  $picture.Dispose();$form.Dispose()
  Write-InstallLog 'WIZARD: closed.'
  exit 0
