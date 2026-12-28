@@ -18,7 +18,11 @@ $LogPath = Join-Path $PSScriptRoot 'InstallExtension.log'
 function Write-InstallLog {
     param([string]$Message)
     try {
-        Add-Content -LiteralPath $LogPath -Value ("[{0:yyyy-MM-dd HH:mm:ss.fff}] {1}" -f (Get-Date), $Message) -Encoding UTF8
+        # cmd.exe already redirects this process's stdout/stderr to InstallExtension.log.
+        # Avoid opening that same file again with Add-Content: the inherited redirection
+        # handle can block a second writer and silently hide every helper diagnostic.
+        [Console]::Out.WriteLine(("[{0:yyyy-MM-dd HH:mm:ss.fff}] {1}" -f (Get-Date), $Message))
+        [Console]::Out.Flush()
     }
     catch {
         # Logging must never hide the original installer failure.

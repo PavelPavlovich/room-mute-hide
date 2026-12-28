@@ -495,3 +495,19 @@ Inspect the latest workflow YAML and CRX3 builder after the latest commit, valid
 - Observable symptom: the static regression check would incorrectly fail despite the directive being present.
 - Correction: reword the comment so it no longer contains another section header token; retain the explicit log deletion directive and the CI assertion.
 - Prevention rule: section-boundary tests must not be affected by section-name strings in comments; keep comments neutral or parse actual line-anchored section headers.
+
+
+### INSTALLER-042 — write helper diagnostics through the existing redirected stream
+
+- User runtime symptom: the browser launched, but the installer later displayed an error; the log contained only the Inno Setup launch marker and helper exit code 1. No `HELPER START`, stage messages, or exception details appeared.
+- Root cause: Inno Setup launches PowerShell through `cmd.exe` with stdout and stderr redirected to `{app}\\InstallExtension.log`. The helper's `Write-InstallLog` independently used `Add-Content` to open and append to that same file while the inherited redirection handle was already open. The append could fail due to file sharing, and the helper swallowed the logging exception by design. Thus the helper could execute (including launching the browser) while all of its own diagnostics silently disappeared.
+- Correction: write timestamped helper messages to `[Console]::Out` and flush; this uses the already redirected output stream and avoids opening a competing file handle. Keep the installer's initial marker and final exit-code line in the same log.
+- Verification status: source-level cause is supported by the exact process/file-handle design and reported symptom. Windows PowerShell 5.1 self-test and a fresh Inno compilation must pass; then inspect a real Yandex run to confirm stage/error messages are captured. No runtime fix is claimed until that test.
+- Prevention rule: when stdout/stderr are redirected to a diagnostic file, all child-process logging must use those streams; never open the same log independently from the child process.
+
+### INSTALLER-043 — restore a clean workflow file after malformed scripted edits
+
+- Assistant-introduced defect during the previous workflow corrections: obsolete fragments from the earlier malformed PowerShell section remained embedded in the workflow, including after the release job. The file therefore did not parse into runnable jobs.
+- Observable symptom: recent push-triggered workflow runs failed without any jobs. Re-reading the entire workflow exposed the stray fragment.
+- Correction: restore the workflow from the last verified valid revision, then add only the uninstall-log regression check at the known installer setup boundary. Keep the corrected check simple and inspect the complete file through its final line.
+- Prevention rule: for workflow repair, start from a known-good full file when scripted edits have damaged structure; do not patch around malformed YAML fragments piecemeal.
