@@ -7,8 +7,7 @@
     "storage",
     "alarms",
     "notifications",
-    "tabs",
-    "contextMenus"
+    "tabs"
   ],
   "host_permissions": [
     "https://api.github.com/*"
@@ -19,7 +18,8 @@
     "128": "icons/on128.png"
   },
   "action": {
-    "default_title": "АнтиРыжий — нажмите, чтобы включить или выключить; правой кнопкой — настройки",
+    "default_title": "АнтиРыжий — открыть настройки",
+    "default_popup": "popup.html",
     "default_icon": {
       "16": "icons/on16.png",
       "48": "icons/on48.png",

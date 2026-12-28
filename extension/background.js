@@ -6,39 +6,6 @@
   const RELEASES_PAGE = `https://github.com/${REPOSITORY}/releases/latest`;
   const ALARM = "room-mute-hide-daily-update-check";
   const CURRENT_VERSION = api.runtime.getManifest().version;
-  const ICONS = {16:{on:"icons/on16.png",off:"icons/off16.png"},48:{on:"icons/on48.png",off:"icons/off48.png"},128:{on:"icons/on128.png",off:"icons/off128.png"}};
-  async function syncActionIcon(enabled) {
-    try { await api.action.setIcon({path:Object.fromEntries(Object.entries(ICONS).map(([size,paths])=>[size,paths[enabled?"on":"off"]]))}); }
-    catch (error) { console.warn("АнтиРыжий: action icon update failed", error); }
-  }
-  api.storage.local.get(["enabled"]).then(value=>syncActionIcon(value.enabled !== false));
-  api.storage.onChanged.addListener((changes, area)=>{if(area==="local" && changes.enabled) syncActionIcon(changes.enabled.newValue !== false);});
-  // The toolbar icon itself is the master enable/disable switch.
-  api.action.onClicked.addListener(async () => {
-    const stored = await api.storage.local.get(["enabled"]);
-    await api.storage.local.set({ enabled: stored.enabled === false });
-  });
-
-  // Open the full settings page from the toolbar icon's context menu.
-  api.runtime.onInstalled.addListener(() => {
-    const menu = {
-      id: "room-mute-hide-open-settings",
-      title: "Открыть настройки АнтиРыжего",
-      contexts: ["action"]
-    };
-    if (globalThis.browser) {
-      api.contextMenus.removeAll()
-        .then(() => api.contextMenus.create(menu))
-        .catch(error => console.warn("АнтиРыжий: context menu setup failed", error));
-    } else {
-      api.contextMenus.removeAll(() => api.contextMenus.create(menu));
-    }
-  });
-  api.contextMenus.onClicked.addListener(info => {
-    if (info.menuItemId === "room-mute-hide-open-settings") {
-      api.tabs.create({ url: api.runtime.getURL("popup.html") });
-    }
-  });
   const UPDATE_PAGE = "update.html";
 
   function versionParts(value) {

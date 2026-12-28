@@ -113,15 +113,22 @@ def main() -> int:
         print("Russian installation guide must identify the selected unpacked folder by manifest.json.", file=sys.stderr)
         return 1
     installer = (ROOT / "installer" / "windows" / "InstallExtension.ps1").read_text(encoding="utf-8-sig")
-    if "Скопировать адрес" not in installer or "Clipboard]::SetText" not in installer:
-        print("Windows wizard must provide a copyable browser extensions URL.", file=sys.stderr)
-        return 1
-    if "Откройте настройки через правый щелчок" not in installer or "Откройте popup расширения" in installer:
-        print("Windows wizard must explain the toolbar context-menu settings entry, not a removed popup.", file=sys.stderr)
-        return 1
-    if "ArgumentList @($info.Url)" not in installer or "--new-tab" in installer:
-        print("Chromium URL navigation must reuse the existing browser instance without --new-tab.", file=sys.stderr)
-        return 1
+    for marker in ("СКОПИРОВАТЬ АДРЕС", "Clipboard]::SetText", "Ctrl+T", "Ctrl+L", "Ctrl+V", "правой кнопкой мыши", "manifest.json", "Выбор папки", "не открывает вкладки автоматически"):
+        if marker not in installer:
+            print(f"Windows wizard is missing explicit manual-navigation step: {marker}", file=sys.stderr); return 1
+    for forbidden in ("$openTab", "Открыть страницу", "Open-ExistingBrowserTab", "Get-Process", "MainWindowHandle", "Start-Process", "--new-tab"):
+        if forbidden in installer:
+            print(f"Windows wizard retains dead or automatic browser navigation: {forbidden}", file=sys.stderr); return 1
+    manifest = json.loads((ROOT / "extension" / "manifest.json").read_text(encoding="utf-8"))
+    if manifest["action"].get("default_popup") != "popup.html":
+        print("Toolbar click must open the extension popup.", file=sys.stderr); return 1
+    background = (ROOT / "extension" / "background.js").read_text(encoding="utf-8")
+    if "action.onClicked" in background or "contextMenus" in background or "setIcon" in background:
+        print("Toolbar icon must not toggle enabled state or use a context-menu workaround.", file=sys.stderr); return 1
+    if "closeGaps" not in popup_html or popup_html.index('class="settings-panel"') > popup_html.index('class="language-panel"'):
+        print("Fill-gaps option must remain in Settings, before Language.", file=sys.stderr); return 1
+    if "--bg:#f1f3f6" not in popup_css or '--bg:#171a20' not in popup_css or "--bg:#e9e1d4" in popup_css:
+        print("Popup must use the classic neutral light/dark theme palettes.", file=sys.stderr); return 1
     if "Ctrl+L" not in (ROOT / "docs" / "INSTALL.ru.md").read_text(encoding="utf-8"):
         print("Russian guide must explain the copy/paste address-bar shortcut.", file=sys.stderr)
         return 1

@@ -1073,3 +1073,14 @@ Inspect the latest workflow YAML and CRX3 builder after the latest commit, valid
 - Installer payload, destination, browser support, extension logic, and participant behavior are unchanged. Helper encoding/BOM was preserved.
 - Verification status: source updated. A complete CI run must pass Windows PowerShell 5.1 startup, installer history/encoding gates, Inno Setup compilation, and artifact upload. No real Windows wizard or browser runtime test is claimed.
 - Prevention rule: never display a button whose action is a placeholder or depends on unverified browser automation. If browser navigation is intentionally manual, state that explicitly before the action and give numbered keyboard/mouse steps; never imply that the wizard will open anything on the user's behalf.
+
+
+### UI-020 — restore toolbar popup behavior, remove icon toggling, and normalize light/dark themes
+
+- User rejected the previous toolbar behavior: clicking the extension icon must open the familiar popup, not toggle enabled state or require a context-menu workaround.
+- Restored Manifest V3 `action.default_popup = popup.html`; removed the background `action.onClicked` enable/disable handler, dynamic toolbar icon synchronization, context-menu workaround, and now-unused `contextMenus` permission. The enable/disable control remains inside the popup's ginger hero.
+- Corrected the popup theme palettes to classic neutral light (white/light gray with blue accent) and dark (charcoal/slate with high-contrast text). Kept the existing three-way Light/Dark/Auto cycle and theme persistence; Auto follows the OS/browser color preference, while explicit selections override it.
+- Confirmed `closeGaps` is in the Settings section, ahead of the separate Language section; added a source regression assertion to prevent it moving into Language again.
+- Also corrected the source validator after the immediately preceding installer-only change: the old assertions still required the removed right-click context-menu instructions and automatic browser process navigation, causing run #247 to fail at source validation before any artifacts were built. Replaced those obsolete assertions with checks for the manual copy/paste sequence and absence of browser auto-launch/dead-button code. This validation failure was introduced by the assistant's prior change and is recorded here rather than hidden.
+- Verification status: source edits prepared for one atomic commit; CI must pass source validation, browser package builds, Windows PowerShell 5.1 helper startup, Inno Setup compilation, and artifact uploads. No real-browser popup or visual theme runtime test is claimed.
+- Prevention rule: preserve the conventional toolbar popup unless the user explicitly requests a different interaction. Toolbar icon clicks must not change extension state when the manifest defines a popup. Keep all source validators aligned with intentional installer behavior changes in the same commit.
