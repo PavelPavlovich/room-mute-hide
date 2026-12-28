@@ -65,6 +65,10 @@ def main() -> int:
     if compile_result.returncode:
         return compile_result.returncode
 
+    mask_test = subprocess.run(["node", str(ROOT / "scripts" / "test_mask_engine.js")], cwd=ROOT)
+    if mask_test.returncode:
+        return mask_test.returncode
+
     print(
         f"Source validation passed: Manifest V{manifest['manifest_version']} "
         f"{manifest['version']}, {len(js_files)} JavaScript files, Python scripts."
