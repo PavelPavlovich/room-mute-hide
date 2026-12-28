@@ -50,6 +50,9 @@ It does not silently install extensions or bypass browser security prompts. If n
 
 ## Updating
 
+The extension checks GitHub Releases daily and notifies you when a newer version is available. The update page detects the installed browser and provides a direct download link to that browser's package. Browser security rules do not allow an extension to replace its own files: extract the downloaded package and update it through the browser's extensions page. After the browser installs the new version, the extension offers to reload open Whereby tabs.
+
+
 1. Download the new package.
 2. Extract it to a folder (Chromium browsers).
 3. Replace the old unpacked extension using the extensions page.
