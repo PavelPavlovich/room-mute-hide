@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Обновление Room Mute &amp; Hide</title>
+<link rel="stylesheet" href="update.css">
+<script src="update.js" defer></script>
+</head>
+<body>
+<main class="card">
+  <p class="eyebrow">ROOM MUTE &amp; HIDE</p>
+  <h1 id="title">Проверка обновления</h1>
+  <p id="message" aria-live="polite">Загружаем информацию…</p>
+  <div id="available" hidden>
+    <p>Браузер не разрешает расширению самостоятельно заменить свои файлы. После вашего согласия откроется GitHub Release, где нужно скачать пакет и обновить расширение на странице расширений браузера.</p>
+    <a class="button" id="release" href="https://github.com/PavelPavlovich/room-mute-hide/releases/latest" target="_blank" rel="noopener">Открыть обновление на GitHub</a>
+    <p class="hint">После установки новой версии браузером появится отдельное уведомление с предложением перезагрузить вкладки Whereby.</p>
+  </div>
+  <div id="installed" hidden>
+    <p>Новую версию уже установил браузер. Перезагрузите открытые вкладки Whereby, чтобы применить изменения.</p>
+    <button class="button" id="reload" type="button">Перезагрузить вкладки Whereby</button>
+    <p id="result" class="hint" role="status"></p>
+  </div>
+  <p class="footer"><a href="https://github.com/PavelPavlovich/room-mute-hide">Исходный код и инструкции</a></p>
+</main>
+</body>
+</html>
