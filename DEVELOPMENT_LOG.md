@@ -1041,3 +1041,13 @@ Inspect the latest workflow YAML and CRX3 builder after the latest commit, valid
 - Updated source validation to parse both SVGs as XML and verify both theme-specific assets are active.
 - No participant logic, toolbar toggle behavior, or installer helper behavior changed.
 - Prevention rule: a request to change a theme's colors does not implicitly cancel a previously requested background artwork. Preserve the wallpaper while adapting its colors unless the user explicitly asks to remove it.
+
+
+### BUILD-UI019-002 — update the legacy PCB density assertion for the valid replacement artwork
+
+- Assistant-introduced CI failure: run #242 (ID 52258625236), commit `8af025cab9b8c0630c190367d446fcd1a4d9fab6`.
+- Observable symptom: source validation stopped at `PCB wallpaper must contain chips, traces, and micro-components: pcb-light.svg`; no browser packages or Windows installer were produced by that run.
+- Exact cause: the replacement SVG uses one repeated `micro-grid` pattern to render hundreds of subtle vias, but the old source validator counted only literal `<circle>` tags and still required 50 individually authored circles. The artwork also contains the required IC rectangles and traces; the assertion did not account for SVG pattern repetition.
+- Correction: validate the presence of the repeated micro-grid pattern and at least 10 explicit component/via circles, while retaining the minimum IC rectangle and trace checks. The UI-019 checks also parse both SVGs as XML.
+- Verification status: correction committed; a fresh complete CI run is required. Run #242 is failed and has no usable artifacts.
+- Prevention rule: when an SVG uses reusable patterns, validate the pattern definition and its rendered structure rather than counting only repeated literal elements in the source text.
