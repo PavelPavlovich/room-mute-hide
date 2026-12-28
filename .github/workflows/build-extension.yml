@@ -128,3 +128,5 @@ jobs:
           path: ${{ runner.temp }}/extension-artifacts/
           if-no-files-found: error
           retention-days: 30
+
+# Trigger a verification run after initial setup.
