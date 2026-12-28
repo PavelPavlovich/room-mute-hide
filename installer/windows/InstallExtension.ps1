@@ -167,7 +167,7 @@ try {
     $g.DrawString('Сочетания',$f8,$muted,42,149);$g.DrawString('Сведения',$f8,$muted,42,169)
     $g.FillRectangle($white,170,91,444,124);$g.DrawString('Установленные расширения',$f10,$navy,188,102)
     $g.FillRectangle($pale,188,135,405,61);$g.FillRectangle($blue,202,148,34,34)
-    $g.DrawString('RM',$f9,$white,209,157);$g.DrawString('Room Mute & Hide',$f10,$navy,250,145)
+    $g.DrawString('АР',$f9,$white,209,157);$g.DrawString('Room Mute & Hide',$f10,$navy,250,145)
     $g.DrawString('Загрузка распакованного расширения',$f8,$muted,250,166)
    }
    'developer' {
@@ -201,7 +201,7 @@ try {
   $heading.Text=$s.Title;$body.Text=$s.Body;$bar.Value=$script:stepIndex+1;$back.Enabled=($script:stepIndex -gt 0)
   if($script:stepIndex -eq ($steps.Count-1)){$next.Text='Завершить  ✓'}else{$next.Text='Выполнил  →'}
   if($Browser -eq 'firefox'){
-   if($script:stepIndex -eq 0){$script:visualType='extensions'}elseif($script:stepIndex -eq 1){$script:visualType='folder'}else{$script:visualType='done'}
+   if($script:stepIndex -eq 0){$script:visualType='extensions'}elseif($script:stepIndex -eq 1){$script:visualType='folder'}elseif($script:stepIndex -eq 2){$script:visualType='done'}else{$script:visualType='refresh'}
   }else{switch($script:stepIndex){0{$script:visualType='files'} 1{$script:visualType='extensions'} 2{$script:visualType='developer'} 3{$script:visualType='folder'} 4{$script:visualType='done'} default{$script:visualType='refresh'}}}
   $picture.Invalidate()
  }
