@@ -998,3 +998,11 @@ Inspect the latest workflow YAML and CRX3 builder after the latest commit, valid
 - The helper's existing UTF-8 BOM was preserved; no other installer behavior, path handling, browser targeting, or automation was changed.
 - Verification status: Windows PowerShell 5.1 startup, Inno Setup compilation, and artifact upload remain part of the full CI gate. No actual Windows runtime test is claimed.
 - Prevention rule: when changing the toolbar action contract, update every installer/help instruction that previously depended on clicking the toolbar icon to open a popup.
+
+
+### UI-019 source-check correction — match the actual Windows wizard wording
+
+- During post-edit verification, the new validator assertion was found to search for the phrase `Откройте настройки АнтиРыжего`, while the helper correctly used the fuller wording `Откройте настройки через правый щелчок` and the menu item label `Открыть настройки АнтиРыжего`.
+- The mismatch would have caused source validation to fail even though the helper instructions were present. It was detected before a CI run; no failed workflow or artifact is being reported.
+- Correction: changed the validator to assert the exact phrase present in the helper and continue rejecting the obsolete popup instruction.
+- Prevention rule: after adding exact-string source assertions, compare them against the final committed source text before triggering CI.
