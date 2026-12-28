@@ -220,6 +220,8 @@ def main() -> int:
         print("Toolbar click must toggle the extension; settings must use the context menu.", file=sys.stderr); return 1
     if "api.action.onClicked.addListener" not in background or "api.contextMenus.create" not in background or "room-mute-hide-open-settings" not in background:
         print("Toolbar toggle and context-menu settings entry are not wired.", file=sys.stderr); return 1
+    if "globalThis.browser" not in background or ".removeAll()" not in background:
+        print("Context-menu initialization must support Firefox promises and Chromium callbacks.", file=sys.stderr); return 1
     # INSTALLER-059: use the actual Inno Setup destination, with Desktop as the new-install default.
     helper = (ROOT / "installer" / "windows" / "InstallExtension.ps1").read_text(encoding="utf-8-sig")
     iss = (ROOT / "installer" / "windows" / "RoomMuteHide.iss").read_text(encoding="utf-8")
