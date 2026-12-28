@@ -207,36 +207,30 @@ begin
     if SelectedBrowser = 'brave' then PageUrl := 'brave://extensions';
     if SelectedBrowser = 'opera' then PageUrl := 'opera://extensions';
     if SelectedBrowser = 'vivaldi' then PageUrl := 'vivaldi://extensions';
-    if SelectedBrowser = 'yandex' then PageUrl := 'browser://tune';
-    if SelectedBrowser = 'firefox' then PageUrl := 'about:debugging#/runtime/this-firefox';
+    if SelectedBrowser = 'yandex' then PageUrl := 'browser://extensions';
+    if SelectedBrowser = 'firefox' then PageUrl := 'about:addons';
 
     ShellExec('', SelectedBrowserExe, PageUrl, '', SW_SHOWNORMAL, ewNoWait, ErrorCode);
-    if SelectedBrowser = 'firefox' then
-      ShellExec('open', ExpandConstant('{app}\browsers\firefox'), '', '', SW_SHOWNORMAL, ewNoWait, ErrorCode)
-    else
-      ShellExec('open', ExpandConstant('{app}\browsers\' + SelectedBrowser), '', '', SW_SHOWNORMAL, ewNoWait, ErrorCode);
 
     if ExistingInstall then
       ActionText := 'Файлы расширения обновлены.'
     else
       ActionText := 'Файлы расширения подготовлены.';
 
-    if SelectedBrowser = 'yandex' then begin
+    if SelectedBrowser = 'firefox' then begin
       MsgBox(ActionText + #13#10 + #13#10 +
-        'Для установки в Яндекс Браузер:' + #13#10 +
-        '1. На открытой странице browser://tune найдите область добавления расширения.' + #13#10 +
-        '2. Перетащите файл room-mute-hide-yandex.crx из открытой рядом папки установщика в окно браузера.' + #13#10 +
-        '3. Подтвердите добавление расширения в появившемся окне.' + #13#10 + #13#10 +
-        'Если браузер не принимает файл, откройте browser://extensions и проверьте, не запрещена ли установка расширений политиками браузера.',
+        'Открыт менеджер дополнений Firefox.' + #13#10 +
+        'Нажмите кнопку с шестерёнкой → «Установить дополнение из файла…» и выберите room-mute-hide-firefox.xpi из папки:' + #13#10 +
+        ExpandConstant('{app}\\browsers\\firefox') + #13#10 + #13#10 +
+        'Для постоянной установки XPI должен быть подписан Mozilla. Неподписанная сборка не устанавливается как обычное постоянное дополнение.',
         mbInformation, MB_OK);
     end else begin
-      MsgBox(ActionText + ' АВТОМАТИЧЕСКОЕ ДОБАВЛЕНИЕ ЗАБЛОКИРОВАНО ПРАВИЛАМИ БЕЗОПАСНОСТИ БРАУЗЕРА.' + #13#10 + #13#10 +
-        'На открывшейся странице браузера выполните последний шаг вручную. Для Firefox выберите «Загрузить временное дополнение…» и файл room-mute-hide-firefox.xpi из открытой папки. XPI не подписан Mozilla и будет временным. Для Chromium включите режим разработчика, нажмите «Загрузить распакованное расширение» и выберите открытую папку выбранного браузера:' + #13#10 +
-        '1. Включите переключатель «Режим разработчика».' + #13#10 +
-        '2. Нажмите кнопку «Загрузить распакованное расширение» (Load unpacked).' + #13#10 +
-        '3. В открывшемся окне выберите папку выбранного браузера, которую установщик открыл отдельно.' + #13#10 + #13#10 +
-        'ВАЖНО: до выполнения этих трёх действий расширение НЕ установлено и не будет работать. Браузер не показывает стандартный диалог «Установить?» для локальной распакованной сборки. Это ограничение браузера, а не ошибка обнаружения.' + #13#10 + #13#10 +
-        'Если расширение уже было загружено из этой папки, откройте страницу расширений и нажмите кнопку обновления на карточке расширения.',
+      MsgBox(ActionText + #13#10 + #13#10 +
+        'Открыта страница расширений выбранного браузера.' + #13#10 +
+        'Включите «Режим разработчика» и нажмите «Загрузить распакованное расширение» (Load unpacked).' + #13#10 +
+        'В окне выбора папки укажите:' + #13#10 +
+        ExpandConstant('{app}\\browsers\\' + SelectedBrowser) + #13#10 + #13#10 +
+        'Установщик больше не открывает рядом отдельное окно Проводника.',
         mbInformation, MB_OK);
     end;
   end;
