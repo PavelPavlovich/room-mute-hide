@@ -45,17 +45,22 @@ try {
  Start-Process -FilePath $BrowserExe -ArgumentList @('--new-window',$urls[$Browser]) | Out-Null
  $w=GetWindow $procName
  $root=[System.Windows.Automation.AutomationElement]::FromHandle($w.P.MainWindowHandle)
- Start-Sleep -Seconds 3
-
  $devNames=@('Developer mode','Режим разработчика','Mode développeur','Entwicklermodus')
- $dev=FindNamed $root $devNames ([System.Windows.Automation.ControlType]::CheckBox)
- if(!$dev){$dev=FindNamed $root $devNames ([System.Windows.Automation.ControlType]::Button)}
+ $dev=$null
+ $deadline=(Get-Date).AddSeconds(25)
+ while((Get-Date) -lt $deadline -and !$dev) {
+  $root=[System.Windows.Automation.AutomationElement]::FromHandle($w.P.MainWindowHandle)
+  $dev=FindNamed $root $devNames ([System.Windows.Automation.ControlType]::CheckBox)
+  if(!$dev){$dev=FindNamed $root $devNames ([System.Windows.Automation.ControlType]::Button)}
+  if(!$dev){Start-Sleep -Milliseconds 500}
+ }
  if(!$dev){throw "Не найден переключатель «Режим разработчика». Браузер мог изменить интерфейс или не предоставить его через UI Automation."}
  try {
   $state=$dev.GetCurrentPattern([System.Windows.Automation.TogglePattern]::Pattern).Current.ToggleState
   if($state -ne[System.Windows.Automation.ToggleState]::On){ClickUI $dev}
  } catch {ClickUI $dev}
  Start-Sleep -Seconds 2
+ $root=[System.Windows.Automation.AutomationElement]::FromHandle($w.P.MainWindowHandle)
 
  $loadNames=@('Load unpacked','Загрузить распакованное расширение','Загрузить распакованное','Загрузить расширение из папки')
  $load=FindNamed $root $loadNames ([System.Windows.Automation.ControlType]::Button)
