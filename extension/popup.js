@@ -142,13 +142,15 @@ function renderProfiles() {
   host.replaceChildren(...(currentSettings.profiles || []).map((raw,index) => {
     const p = normalizeProfile(raw), card = document.createElement('article'); card.className='profile';
     const top = document.createElement('div'); top.className='profile-top';
-    const color = document.createElement('input'); color.type='color'; color.value=p.color; color.setAttribute('aria-label',texts.profileColor);
+    const colorWrap=document.createElement('label');colorWrap.className='profile-color-control';
+    const color = document.createElement('input'); color.type='color'; color.value=p.color; color.setAttribute('aria-label',texts.profileColor);color.title=texts.profileColor;
+    const colorHex=document.createElement('span');colorHex.textContent=p.color.toUpperCase();colorWrap.append(color,colorHex);
     const name = document.createElement('input'); name.type='text'; name.value=p.name; name.maxLength=32; name.placeholder=texts.profileName;
     const enabled = document.createElement('label'); enabled.className='inline';
     const check = document.createElement('input'); check.type='checkbox'; check.checked=p.enabled;
     enabled.append(check,document.createTextNode(texts.profileEnabled));
     const remove = document.createElement('button'); remove.type='button'; remove.className='link danger'; remove.textContent=texts.remove;
-    top.append(color,name,enabled,remove);
+    top.append(colorWrap,name,enabled,remove);
     const controls = document.createElement('div'); controls.className='profile-controls';
     const makeRange=(key,label,min,max,step=1)=>{const wrap=document.createElement('label');wrap.className='profile-range';
       const title=document.createElement('span');title.textContent=`${label}: ${p[key]}${key==='tolerance'?'°':'%'}`;
@@ -156,7 +158,7 @@ function renderProfiles() {
       input.oninput=()=>{title.textContent=`${label}: ${input.value}${key==='tolerance'?'°':'%'}`;};
       input.onchange=()=>update(key,Number(input.value));wrap.append(title,input);controls.append(wrap);};
     const update=(key,value)=>{const all=currentSettings.profiles.map(normalizeProfile);all[index]={...all[index],[key]:value};save({profiles:all});};
-    color.onchange=()=>update('color',color.value); name.onchange=()=>update('name',name.value.trim()||texts.newProfile);
+    color.oninput=()=>{colorHex.textContent=color.value.toUpperCase();};color.onchange=()=>update('color',color.value); name.onchange=()=>update('name',name.value.trim()||texts.newProfile);
     check.onchange=()=>update('enabled',check.checked);
     makeRange('tolerance',texts.tolerance,5,60);makeRange('saturation',texts.minSaturation,0,100,5);
     makeRange('brightness',texts.minBrightness,0,100,5);makeRange('level',texts.colorShare,5,100,5);
