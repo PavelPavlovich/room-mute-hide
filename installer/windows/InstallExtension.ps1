@@ -369,30 +369,33 @@ try {
         throw "В manifest.json отсутствует имя расширения: $manifestPath"
     }
     
-    # Chromium enables renderer accessibility on demand. The UIA provider is
-    # also feature-gated in current Chromium builds. Both switches must be present
-    # when the browser process starts; a running process cannot adopt them later.
+    # If the browser is already running, pass the extensions URL to its
+    # existing process. Chromium's process singleton opens a tab in the current
+    # window; do not reject the running browser or force a second window.
     $existingBrowserProcesses = @(
         foreach ($processName in $processNames) {
             Get-Process -Name $processName -ErrorAction SilentlyContinue
         }
     ) | Sort-Object Id -Unique
-    if ($existingBrowserProcesses.Count -gt 0) {
-        $runningIds = ($existingBrowserProcesses | ForEach-Object { $_.Id }) -join ', '
-        throw "Браузер уже запущен (PID: $runningIds). Полностью закройте его, включая фоновые процессы, и повторите установку. Для надёжной автоматизации UIA браузер должен запуститься с параметрами доступности."
-    }
+    $browserAlreadyRunning = ($existingBrowserProcesses.Count -gt 0)
 
-    Write-InstallLog "Проверки пройдены; браузер не запущен; процессы: $($processNames -join ', '); запускаю: $BrowserExe -> $extensionsUrl"
-    # Enable the Chromium accessibility renderer and its UIA provider before
-    # opening the extensions manager. These switches are effective only at startup.
-    Write-InstallLog "Запускаю $Browser с доступностью UIA на странице расширений: $extensionsUrl"
-    $browserArguments = @(
-        '--force-renderer-accessibility=complete',
-        '--enable-features=UiaProvider',
-        '--new-window',
-        $extensionsUrl
-    )
-    Start-Process -FilePath $BrowserExe -ArgumentList $browserArguments | Out-Null
+    if ($browserAlreadyRunning) {
+        $runningIds = ($existingBrowserProcesses | ForEach-Object { $_.Id }) -join ', '
+        Write-InstallLog "Браузер уже работает (PID: $runningIds); открываю страницу расширений в существующем окне новой вкладкой: $extensionsUrl"
+        # Starting the executable with only the URL forwards the request to
+        # Chromium's running instance. No --new-window and no second browser.
+        Start-Process -FilePath $BrowserExe -ArgumentList @($extensionsUrl) | Out-Null
+    }
+    else {
+        Write-InstallLog "Браузер не запущен; запускаю $Browser с доступностью UIA сразу на странице расширений: $extensionsUrl"
+        # Accessibility switches are only effective when starting a new process.
+        $browserArguments = @(
+            '--force-renderer-accessibility=complete',
+            '--enable-features=UiaProvider',
+            $extensionsUrl
+        )
+        Start-Process -FilePath $BrowserExe -ArgumentList $browserArguments | Out-Null
+    }
 
     $window = Get-BrowserWindow -ProcessNames $processNames -TimeoutSeconds 15
     Write-InstallLog "Окно браузера найдено; HWND=$($window.Handle); PID=$($window.ProcessId)"
