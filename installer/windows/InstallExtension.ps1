@@ -369,12 +369,30 @@ try {
         throw "В manifest.json отсутствует имя расширения: $manifestPath"
     }
     
-    Write-InstallLog "Проверки пройдены; процессы браузера: $($processNames -join ', '); запускаю: $BrowserExe -> $extensionsUrl"
-    # Open the exact management URL as a browser command-line argument. Do not
-    # report navigation based on SendKeys alone: Yandex may leave the startup page
-    # active if the wrong Chromium window receives simulated keyboard input.
-    Write-InstallLog "Запускаю $Browser на странице расширений: $extensionsUrl"
-    Start-Process -FilePath $BrowserExe -ArgumentList @('--new-window', $extensionsUrl) | Out-Null
+    # Chromium enables renderer accessibility on demand. The UIA provider is
+    # also feature-gated in current Chromium builds. Both switches must be present
+    # when the browser process starts; a running process cannot adopt them later.
+    $existingBrowserProcesses = @(
+        foreach ($processName in $processNames) {
+            Get-Process -Name $processName -ErrorAction SilentlyContinue
+        }
+    ) | Sort-Object Id -Unique
+    if ($existingBrowserProcesses.Count -gt 0) {
+        $runningIds = ($existingBrowserProcesses | ForEach-Object { $_.Id }) -join ', '
+        throw "Браузер уже запущен (PID: $runningIds). Полностью закройте его, включая фоновые процессы, и повторите установку. Для надёжной автоматизации UIA браузер должен запуститься с параметрами доступности."
+    }
+
+    Write-InstallLog "Проверки пройдены; браузер не запущен; процессы: $($processNames -join ', '); запускаю: $BrowserExe -> $extensionsUrl"
+    # Enable the Chromium accessibility renderer and its UIA provider before
+    # opening the extensions manager. These switches are effective only at startup.
+    Write-InstallLog "Запускаю $Browser с доступностью UIA на странице расширений: $extensionsUrl"
+    $browserArguments = @(
+        '--force-renderer-accessibility=complete',
+        '--enable-features=UiaProvider',
+        '--new-window',
+        $extensionsUrl
+    )
+    Start-Process -FilePath $BrowserExe -ArgumentList $browserArguments | Out-Null
 
     $window = Get-BrowserWindow -ProcessNames $processNames -TimeoutSeconds 15
     Write-InstallLog "Окно браузера найдено; HWND=$($window.Handle); PID=$($window.ProcessId)"
