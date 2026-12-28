@@ -115,7 +115,7 @@ def main() -> int:
     if "Скопировать адрес" not in installer or "Clipboard]::SetText" not in installer:
         print("Windows wizard must provide a copyable browser extensions URL.", file=sys.stderr)
         return 1
-    if "Откройте настройки АнтиРыжего" not in installer or "Откройте popup расширения" in installer:
+    if "Откройте настройки через правый щелчок" not in installer or "Откройте popup расширения" in installer:
         print("Windows wizard must explain the toolbar context-menu settings entry, not a removed popup.", file=sys.stderr)
         return 1
     if "ArgumentList @($info.Url)" not in installer or "--new-tab" in installer:
