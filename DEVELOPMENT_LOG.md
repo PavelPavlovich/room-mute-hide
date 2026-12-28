@@ -1,24 +1,24 @@
 # Development and failure log
 
-This file is the durable record of known bad builds, the cause found, and the commit that corrected each problem. Do not delete failed entries when a fix is merged. A green GitHub Actions result means the build steps completed; it does **not** prove installation or runtime behavior on a user's computer.
+This is the durable record of known bad builds, the cause found, and the commit that corrected each problem. Never delete failed entries when a fix is merged. A green GitHub Actions result means the build steps completed; it does **not** prove installation or runtime behavior on a user's computer.
 
 ## Current baseline
 
 - Repository: `PavelPavlovich/room-mute-hide`
 - Current branch: `main`
-- Current source commit: `49ca0ddf4925080901a75188dcccc607b957b94e`
+- Current source commit before this log update: `49ca0ddf4925080901a75188dcccc607b957b94e`
 - Extension manifest version: `1.2.3`
-- Latest checked workflow: [run #80](https://github.com/PavelPavlovich/room-mute-hide/actions/runs/52208591637) — **CI success**.
-- Current run artifacts:
-  - Browser packages: [artifact 18016135064](https://github.com/PavelPavlovich/room-mute-hide/actions/runs/52208591637)
-  - Windows installer: [artifact 18015116950](https://github.com/PavelPavlovich/room-mute-hide/actions/runs/52208591637)
-- Runtime status: the corrected installer has compiled successfully in CI. It has not yet been executed on the user's Windows machine, so browser detection and installation are not marked as runtime-verified.
+- Latest checked installer workflow: [run #80](https://github.com/PavelPavlovich/room-mute-hide/actions/runs/52208591637) — **CI success**.
+- Run #80 artifacts:
+  - Browser packages: [artifact 18016135064](https://github.com/PavelPavlovich/room-mute-hide/actions/runs/52208591637/artifacts/18016135064)
+  - Windows installer: [artifact 18015116950](https://github.com/PavelPavlovich/room-mute-hide/actions/runs/52208591637/artifacts/18015116950)
+- Runtime status: the corrected installer compiled successfully in CI. It has not yet been executed on the user's Windows machine, so browser detection and installation are not marked runtime-verified.
 
 ## Failed or superseded attempts
 
 ### F-001 — browser detection missed Yandex Browser
 
-- A previous Windows installer build detected Chrome and Edge but did not detect the user's Yandex Browser installation.
+- A previous Windows installer detected Chrome and Edge but did not detect the user's Yandex Browser installation.
 - Status: **DO NOT USE the affected older installer**.
 - Cause: detection relied on a limited set of registry entries and standard installation paths.
 - Correction: commit [c82f82c](https://github.com/PavelPavlovich/room-mute-hide/commit/c82f82c0b43961f4c6ea031ec616eda3d6bce78d) expands App Paths registry lookup and checks additional per-user and system installation locations, including Yandex Browser.
@@ -32,10 +32,24 @@ This file is the durable record of known bad builds, the cause found, and the co
 - Correction: commit [49ca0dd](https://github.com/PavelPavlovich/room-mute-hide/commit/49ca0ddf4925080901a75188dcccc607b957b94e) initializes the existing-install flag to false and checks `{app}` only when the wizard reaches the browser-selection page, after directory selection.
 - Verification: workflow run #80 compiled successfully after the correction. Runtime launch on Windows remains unverified.
 
+### F-003 — first packaged build did not yet include the requested color-profile feature
+
+- The first test package installed and ran, but the user correctly reported that its behavior was still essentially the original project and did not include the requested configurable color profiles.
+- Status: **superseded; do not treat that package as the feature-complete fork build**.
+- Correction: the color-profile feature and controls were added in the commit series beginning with [d98dae9](https://github.com/PavelPavlovich/room-mute-hide/commit/d98dae95b21a5c4b1979b30305d667453729d0dd), followed by the profile-control refinements and status-translation fixes through [a3ce409](https://github.com/PavelPavlovich/room-mute-hide/commit/a3ce409211cd54b813e230ff4c0b4000ef5bd773).
+- Verification limit: CI packages the code; actual color detection quality still depends on Whereby video content and requires real-room validation.
+
+### F-004 — encrypted Beta archive was initially ignored by Git
+
+- The first `.gitignore` change excluded both private plaintext Beta sources and the encrypted archive, which would also have prevented publishing the encrypted archive.
+- Status: **corrected; retain the fix**.
+- Correction: commit [c9152df](https://github.com/PavelPavlovich/room-mute-hide/commit/c9152df5ad279d138ee49aa18ebf83026db8e93b) allows the encrypted archive while continuing to ignore `beta/private-src/` and `beta/unpacked/`.
+- Important: the archive helper exists, but no private Beta source, debug bridge, or encrypted Beta archive has been created yet. Do not describe the Beta bridge as implemented.
+
 ## Upstream comparison
 
 - Original repository checked: [vtitushyn/room-mute-hide](https://github.com/vtitushyn/room-mute-hide), `main` at `e199b98787d1b7822163c20f8b6b3225a0ce938b`.
-- The fork shares history through `d5545dc44a862d3b64005f50d93d717619849bd8`; upstream is one commit ahead of that common point. The upstream-only commit is the 1.2.2 release update.
+- The fork shares history through `d5545dc44a862d3b64005f50d93d717619849bd8`; upstream has one commit beyond that common point. The upstream-only commit is the 1.2.2 release update.
 - Reviewed upstream changes: quick userscript installation instructions, Windows command installer, userscript auto-update metadata, README links, and manifest version 1.2.2.
 - These changes were not copied wholesale: this fork has its own browser-specific package pipeline, Windows Inno Setup installer, update flow, and manifest version 1.2.3. The upstream commit's manifest version is older than this fork's current version. Safari/userscript support remains intentionally outside the current release scope.
 - The extension's original Whereby behavior remains the baseline. Fork-specific changes include configurable HSV color profiles and browser packaging/update infrastructure. Changes to the core content script should continue to be reviewed against upstream before each release.
