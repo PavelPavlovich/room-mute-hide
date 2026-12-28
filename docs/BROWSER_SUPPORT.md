@@ -1,38 +1,47 @@
 # Browser support
 
-All browser packages are built from the shared source in `extension/`. Chromium packages currently use the same runtime code with browser-specific manifests.
+The runtime source remains shared in `extension/`; the distribution artifact is browser-specific. A successful package build is not proof of installation or store approval.
 
-## Windows automatic setup
+## Target distribution plan
 
-The release includes `Room-Mute-Hide-Setup.exe`. It detects installed supported Chromium browsers, lets the user choose one, copies the matching unpacked extension into the user's local application folder, and opens both the browser's extension manager and the extension folder.
-
-The browser still requires one manual confirmation: enable Developer mode and use **Load unpacked**. This is a browser security requirement; the installer does not bypass browser policies or silently modify managed browser settings. Run the setup again to install into another detected browser.
-
-Supported by the Windows setup:
-- Yandex Browser
-- Google Chrome
-- Microsoft Edge
-- Brave
-- Opera
-- Vivaldi
-
-## Browser packages and guided installers
-
-| Browser | Package | Guided installer |
+| Browser | Required final artifact / channel | Current state |
 |---|---|---|
-| Chrome | `room-mute-hide-chrome.zip` | `Install-Room-Mute-Hide-Chrome.html` |
-| Edge | `room-mute-hide-edge.zip` | `Install-Room-Mute-Hide-Edge.html` |
-| Brave | `room-mute-hide-brave.zip` | `Install-Room-Mute-Hide-Brave.html` |
-| Opera | `room-mute-hide-opera.zip` | `Install-Room-Mute-Hide-Opera.html` |
-| Vivaldi | `room-mute-hide-vivaldi.zip` | `Install-Room-Mute-Hide-Vivaldi.html` |
-| Yandex Browser | `room-mute-hide-yandex.zip` | `Install-Room-Mute-Hide-Yandex.html` |
-| Firefox | `room-mute-hide-firefox.xpi` | `Install-Room-Mute-Hide-Firefox.html` |
+| Yandex Browser | Stable-key signed CRX3; browser install confirmation may still be required | CRX3 encoder and disposable-key signature test added on feature branch; production signing key and browser acceptance test pending |
+| Google Chrome | Chrome Web Store listing, or managed deployment where applicable | Store listing and publisher authorization not configured |
+| Microsoft Edge | Microsoft Edge Add-ons listing, or managed deployment where applicable | Store listing and publisher authorization not configured |
+| Brave | Brave-supported Chromium package/distribution channel | Compatibility and distribution route require validation |
+| Opera | Opera Add-ons listing or supported Chromium installation route | Store listing and publisher authorization not configured |
+| Vivaldi | Signed CRX3 / supported installation route | Production signing key and browser acceptance test pending |
+| Firefox | Mozilla-signed XPI, normally distributed through AMO | AMO signing credentials and signed artifact pending |
 
-## Known limitations
+## Windows setup
 
-- The Windows setup supports Chromium browsers only and installs to one detected browser per run.
-- Chromium still requires the user to confirm **Load unpacked**.
-- Firefox XPI built by CI is unsigned. It can be loaded temporarily; permanent distribution requires Mozilla signing.
-- Chromium packages share the same runtime source. Separate browser-specific live testing is still required.
-- Safari is intentionally excluded.
-- These are packaging targets, not a claim that every browser/version has passed a separate live-room test.
+The previous `Room-Mute-Hide-Setup.exe` is **DO NOT USE as a one-click browser installer**. It copies an unpacked extension folder and requires manual loading. That behavior is documented in the development failure log and must not be reintroduced under an installer label.
+
+The replacement Windows bootstrapper must:
+1. Detect installed supported browsers and their executable paths.
+2. Select the browser-specific, correctly signed artifact or official store listing.
+3. Launch the browser's supported install flow.
+4. Verify that the expected extension ID/version is present where the browser exposes a supported verification mechanism.
+5. Never claim success merely because files were copied or a browser page was opened.
+
+A generic EXE cannot bypass browser security restrictions. Chrome/Edge/Opera store-based distribution requires a published listing and publisher authorization. A signed CRX is not automatically accepted by every Chromium browser or installation policy.
+
+## Signing and secrets
+
+- CRX3 signing requires one stable RSA private key. Changing it changes the extension ID.
+- The production private key must be stored only as a protected GitHub Actions secret; never commit it, place it in artifacts, or send it in chat.
+- The CRX3 self-test uses a disposable key and verifies signatures without persisting that key. It is not a production signing identity.
+- Firefox permanent distribution requires Mozilla signing. CI must not label an unsigned XPI as a finished installer.
+
+## Verification levels
+
+Track these separately for every browser:
+- source and manifest validation;
+- package generation;
+- signature verification;
+- browser acceptance of the package;
+- installation and update behavior;
+- live Whereby functionality.
+
+Safari remains outside the current release scope.
