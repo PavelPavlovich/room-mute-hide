@@ -10,7 +10,7 @@ globalThis.WB_TEXT = {
     profileEnabled:'Enabled',remove:'Remove',tolerance:'Hue tolerance',minSaturation:'Min saturation',
     minBrightness:'Min brightness',colorShare:'Required color share',mute:'Mute',hide:'Hide',muteAction:'Mute sound',unmuteAction:'Turn sound on',hideAction:'Hide video',showAction:'Show video',participantsLabel:'Participants',helpLabel:'Help',closeLabel:'Close',chooseParticipant:'Choose a participant',
     names:'Always remove these people',namesHint:'One per line: Name or Name = nickname',
-    closeGaps:'Fill the space left by hidden windows',language:'Language',languageAuto:'Same as the browser',
+    closeGaps:'Fill the space left by hidden windows',settings:'Settings',language:'Language',languageAuto:'Same as the browser',
     noRoom:'Open a Whereby room. If it is already open, reload the page.',empty:'No one else is in the room yet.',
     noName:'(no name)',kindScreen:'Shared screen',kindEmbed:'Embedded app',whyName:'On your list',
     whyScreen:'Shared screen rule',whyProfiles:'Color profile',whyMasks:'Visual mask match',
@@ -25,7 +25,7 @@ globalThis.WB_TEXT = {
     profileEnabled:'Включён',remove:'Удалить',tolerance:'Допуск оттенка',minSaturation:'Мин. насыщенность',
     minBrightness:'Мин. яркость',colorShare:'Доля цвета в кадре',mute:'Заглушить',hide:'Скрыть',muteAction:'Заглушить звук',unmuteAction:'Включить звук',hideAction:'Скрыть видео',showAction:'Показать видео',participantsLabel:'Участники',helpLabel:'Справка',closeLabel:'Закрыть',chooseParticipant:'Выберите участника',
     names:'Всегда убирать этих людей',namesHint:'По одному в строке: Имя или Имя = прозвище',
-    closeGaps:'Заполнять место скрытых окон',language:'Язык',languageAuto:'Как в браузере',
+    closeGaps:'Заполнять место скрытых окон',settings:'Настройки',language:'Язык',languageAuto:'Как в браузере',
     noRoom:'Откройте комнату Whereby. Если она уже открыта, обновите страницу.',empty:'Кроме вас, в комнате пока никого нет.',
     noName:'(без имени)',kindScreen:'Демонстрация экрана',kindEmbed:'Встроенное приложение',whyName:'Из вашего списка',
     whyScreen:'Правило демонстрации',whyProfiles:'Цветовой профиль',whyMasks:'Совпадение визуальной маски',
@@ -41,7 +41,7 @@ themeAuto:'Тема: браузер',themeLight:'Тема: світла',themeDa
 auto:'Автоматичні правила',screens:'Демонстрації екрана',embeds:'YouTube та інші вбудовані програми',captions:'Субтитри',profiles:'Кольорові профілі',profilesHint:'Визначення вибраного кольору на відео учасника.',
 masks:'Візуальні маски',masksHint:'Виберіть учасника, щоб зберегти локальний візуальний шаблон.',maskTargetLabel:'Учасник',maskChoose:'Виберіть учасника…',makeMask:'Створити маску',maskCreated:'Маску збережено — режим спостереження',maskNoFrame:'Кадр відео поки недоступний. Спробуйте пізніше.',maskSaveError:'Не вдалося зберегти маску',maskMute:'Вимикати звук за збігом',maskHide:'Приховувати за збігом',maskThreshold:'Поріг збігу',maskObserve:'Лише спостереження',
 addProfile:'Додати колірний профіль',newProfile:'Новий профіль',profileColor:'Колір профілю',profileName:'Назва профілю',profileEnabled:'Увімкнено',remove:'Видалити',tolerance:'Допуск відтінку',minSaturation:'Мін. насиченість',minBrightness:'Мін. яскравість',colorShare:'Частка кольору в кадрі',mute:'Вимкнути звук',hide:'Приховати',muteAction:'Вимкнути звук',unmuteAction:'Увімкнути звук',hideAction:'Приховати відео',showAction:'Показати відео',participantsLabel:'Учасники',helpLabel:'Довідка',closeLabel:'Закрити',chooseParticipant:'Виберіть учасника',
-names:'Завжди прибирати цих людей',namesHint:'По одному в рядку: Ім’я або Ім’я = псевдонім',closeGaps:'Заповнювати місце прихованих вікон',language:'Мова',languageAuto:'Як у браузері',noRoom:'Відкрийте кімнату Whereby. Якщо вона вже відкрита, оновіть сторінку.',empty:'У кімнаті поки нікого немає.',noName:'(без імені)',kindScreen:'Демонстрація екрана',kindEmbed:'Вбудована програма',whyName:'З вашого списку',whyScreen:'Правило демонстрації',whyProfiles:'Кольоровий профіль',whyMasks:'Збіг візуальної маски'};
+names:'Завжди прибирати цих людей',namesHint:'По одному в рядку: Ім’я або Ім’я = псевдонім',closeGaps:'Заповнювати місце прихованих вікон',settings:'Налаштування',language:'Мова',languageAuto:'Як у браузері',noRoom:'Відкрийте кімнату Whereby. Якщо вона вже відкрита, оновіть сторінку.',empty:'У кімнаті поки нікого немає.',noName:'(без імені)',kindScreen:'Демонстрація екрана',kindEmbed:'Вбудована програма',whyName:'З вашого списку',whyScreen:'Правило демонстрації',whyProfiles:'Кольоровий профіль',whyMasks:'Збіг візуальної маски'};
 
 globalThis.wbTexts=setting=>{const lang=setting==='auto'?navigator.language.slice(0,2).toLowerCase():setting;return {lang:globalThis.WB_TEXT[lang]?lang:'en',...(globalThis.WB_TEXT[lang]??globalThis.WB_TEXT.en)};};
 globalThis.wbTranslate=(root,texts)=>{for(const el of root.querySelectorAll('[data-t]'))el.textContent=texts[el.dataset.t];for(const el of root.querySelectorAll('[data-t-hint]'))el.placeholder=texts[el.dataset.tHint];for(const el of root.querySelectorAll('[data-t-label]'))el.setAttribute('aria-label',texts[el.dataset.tLabel]);(root.documentElement??root.querySelector('.panel')).lang=texts.lang;};
