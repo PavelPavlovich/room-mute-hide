@@ -13,16 +13,17 @@
     "https://api.github.com/*"
   ],
   "icons": {
-    "16": "icon128.png",
-    "48": "icon128.png",
-    "128": "icon128.png"
+    "16": "icons/on16.png",
+    "48": "icons/on48.png",
+    "128": "icons/on128.png"
   },
   "action": {
     "default_popup": "popup.html",
-    "default_title": "Room Mute & Hide",
+    "default_title": "АнтиРыжий",
     "default_icon": {
-      "16": "icon128.png",
-      "48": "icon128.png"
+      "16": "icons/on16.png",
+      "48": "icons/on48.png",
+      "128": "icons/on128.png"
     }
   },
   "background": {
