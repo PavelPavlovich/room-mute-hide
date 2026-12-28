@@ -230,7 +230,7 @@ begin
       if not ShellExec('', 'powershell.exe', PowerShellParams, ExpandConstant('{app}'), SW_SHOWNORMAL, ewWaitUntilTerminated, ErrorCode) then
         MsgBox('Не удалось запустить помощник автоматической установки. Код ошибки: ' + IntToStr(ErrorCode), mbError, MB_OK)
       else if ErrorCode <> 0 then
-        MsgBox('Помощник автоматической установки завершился с ошибкой. Проверьте сообщение помощника и страницу расширений браузера.', mbError, MB_OK);
+        MsgBox('Помощник автоматической установки завершился с ошибкой.' + #13#10 + 'Подробный журнал: ' + ExpandConstant('{app}\\InstallExtension.log'), mbError, MB_OK);
     end;
   end;
 end;
