@@ -12,7 +12,7 @@ A browser extension that mutes and hides people and windows in Whereby rooms. It
 Works in Chrome, Edge and Firefox. A userscript version, `room-mute-hide.user.js`, is meant for Safari on iPhone and Firefox on Android.
 So far it has been tested on mock rooms, not on phones or in live calls.
 
-**[Download browser packages](https://github.com/PavelPavlovich/room-mute-hide/releases/latest)** · **[Universal installer](https://pavelpavlovich.github.io/room-mute-hide/installer/)** · **[How to install](INSTALL.md)**
+**[Download browser packages and universal installer](https://github.com/PavelPavlovich/room-mute-hide/releases/latest)** · **[How to install](INSTALL.md)**
 
 The extension collects no data. Settings stay in your browser. It relies on how Whereby's page is built, so a Whereby update can break it.
 This project is not affiliated with Whereby.
@@ -27,7 +27,7 @@ This project is not affiliated with Whereby.
 - **Список имён:** всегда убирает выбранных людей, можно добавить прозвища
 - **Без пустых мест:** оставшиеся окна занимают освободившееся место
 
-**[Скачать сборки браузеров](https://github.com/PavelPavlovich/room-mute-hide/releases/latest)** · **[Универсальная установка](https://pavelpavlovich.github.io/room-mute-hide/installer/)** · **[Как установить](INSTALL.ru.md)**
+**[Скачать сборки и универсальный установщик](https://github.com/PavelPavlovich/room-mute-hide/releases/latest)** · **[Как установить](INSTALL.ru.md)**
 
 Расширение не собирает данные, настройки хранятся в вашем браузере. Проект не связан с Whereby.
 
