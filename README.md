@@ -34,3 +34,7 @@ This project is not affiliated with Whereby.
 ## Development
 
 `extension/` is the source. After changing it, run `node build-userscript.js` to rebuild `room-mute-hide.user.js`.
+
+## License
+
+[MIT](LICENSE)
