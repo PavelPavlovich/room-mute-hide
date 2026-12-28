@@ -35,6 +35,10 @@ def main() -> int:
     for item in manifest.get("content_scripts", []):
         referenced.extend(item.get("js", []))
 
+    if "mask-engine.js" not in referenced:
+        print("The local visual mask engine must be loaded by a content script.", file=sys.stderr)
+        return 1
+
     missing = [name for name in referenced if not (ROOT / "extension" / name).is_file()]
     if missing:
         print("Manifest references missing files: " + ", ".join(missing), file=sys.stderr)
