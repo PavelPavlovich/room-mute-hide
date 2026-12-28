@@ -169,8 +169,14 @@ def main() -> int:
         svg_path = ROOT / "extension" / asset
         if not svg_path.is_file() or "<svg" not in svg_path.read_text(encoding="utf-8"):
             print(f"Missing or invalid PCB wallpaper asset: {asset}", file=sys.stderr); return 1
-    if manifest["version"] != "1.4.3":
-        print("Manifest version must be advanced for the PCB wallpaper update.", file=sys.stderr); return 1
+    # UI-014: saturated OLED-like accordion/tab icon treatments.
+    for icon_color in ("#ff9f0a", "#a855f7", "#06b6d4", "#fb4b61", "#3b82f6"):
+        if icon_color not in popup_css:
+            print("A saturated section icon color is missing.", file=sys.stderr); return 1
+    if "drop-shadow(0 0 4px" not in popup_css or ':root[data-theme="dark"] .fold-panel:nth-of-type(3) .tab-icon' not in popup_css:
+        print("Section icons need luminous contrast and dark-theme treatments.", file=sys.stderr); return 1
+    if manifest["version"] != "1.4.4":
+        print("Manifest version must be advanced for the OLED icon update.", file=sys.stderr); return 1
     print(
         f"Source validation passed: Manifest V{manifest['manifest_version']} "
         f"{manifest['version']}, {len(js_files)} JavaScript files, Python scripts."
