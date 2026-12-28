@@ -195,7 +195,7 @@ def main() -> int:
         if marker not in popup_html: print(f"Missing localized popup accessibility label: {marker}", file=sys.stderr); return 1
     for asset in ("pcb-light.svg", "pcb-dark.svg"):
         artwork = (ROOT / "extension" / asset).read_text(encoding="utf-8")
-        if artwork.count("<rect") < 9 or artwork.count("<circle") < 50 or "<path" not in artwork:
+        if artwork.count("<rect") < 9 or artwork.count("<circle") < 10 or "micro-grid" not in artwork or "<path" not in artwork:
             print(f"PCB wallpaper must contain chips, traces, and micro-components: {asset}", file=sys.stderr); return 1
     if manifest["version"] != "1.4.9": print("Manifest version must be 1.4.9 for the popup UI update.", file=sys.stderr); return 1
     # UI-019: large readable text, classic themes, separate settings, and toolbar master switch.
