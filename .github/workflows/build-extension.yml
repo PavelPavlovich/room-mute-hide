@@ -133,17 +133,17 @@ jobs:
         run: |
           python scripts/prepare_windows_installer.py
 
-      - name: Verify existing-window-only navigation and vector wizard
+      - name: Verify manual browser navigation, copy control, and vector wizard
         shell: pwsh
         run: |
           $helper = Get-Content "installer/windows/InstallExtension.ps1" -Raw
-          foreach ($marker in @('Get-Process -Name $names', 'MainWindowHandle', 'ArgumentList @($info.Url)', 'Clipboard]::SetText', 'Скопировать адрес', 'SmoothingMode', 'FillEllipse', 'Открыть страницу', 'не будет запускать новое окно браузера')) {
-            if (-not $helper.Contains($marker)) { throw "Installer navigation/design regression check failed: $marker" }
+          foreach ($marker in @('Clipboard]::SetText', 'СКОПИРОВАТЬ АДРЕС', 'Ctrl+T', 'Ctrl+L', 'Ctrl+V', 'правой кнопкой мыши', 'manifest.json', 'Выбор папки', 'не открывает вкладки автоматически', 'SmoothingMode', 'FillEllipse')) {
+            if (-not $helper.Contains($marker)) { throw "Manual installer instruction/design regression check failed: $marker" }
           }
-          if ($helper.Contains('Start-Process -FilePath $BrowserExe -ArgumentList $arguments') -or $helper.Contains('--new-tab')) {
-            throw "Unconditional or second-window-prone browser launch is forbidden."
+          foreach ($forbidden in @('$openTab', 'Открыть страницу', 'Open-ExistingBrowserTab', 'Get-Process', 'MainWindowHandle', 'Start-Process', '--new-tab')) {
+            if ($helper.Contains($forbidden)) { throw "Dead button or automatic browser navigation remains: $forbidden" }
           }
-          Write-Host "Existing-window-only browser navigation and GDI+ vector wizard checks passed."
+          Write-Host "Manual-only browser navigation, prominent copy control, step-by-step folder selection, and GDI+ vector wizard checks passed."
 
       - name: Verify warm guide, refresh instruction, and АнтиРыжий state icons
         shell: pwsh
