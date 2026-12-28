@@ -582,3 +582,14 @@ Inspect the latest workflow YAML and CRX3 builder after the latest commit, valid
 - Observable symptom: no user runtime failure; this was a CI-test quality defect introduced while adding INSTALLER-049 coverage.
 - Verification status: workflow source corrected; the next Actions run must confirm the assertion and full Windows installer job pass.
 - Prevention rule: when CI searches source text for PowerShell variables or switches, use single-quoted literals and include a negative assertion for behavior explicitly removed.
+
+
+### INSTALLER-051 — remove clipboard restoration from browser navigation
+
+- User-provided Yandex runtime log from 2026-12-28 shows the installer reused the already-running browser and found its window, then terminated at `System.Windows.Forms.Clipboard.SetDataObject` while restoring the clipboard after reading the address bar.
+- Root cause: clipboard restoration was a fatal part of navigation verification. Windows can temporarily deny clipboard ownership to another process; this unrelated failure stopped installation after browser launch and window discovery had already succeeded.
+- Correction: remove clipboard-based address-bar copying and restoration. After focusing the selected browser window, send the target internal URL directly to its address bar with Ctrl+L and Enter, then wait for the page to load. Continue by locating extension-manager controls through UI Automation. The helper no longer claims address-bar readback verification. The separate folder-picker path entry remains unchanged in this correction.
+- Files changed: `installer/windows/InstallExtension.ps1`, `.github/workflows/build-extension.yml`, and this log.
+- Observable symptom addressed: the former `SetDataObject` exception can no longer terminate browser navigation; this path no longer reads or restores the clipboard.
+- Verification status: source-level regression assertion must confirm the helper contains no `SetDataObject`; CI must pass Windows PowerShell 5.1 startup and Inno Setup compilation. This does not prove that Yandex exposes the Developer mode control or that a real extension installation completes; the browser must still be tested through the final extension card.
+- Prevention rule: never make clipboard restoration a prerequisite for installer progress. Use direct keyboard navigation for browser URLs and keep any remaining clipboard operations isolated from unrelated navigation.
