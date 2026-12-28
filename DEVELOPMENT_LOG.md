@@ -875,3 +875,12 @@ Inspect the latest workflow YAML and CRX3 builder after the latest commit, valid
 - Files changed: `installer/windows/RoomMuteHide.iss`, `installer/windows/InstallExtension.ps1`, `extension/popup.css`, `extension/manifest.json`, `scripts/validate_source.py`, `.github/workflows/build-extension.yml`, and this log.
 - Verification status: source edits prepared. CI must verify Python/source assertions, the exact Windows PowerShell 5.1 helper startup, installer history/encoding gates, Inno Setup compilation, and artifact upload. No actual Windows installation-path dialog or browser popup screenshot has been manually verified. The installer remains a guided unpacked-extension setup; CI success does not prove browser installation.
 - Prevention rule: never override the install path passed by Inno Setup, never delete an existing extension destination to refresh it, and never describe a path that was not read from the active setup destination. New installations should offer Desktop through the installer directory page; upgrades should retain the user's previous directory. Do not use drop-shadow glow on section icons when the requested treatment is crisp OLED-like color.
+
+
+### DOCS-001 — responsive dark browser installation guide
+
+- User requested an expanded guide with clear illustrations for each browser, a dark non-black palette, and no pink or purple.
+- Reworked the generated browser guide into a responsive slate-blue interface with teal/amber controls, improved spacing and touch targets, and a per-browser SVG diagram generated for the selected browser. Existing ru/en/uk runtime localization and release package download flow are retained.
+- Added seven dedicated SVG illustrations to the offline Russian and English guides: Chrome, Edge, Brave, Opera, Vivaldi, Yandex Browser, and Firefox. The diagrams are schematic, not screenshots, and are labelled as such.
+- Verification status: source edits prepared. CI must validate guide JavaScript, browser-specific guide content, package generation, Windows installer compilation, and artifact upload. No manual rendering test across seven real browsers has been performed.
+- Prevention rule: maintain one accessible SVG illustration per supported browser, keep the slate/teal/amber palette, and never describe schematic diagrams as exact screenshots.
