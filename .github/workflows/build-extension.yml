@@ -153,6 +153,20 @@ jobs:
         run: |
           python scripts/prepare_windows_installer.py
 
+      - name: Verify Yandex uses the documented CRX3 installation path
+        shell: pwsh
+        run: |
+          $helper = Get-Content "installer/windows/InstallExtension.ps1" -Raw
+          $crx = "installer-payload/yandex/room-mute-hide-yandex.crx"
+          if (-not (Test-Path $crx)) { throw "Prepared Yandex CRX3 package is missing." }
+          $bytes = [System.IO.File]::ReadAllBytes((Resolve-Path $crx))
+          if ($bytes.Length -lt 12 -or [Text.Encoding]::ASCII.GetString($bytes, 0, 4) -ne "Cr24" -or [BitConverter]::ToUInt32($bytes, 4) -ne 3) {
+            throw "Prepared Yandex package is not a CRX3 container."
+          }
+          foreach ($marker in @("browser://tune", "room-mute-hide-yandex.crx", "explorer.exe", "Перетащите файл")) {
+            if (-not $helper.Contains($marker)) { throw "Yandex CRX install flow is missing marker: $marker" }
+          }
+          Write-Host "Yandex CRX3 package and browser://tune handoff validated."
       - name: Test helper launch under Windows PowerShell 5.1
         # Exercise the same cmd.exe redirection used by Inno Setup, including log sharing.
         shell: pwsh

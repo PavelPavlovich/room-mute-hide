@@ -521,3 +521,14 @@ Inspect the latest workflow YAML and CRX3 builder after the latest commit, valid
 - Observable symptom addressed: page controls present in Chromium renderer accessibility providers but omitted from the top-level browser HWND subtree.
 - Verification status: source change prepared; Windows PowerShell 5.1 execution, Inno Setup compilation, artifact generation, and actual Yandex Browser runtime are pending. CI self-test alone cannot prove the desktop UIA fallback discovers Yandex's live page controls.
 - Prevention rule: when automating Chromium web content through UI Automation, do not assume all renderer controls are descendants of the top-level browser HWND; include a process-scoped desktop-tree fallback and verify the element's owning browser process.
+
+
+### INSTALLER-045 — stop the failing Yandex Developer Mode UI Automation path
+
+- User-provided runtime log from 2026-12-28 confirms that the process-scoped UIA fallback also failed: the helper opened browser://extensions/, then spent approximately 49 seconds before reporting that the Developer mode toggle was not found. No extension was installed.
+- Cause: Yandex's extension-manager web controls are not reliably exposed through the Windows UI Automation tree on this system. Expanding the search to all browser processes did not make the controls accessible and increased the delay. The UIA strategy is therefore unsuitable for the Yandex installation path.
+- Verified platform behavior: Yandex's official documentation specifies local installation from a CRX3 file by opening browser://tune, dragging the CRX3 into the browser window, and confirming the browser prompt. This is different from the generic Chromium browser://extensions → Developer mode → Load unpacked flow.
+- Correction in installer/windows/InstallExtension.ps1: branch for Yandex before any UIA search; validate the packaged CRX3 magic/version; open browser://tune; open Explorer with the exact CRX3 file selected; explain the one required drag-and-drop and browser confirmation. Other Chromium browsers retain their existing path for now.
+- Payload source: scripts/prepare_windows_installer.py already copies room-mute-hide-yandex.crx into the Yandex installer payload, and RoomMuteHide.iss copies that directory into {app}\browsers\yandex.
+- Verification status: source and payload-flow checks are being added to CI. This avoids the known 50-second UIA failure but does not claim that a real Yandex installation has been completed until the browser accepts the CRX3. Yandex's documented flow requires a user drag-and-drop and confirmation; the installer must not pretend this can be silently bypassed.
+- Prevention rule: use the target browser's documented installation channel. Do not attempt to automate inaccessible extension-manager DOM controls with repeated UIA searches or label the opening of a management page as a successful installation.

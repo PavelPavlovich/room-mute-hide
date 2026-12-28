@@ -368,6 +368,44 @@ try {
     if ([string]::IsNullOrWhiteSpace($extensionDisplayName)) {
         throw "В manifest.json отсутствует имя расширения: $manifestPath"
     }
+    
+    # Yandex documents local CRX3 installation through browser://tune and drag-and-drop.
+    # Do not automate its Chromium developer-mode UI: its accessibility tree is not
+    # exposed reliably and the previous UIA loop wasted up to 50 seconds before failing.
+    if ($Browser -eq 'yandex') {
+        $crxPath = Join-Path $ExtensionPath 'room-mute-hide-yandex.crx'
+        if (-not (Test-Path -LiteralPath $crxPath -PathType Leaf)) {
+            throw "Подписанный пакет CRX3 для Яндекс Браузера не найден: $crxPath"
+        }
+
+        $crxHeader = [System.IO.File]::ReadAllBytes($crxPath)
+        if ($crxHeader.Length -lt 12 -or
+            [System.Text.Encoding]::ASCII.GetString($crxHeader, 0, 4) -ne 'Cr24' -or
+            [BitConverter]::ToUInt32($crxHeader, 4) -ne 3) {
+            throw "Файл Яндекс Браузера не является корректным контейнером CRX3: $crxPath"
+        }
+
+        Write-InstallLog "Yandex CRX3 проверен: $crxPath"
+        Write-InstallLog 'Открываю browser://tune и выделяю CRX3 в Проводнике.'
+        Start-Process -FilePath $BrowserExe -ArgumentList 'browser://tune' | Out-Null
+        Start-Sleep -Seconds 2
+
+        $explorerPath = Join-Path $env:WINDIR 'explorer.exe'
+        $selectArgument = '/select,"' + $crxPath + '"'
+        Start-Process -FilePath $explorerPath -ArgumentList $selectArgument | Out-Null
+
+        [System.Windows.Forms.MessageBox]::Show(
+            ("Яндекс Браузер открыт на странице browser://tune, а файл расширения выделен в Проводнике.`r`n`r`n" +
+             "Перетащите файл room-mute-hide-yandex.crx из Проводника в окно Яндекс Браузера и подтвердите установку в самом браузере.`r`n`r`n" +
+             "Это штатный способ установки локального CRX3, описанный Яндексом. Установка завершится только после подтверждения браузера."),
+            'Room Mute & Hide — завершение установки в Яндекс Браузере',
+            [System.Windows.Forms.MessageBoxButtons]::OK,
+            [System.Windows.Forms.MessageBoxIcon]::Information
+        ) | Out-Null
+
+        Write-InstallLog 'Yandex: browser://tune открыт; CRX3 выделен; требуется штатное перетаскивание и подтверждение пользователя.'
+        exit 0
+    }
 
     Write-InstallLog "Проверки пройдены; процессы браузера: $($processNames -join ', '); запускаю: $BrowserExe -> $extensionsUrl"
     # First ask the selected browser to open a fresh window at its extension manager.
