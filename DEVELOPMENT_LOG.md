@@ -822,3 +822,13 @@ Inspect the latest workflow YAML and CRX3 builder after the latest commit, valid
 - Files changed: `installer/browser-installer-template.html` and this log.
 - Verification status: correction committed; a new CI run must pass the browser-guide regression gate, Windows PowerShell 5.1 helper test, Inno Setup compilation, and artifact upload. Run #210 produced browser-package artifacts only; no Windows setup executable was produced.
 - Prevention rule: preserve the existing Windows CI guide markers when rewriting localized instructions. Before changing the guide, inspect every workflow assertion that consumes its text; keep the exact Russian compatibility wording while translating the surrounding instruction.
+
+
+### UI-012 correction — keep both participant tabs selectable after the initial default view
+
+- Source review found that the first implementation automatically switched from the blocked tab to the unblocked tab whenever the blocked group was empty. That made it impossible to intentionally open the empty blocked tab and read its empty-state message.
+- Correction: apply the automatic initial-tab choice only once, after the first non-empty room state arrives. After initialization, users can switch to either tab even when its count is zero.
+- Added CI checks for the one-time initialization guard, inline browser-guide JavaScript syntax, Ukrainian/English/Russian translation-key parity, and automatic Ukrainian locale selection.
+- Files changed: `extension/popup.js`, `scripts/validate_source.py`, and this log.
+- Verification status: source correction committed; the next CI run must pass all checks before the Windows installer can be considered build-ready. No browser runtime test has been performed.
+- Prevention rule: auto-select a convenient initial tab only once; never override a user's explicit tab choice during subsequent renders. Validate generated HTML guide scripts and locale key parity as part of source validation.

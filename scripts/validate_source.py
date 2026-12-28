@@ -124,7 +124,7 @@ def main() -> int:
     # UI-012: presentation-only participant tabs, automatic-only Ukrainian locale, and per-browser guides.
     if 'id="blockedTab"' not in popup_html or 'id="clearTab"' not in popup_html:
         print("Participant status tabs are missing.", file=sys.stderr); return 1
-    if "item.mute || item.hide" not in popup_js or "participantView" not in popup_js:
+    if "item.mute || item.hide" not in popup_js or "participantView" not in popup_js or "participantViewInitialized" not in popup_js:
         print("Participant tabs must derive from existing mute/hide state.", file=sys.stderr); return 1
     if "participant-blocked" not in popup_css or "participant-clear" not in popup_css:
         print("Blocked and unblocked rows need separate visual accents.", file=sys.stderr); return 1
@@ -137,6 +137,18 @@ def main() -> int:
     if "navigator.language" not in i18n_js:
         print("Browser-locale language detection is missing.", file=sys.stderr); return 1
     guide = (ROOT / "installer" / "browser-installer-template.html").read_text(encoding="utf-8")
+    guide_script = guide.split("<script>", 1)[1].split("</script>", 1)[0]
+    guide_js_check = subprocess.run(["node", "--check", "-"], input=guide_script, text=True, capture_output=True, cwd=ROOT)
+    if guide_js_check.returncode:
+        print("Browser guide JavaScript syntax error: " + guide_js_check.stderr, file=sys.stderr)
+        return guide_js_check.returncode
+    locale_check = subprocess.run(
+        ["node", "-e", "Object.defineProperty(globalThis,'navigator',{value:{language:'uk-UA'}});require('./extension/i18n.js');const a=Object.keys(WB_TEXT.en).sort().join(',');const b=Object.keys(WB_TEXT.ru).sort().join(',');const c=Object.keys(WB_TEXT.uk).sort().join(',');if(a!==b||b!==c||wbTexts('auto').lang!=='uk'||wbTexts('en').lang!=='en')process.exit(1);"],
+        cwd=ROOT, capture_output=True, text=True
+    )
+    if locale_check.returncode:
+        print("Ukrainian automatic locale selection or translation key parity failed.", file=sys.stderr)
+        return 1
     for browser in ("chrome","edge","brave","opera","vivaldi","yandex","firefox"):
         if f"{browser}:" not in guide:
             print(f"Browser-specific guide is missing: {browser}", file=sys.stderr); return 1

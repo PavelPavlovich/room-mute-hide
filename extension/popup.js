@@ -4,7 +4,7 @@ const $ = id => root.getElementById(id);
 const WHY = { name: 'whyName', screen: 'whyScreen', profiles: 'whyProfiles', masks: 'whyMasks' };
 const KIND = { screen: 'kindScreen', embed: 'kindEmbed' };
 let texts = globalThis.wbTexts('auto');
-let tabId, misses = 0, shown = '', currentSettings = null, roomItems = [], latestState = null, participantView = 'blocked';
+let tabId, misses = 0, shown = '', currentSettings = null, roomItems = [], latestState = null, participantView = 'blocked', participantViewInitialized = false;
 const THEME_ORDER = ['auto','light','dark'];
 function applyTheme(theme) {
   const value = THEME_ORDER.includes(theme) ? theme : 'auto';
@@ -71,7 +71,7 @@ function render(state) {
   roomItems = items;
   const blockedItems = items.filter(item => item.mute || item.hide);
   const clearItems = items.filter(item => !item.mute && !item.hide);
-  if (participantView === 'blocked' && blockedItems.length === 0 && clearItems.length > 0) participantView = 'clear';
+  if (!participantViewInitialized && state && items.length) { if (blockedItems.length === 0 && clearItems.length > 0) participantView = 'clear'; participantViewInitialized = true; }
   $('blockedCount').textContent = blockedItems.length;
   $('clearCount').textContent = clearItems.length;
   $('blockedTab').setAttribute('aria-selected', String(participantView === 'blocked'));
