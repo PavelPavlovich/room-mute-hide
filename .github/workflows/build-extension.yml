@@ -154,6 +154,7 @@ jobs:
           python scripts/prepare_windows_installer.py
 
       - name: Validate PowerShell installer helper syntax
+        # Parser validation is not a substitute for real browser UI automation testing.
         shell: pwsh
         run: |
           $tokens = $null
