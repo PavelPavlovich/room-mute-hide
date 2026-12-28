@@ -1,13 +1,13 @@
 const api = globalThis.wbApi;
 const root = globalThis.wbRoot ?? document;
 const $ = id => root.getElementById(id);
-const WHY = { name: 'whyName', screen: 'whyScreen', profiles: 'whyProfiles', masks: 'masks' };
+const WHY = { name: 'whyName', screen: 'whyScreen', profiles: 'whyProfiles', masks: 'whyMasks' };
 const KIND = { screen: 'kindScreen', embed: 'kindEmbed' };
 let texts = globalThis.wbTexts('auto');
 let tabId, misses = 0, shown = '', currentSettings = null;
 const ask = (id, msg) => Promise.race([
   api.tabs.sendMessage(id, msg).catch(() => null),
-  new Promise(done => setTimeout(done, 1000, null)),
+  new Promise(done => setTimeout(done, 3000, null)),
 ]);
 async function findRoom() {
   const [front] = await api.tabs.query({ active: true, currentWindow: true });
@@ -78,11 +78,12 @@ function renderMasks(){
     const enabled=document.createElement('label');enabled.className='inline';const active=document.createElement('input');active.type='checkbox';active.checked=mask.enabled!==false;
     enabled.append(active,document.createTextNode(texts.profileEnabled));
     const remove=document.createElement('button');remove.type='button';remove.className='link danger';remove.textContent=texts.remove;
-    top.append(name,enabled,remove);
+    const state=document.createElement('span');state.className='hint';state.textContent=(!mask.mute&&!mask.hide)?texts.maskObserve:'';
+    top.append(name,enabled,state,remove);
     const actions=document.createElement('div');actions.className='mask-actions';
     for(const key of ['mute','hide']){const label=document.createElement('label');label.className='inline';const input=document.createElement('input');input.type='checkbox';input.checked=!!mask[key];input.onchange=()=>update(key,input.checked);label.append(input,document.createTextNode(texts[key==='mute'?'maskMute':'maskHide']));actions.append(label);}
     const range=document.createElement('label');range.className='profile-range';const caption=document.createElement('span');caption.textContent=texts.maskThreshold+': '+Math.round((mask.threshold||.84)*100)+'%';const slider=document.createElement('input');slider.type='range';slider.min=65;slider.max=98;slider.value=Math.round((mask.threshold||.84)*100);slider.oninput=()=>caption.textContent=texts.maskThreshold+': '+slider.value+'%';slider.onchange=()=>update('threshold',Number(slider.value)/100);range.append(caption,slider);
-    const update=(key,value)=>{const all=[...(currentSettings.masks||[])];all[index]={...all[index],[key]:value};currentSettings.masks=all;save({masks:all});};
+    const update=(key,value)=>{const all=[...(currentSettings.masks||[])];all[index]={...all[index],[key]:value};currentSettings.masks=all;save({masks:all});state.textContent=(!all[index].mute&&!all[index].hide)?texts.maskObserve:'';};
     name.onchange=()=>update('name',name.value.trim()||texts.masks);active.onchange=()=>update('enabled',active.checked);
     remove.onclick=()=>{const all=currentSettings.masks.filter((_,i)=>i!==index);currentSettings.masks=all;save({masks:all});renderMasks();};
     card.append(top,actions,range);return card;
