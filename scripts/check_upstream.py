@@ -75,11 +75,10 @@ def main() -> None:
             ).stdout
             if diff:
                 lines += [f"### `{path}`", "", "```diff", diff[:7000], "```", ""]
-        if len("\n".join(lines)) > 45000:
-            lines = lines[:]
-            lines += ["", "_Report shortened to keep the review readable. Full changes are available in the upstream commit history._"]
-
-    REPORT.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    report_text = "\n".join(lines) + "\n"
+    if len(report_text) > 45000:
+        report_text = report_text[:44000] + "\n\n_Report shortened. Review upstream commit links for the full diff._\n"
+    REPORT.write_text(report_text, encoding="utf-8")
     has_changes = "true" if commits else "false"
     output = os.environ.get("GITHUB_OUTPUT")
     if output:
