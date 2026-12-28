@@ -35,6 +35,25 @@ def main() -> int:
     for item in manifest.get("content_scripts", []):
         referenced.extend(item.get("js", []))
 
+    popup_html = (ROOT / "extension" / "popup.html").read_text(encoding="utf-8")
+    popup_css = (ROOT / "extension" / "popup.css").read_text(encoding="utf-8")
+    popup_js = (ROOT / "extension" / "popup.js").read_text(encoding="utf-8")
+    i18n_js = (ROOT / "extension" / "i18n.js").read_text(encoding="utf-8")
+    for marker in ('id="maskTarget"', 'id="createMask"', 'class="mask-create-row"'):
+        if marker not in popup_html:
+            print(f"Popup is missing the visible mask creation control: {marker}", file=sys.stderr)
+            return 1
+    if 'input[type="checkbox"]' not in popup_css or 'appearance: none' not in popup_css or '::before' not in popup_css:
+        print("All popup checkboxes must use the shared custom switch component.", file=sys.stderr)
+        return 1
+    if 'target.replaceChildren' not in popup_js or "maskTarget').onchange" not in popup_js:
+        print("The mask participant selector must be populated and wired.", file=sys.stderr)
+        return 1
+    for marker in ("maskTargetLabel:'Participant'", "maskTargetLabel:'Участник'"):
+        if marker not in i18n_js:
+            print(f"Missing mask selector localization: {marker}", file=sys.stderr)
+            return 1
+
     if "mask-engine.js" not in referenced:
         print("The local visual mask engine must be loaded by a content script.", file=sys.stderr)
         return 1
