@@ -14,7 +14,7 @@ OutputBaseFilename=Room-Mute-Hide-Setup
 Compression=lzma2
 SolidCompression=yes
 WizardStyle=modern
-Uninstallable=no
+Uninstallable=yes
 CloseApplications=no
 ArchitecturesInstallIn64BitMode=x64
 
@@ -91,6 +91,8 @@ begin
     Candidate := Local + '\Yandex\YandexBrowser\Application\browser.exe';
     if FileExists(Candidate) then Result := Candidate;
     Candidate := Local + '\YandexBrowser\Application\browser.exe';
+    if (Result = '') and FileExists(Candidate) then Result := Candidate;
+    Candidate := PF + '\Yandex\YandexBrowser\Application\browser.exe';
     if (Result = '') and FileExists(Candidate) then Result := Candidate;
     if Result = '' then
       if RegQueryStringValue(HKCU, 'Software\Microsoft\Windows\CurrentVersion\App Paths\browser.exe', '', Candidate) then Result := Candidate;
