@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Установщик Room Mute &amp; Hide для __BROWSER_NAME__.">
+<title>Room Mute &amp; Hide — __BROWSER_NAME__</title>
+<style>
+:root{color-scheme:light dark;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:#101722;color:#edf3fb}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:22px;background:radial-gradient(ellipse at top,#26364b,#101722 68%)}
+main{width:min(650px,100%);padding:clamp(22px,5vw,36px);background:#1a2636;border:1px solid #3b4b61;border-radius:20px;box-shadow:0 18px 55px #0005}
+.eyebrow{font-size:.75rem;letter-spacing:.14em;font-weight:750;color:#9eb8d7}
+h1{font-size:clamp(1.7rem,5vw,2.4rem);line-height:1.15;margin:.4rem 0 1rem}
+p,li{line-height:1.65;color:#c5d0df}.muted,.foot{color:#9eafc3;font-size:.92rem}
+button,.button{display:inline-flex;align-items:center;justify-content:center;margin:10px 8px 10px 0;padding:14px 20px;border:0;border-radius:11px;background:#a8d5ff;color:#102033;font:inherit;font-weight:750;text-decoration:none;cursor:pointer}
+.secondary{background:#34465d;color:#edf3fb}
+.panel{padding:16px 18px;margin-top:18px;border:1px solid #3b4b61;border-radius:14px;background:#172333}
+.warning{color:#ffd58b}.step{padding-left:1.2rem}.foot a{color:#a8d5ff}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<p class="eyebrow">ROOM MUTE &amp; HIDE · ВЕРСИЯ __VERSION__</p>
+<h1>Установка для __BROWSER_NAME__</h1>
+<p>Этот файл предназначен только для <strong>__BROWSER_NAME__</strong>. Он скачает соответствующую сборку и откроет нужную страницу управления расширениями.</p>
+<div class="panel">
+<p id="status" aria-live="polite">Проверяем последнюю опубликованную версию…</p>
+<a id="download" class="button" href="#" hidden>Скачать и начать установку</a>
+<button id="open" class="button secondary" type="button" hidden>Открыть страницу расширений</button>
+<p id="note" class="muted"></p>
+</div>
+<section id="steps" class="panel" hidden>
+<h2>Завершите установку</h2>
+<ol class="step" id="instructions"><li>__INSTRUCTIONS__</li></ol>
+<p id="firefox-note" class="warning" hidden>Внимание: XPI в текущей сборке не подписан Mozilla. Firefox разрешает загрузить его как временное дополнение; для постоянной установки нужна подписанная версия.</p>
+<p><strong>После установки:</strong> вернитесь в Whereby и обновите открытые вкладки, чтобы расширение начало работать.</p>
+<button id="whereby" class="button secondary" type="button">Открыть Whereby</button>
+</section>
+<p class="foot">Установщик не обходит защиту браузера и не устанавливает расширение без разрешения. <a href="https://github.com/PavelPavlovich/room-mute-hide">Исходный код</a> · <a href="https://github.com/PavelPavlovich/room-mute-hide/releases">Все релизы</a></p>
+</main>
+<script>
+(() => {
+"use strict";
+const TARGET="__BROWSER_KEY__";
+const FILE="__PACKAGE_NAME__";
+const EXTENSIONS_URL="__EXTENSIONS_URL__";
+const API="https://api.github.com/repos/PavelPavlovich/room-mute-hide/releases/latest";
+const $=id=>document.getElementById(id);
+let packageUrl="";
+$("open").addEventListener("click",()=>window.open(EXTENSIONS_URL,"_blank","noopener"));
+$("whereby").addEventListener("click",()=>window.open("https://whereby.com/","_blank","noopener"));
+fetch(API,{headers:{"Accept":"application/vnd.github+json"},cache:"no-store"})
+.then(response=>{if(!response.ok)throw new Error("GitHub вернул HTTP "+response.status);return response.json();})
+.then(release=>{
+ const asset=(release.assets||[]).find(item=>item.name===FILE);
+ if(!asset)throw new Error("В последнем релизе пока нет файла "+FILE);
+ packageUrl=asset.browser_download_url;
+ $("status").textContent="Найдена версия "+(release.tag_name||release.name)+". Можно скачать пакет для __BROWSER_NAME__.";
+ $("download").href=packageUrl;
+ $("download").hidden=false;
+ $("download").addEventListener("click",()=>{$("steps").hidden=false;$("open").hidden=false;});
+ $("note").textContent=TARGET==="firefox"?"XPI не подписан Mozilla; постоянная установка пока недоступна.":"ZIP нужно распаковать перед загрузкой через страницу расширений.";
+ $("firefox-note").hidden=TARGET!=="firefox";
+})
+.catch(error=>{
+ $("status").textContent="Не удалось получить установочный файл: "+error.message;
+ $("note").textContent="Проверьте, опубликован ли релиз. Если релиз ещё не создан, сначала запустите сборку и публикацию в GitHub Actions.";
+});
+})();
+</script>
+</body>
+</html>
