@@ -289,20 +289,20 @@ li.participant-embed{grid-template-columns:minmax(0,1fr) minmax(78px,auto)}
 }
 body{
   width:560px;min-width:340px;max-width:100vw;max-height:min(86vh,56rem);
-  background-color:var(--bg);background-image:none!important;color:var(--text);font-size:16px;line-height:1.5;
+  background-color:var(--bg);background-image:var(--pcb-wallpaper)!important;background-repeat:repeat;background-size:320px 320px;color:var(--text);font-size:16px;line-height:1.5;
 }
 h1{font-size:21px;letter-spacing:-.02em}
 .extension-version{font-size:13px}
-.popup-header{background:var(--surface)}
-section{background:var(--surface)}
-.ginger-hero{background:var(--surface)}
+.popup-header{background:color-mix(in srgb,var(--surface) 94%,transparent)}
+section{background:color-mix(in srgb,var(--surface) 88%,transparent)}
+.ginger-hero{background:color-mix(in srgb,var(--surface) 90%,transparent)}
 .ginger-toggle{background:var(--surface);grid-template-columns:88px minmax(0,1fr) 10px}
 .ginger-art{width:88px;height:88px}.ginger-toggle img{width:84px;height:84px}
 .ginger-copy strong{font-size:20px}.ginger-state{font-size:16px}.ginger-copy small{font-size:14px}
 .room-panel h2{font-size:17px}
 #status,.hint,.inline,.settings-grid label{font-size:15px}
 .name{font-size:16px}.id{font-size:13px}
-.fold-panel details>summary{min-height:52px;font-size:17px;gap:12px;padding:11px 14px}
+.fold-panel details{background:color-mix(in srgb,var(--surface) 91%,transparent)}\n.fold-panel details>summary{min-height:52px;font-size:17px;gap:12px;padding:11px 14px;background:transparent}
 .fold-panel details>summary .tab-icon{width:30px;height:30px;flex-basis:30px;padding:5px;border-radius:9px}
 .tab-icon-color{--icon-accent:var(--icon-amber)}
 .tab-icon-mask{--icon-accent:var(--icon-coral)}
