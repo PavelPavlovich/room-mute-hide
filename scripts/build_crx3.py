@@ -8,7 +8,6 @@ import base64
 import hashlib
 import os
 import struct
-import zipfile
 from pathlib import Path
 
 from cryptography.hazmat.primitives import hashes, serialization
@@ -70,7 +69,7 @@ def main() -> None:
     signature_prefix = (
         b"CRX3 SignedData\0"
         + struct.pack("<I", header_size)
-        + signed_header
+        + signed_data
     )
 
     for target in TARGETS:
