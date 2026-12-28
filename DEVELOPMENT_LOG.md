@@ -988,3 +988,13 @@ Inspect the latest workflow YAML and CRX3 builder after the latest commit, valid
 - No participant mute/hide state-machine or installer PowerShell/Inno Setup source was changed. Before this build, reviewed the current installer helper, Inno Setup script, build workflow, and the complete historical installer/failure headings F-001 through F-018 and INSTALLER-019 through INSTALLER-062, including the recorded prevention rules.
 - Verification status: source regression checks and CI must verify manifest/JavaScript syntax, locale parity, package generation, toolbar state icon assets, Windows PowerShell 5.1 helper startup, Inno Setup compilation, and artifact upload. No real-browser toolbar click or popup rendering is claimed until tested in the target browsers.
 - Prevention rule: never place unrelated general settings inside Language. Keep the toolbar icon's state visual synchronized with the same persisted master switch that controls the extension; provide a separate explicit route to settings when the toolbar click is assigned to toggling.
+
+
+### UI-019 follow-up — align the Windows wizard with toolbar-click toggling
+
+- Source review after the first UI-019 pass found that the Windows helper still instructed users to open the removed toolbar popup to verify the installed version. With the toolbar click now assigned to enable/disable, that instruction would no longer work.
+- Updated the Windows PowerShell wizard to open settings through the extension icon's right-click context menu, and documented the new toolbar icon states and left-click toggle behavior.
+- Added a source regression check rejecting the obsolete popup instruction and requiring the new settings route.
+- The helper's existing UTF-8 BOM was preserved; no other installer behavior, path handling, browser targeting, or automation was changed.
+- Verification status: Windows PowerShell 5.1 startup, Inno Setup compilation, and artifact upload remain part of the full CI gate. No actual Windows runtime test is claimed.
+- Prevention rule: when changing the toolbar action contract, update every installer/help instruction that previously depended on clicking the toolbar icon to open a popup.
