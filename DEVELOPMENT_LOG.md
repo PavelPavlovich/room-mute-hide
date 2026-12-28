@@ -318,3 +318,13 @@ Inspect the latest workflow YAML and CRX3 builder after the latest commit, valid
 - The unsigned fallback remains explicit and does not receive the marker. This preserves the distinction between permanent Mozilla-signed installation and temporary-only unsigned loading.
 - Fix commits: e460978a3a8c682fea072675744f68f24b6c4718 and dcb5dfe63a6c7d495c4890e50ad379eb87d8d045.
 - Verification: rerun CI from the latest branch head. Do not recommend the #137 artifact; Windows EXE compilation failed and no installer artifact was uploaded.
+
+### INSTALLER-025 — replace instruction popup with browser UI Automation helper
+
+- User tested workflow #139 and reported that setup still only showed an instruction popup without presenting the browser's extension controls. Confirmed root cause: the Inno Setup post-install handler launched a management URL and then explicitly displayed a manual instruction MsgBox; no automation was invoked.
+- Added installer/windows/InstallExtension.ps1. For Chromium-family targets (Chrome, Edge, Brave, Opera, Vivaldi, Yandex), it opens the selected browser's extensions manager, locates the Developer mode control through Windows UI Automation, enables it only when off, locates and invokes Load unpacked, waits for the browser's native folder picker, and navigates to the exact prepared extension directory. It reports an explicit error if the expected UI controls are not exposed or found; it does not use fixed screen coordinates or bypass browser confirmation.
+- Updated installer/windows/RoomMuteHide.iss to package and launch the helper after installation instead of showing the old manual-instructions popup for Chromium-family browsers.
+- Firefox remains a separate path: signed XPI installation is not yet automated; its normal Firefox UI and confirmation are still opened with a clear message. Unsigned XPI remains temporary-only.
+- Added a Windows CI PowerShell parser check for the helper before Inno Setup compilation.
+- Important verification boundary: this is the first implementation attempt of UI Automation. A green CI parser/compile check cannot prove the browser accessibility tree, localized labels, native folder dialog, or end-to-end installation work on the user's Windows system. Do not claim runtime success until tested on actual Yandex and other target browsers.
+- Current intended test: user selects Yandex in the installer; helper should open browser://extensions, turn on Developer mode if needed, click Load unpacked, and navigate to {app}\\browsers\\yandex. If UI Automation cannot find a control, it must show a failure reason rather than the old instruction-only success popup.
