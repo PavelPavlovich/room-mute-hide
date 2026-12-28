@@ -208,6 +208,9 @@ def main() -> int:
         print("The closeGaps option must be in general Settings, not inside Language.", file=sys.stderr); return 1
     if 'id="language"' not in popup_html[language_at:]:
         print("The separate Language section is missing its selector.", file=sys.stderr); return 1
+    for marker in ("settings:'Settings'", "settings:'Настройки'", "settings:'Налаштування'"):
+        if marker not in i18n_js:
+            print("The Settings section title must be translated in all locales.", file=sys.stderr); return 1
     if "background-image:none!important" not in popup_css or "--bg:#f1f3f6" not in popup_css or "--bg:#111827" not in popup_css:
         print("Popup must use clean classic light/dark themes without the PCB wallpaper.", file=sys.stderr); return 1
     if "--type-md:clamp(16px" not in popup_css or "width:560px" not in popup_css:
