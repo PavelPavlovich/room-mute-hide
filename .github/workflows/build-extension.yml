@@ -178,7 +178,16 @@ jobs:
         shell: pwsh
         run: |
           $iss = Get-Content "installer/windows/RoomMuteHide.iss" -Raw
-          $section = ($iss -split '(?m)^\\[UninstallDelete\\]\\s*        run: choco install innosetup --no-progress -y
+          $parts = $iss.Split("[UninstallDelete]", 2)
+          if ($parts.Count -lt 2) { throw "Missing [UninstallDelete] section." }
+          $section = $parts[1].Split("[Files]", 2)[0]
+          if (-not $section.Contains('Type: files; Name: "{app}\InstallExtension.log"')) {
+            throw "UninstallDelete must explicitly remove the runtime-created InstallExtension.log."
+          }
+          Write-Host "Uninstall cleanup rule for InstallExtension.log passed."
+
+      - name: Install Inno Setup
+        run: choco install innosetup --no-progress -y
 
       - name: Compile Windows installer
         shell: pwsh

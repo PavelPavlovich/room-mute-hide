@@ -471,3 +471,11 @@ Inspect the latest workflow YAML and CRX3 builder after the latest commit, valid
 - Correction: add an explicit `[UninstallDelete]` rule for `{app}\\InstallExtension.log`. After the registered program files and this runtime log are removed, Inno Setup can remove the now-empty installation directory. The rule is scoped to this one known runtime log and does not recursively delete unrelated user files or data outside the application directory.
 - Add a Windows CI regression check that fails if the explicit uninstall cleanup rule is missing. Inno Setup compilation remains the packaging validation; actual uninstall behavior on Windows must still be confirmed with the new installer.
 - Prevention rule: every file created dynamically inside `{app}` must have an explicit uninstall cleanup rule or a verified cleanup path; review runtime-created files separately from files listed in `[Files]`.
+
+
+### INSTALLER-039 — correct malformed uninstall-cleanup CI step before validation
+
+- Assistant-introduced defect in the INSTALLER-038 workflow edit: the PowerShell section-extraction expression was inserted with a broken line boundary, leaving the following Inno Setup installation command on the same line and making the workflow step invalid.
+- Observable symptom: source review of the committed workflow showed a truncated `$section` assignment and misplaced `run: choco install innosetup` text. This was caught before relying on a CI result; no successful verification is claimed for the malformed workflow.
+- Correction: replace the fragile regex/split expression with explicit string splitting around the literal `[UninstallDelete]` and `[Files]` section headers, preserving the Inno Setup installation step as a separate YAML step.
+- Prevention rule: after editing YAML containing PowerShell regexes or backslashes, re-fetch and inspect the complete resulting step boundaries before accepting or relying on the workflow run.
