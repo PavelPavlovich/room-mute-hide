@@ -479,3 +479,11 @@ Inspect the latest workflow YAML and CRX3 builder after the latest commit, valid
 - Observable symptom: source review of the committed workflow showed a truncated `$section` assignment and misplaced `run: choco install innosetup` text. This was caught before relying on a CI result; no successful verification is claimed for the malformed workflow.
 - Correction: replace the fragile regex/split expression with explicit string splitting around the literal `[UninstallDelete]` and `[Files]` section headers, preserving the Inno Setup installation step as a separate YAML step.
 - Prevention rule: after editing YAML containing PowerShell regexes or backslashes, re-fetch and inspect the complete resulting step boundaries before accepting or relying on the workflow run.
+
+
+### INSTALLER-040 — restore uninstall rule omitted by an incomplete Git tree update
+
+- Assistant-introduced regression while correcting INSTALLER-039: the follow-up Git tree was created from the older base tree and included only the workflow and log, unintentionally dropping the already prepared `RoomMuteHide.iss` uninstall rule from the branch. A re-fetch caught that the workflow check existed while the installer source no longer contained `[UninstallDelete]`.
+- Observable symptom: the current branch's Inno script had no `[UninstallDelete]` section, so the log-removal behavior was not yet implemented despite the workflow regression check.
+- Correction: reapply the explicit `InstallExtension.log` deletion rule on top of the actual current branch tree, preserving the corrected workflow and all existing log entries.
+- Prevention rule: when creating Git trees manually, always use the tree SHA of the current branch head as the base and verify every intended changed path after the commit; never reuse an older base tree for a follow-up commit.
