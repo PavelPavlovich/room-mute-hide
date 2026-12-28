@@ -812,3 +812,13 @@ Inspect the latest workflow YAML and CRX3 builder after the latest commit, valid
 - Files changed: `docs/INSTALL.ru.md`, `docs/INSTALL.en.md`, `installer/browser-installer-template.html`, and this log.
 - Verification status: correction committed; a new CI run must pass source validation before browser package generation and Windows installer compilation can proceed. Run #209 produced no artifacts.
 - Prevention rule: when replacing an installation guide, preserve all existing source-validator requirements and copy/paste fallback steps. Check every browser's internal URL against the address used in the corresponding instruction list.
+
+
+### UI-012 correction — preserve the existing Windows guide regression markers
+
+- CI run [#210](https://github.com/PavelPavlovich/room-mute-hide/actions/runs/52245294806) passed source validation and browser-package generation, but the Windows installer job failed at **Verify warm guide, refresh instruction, and АнтиРыжий state icons**. The Windows job stopped before PowerShell 5.1 startup, Inno Setup compilation, and installer artifact upload.
+- Root cause: the replacement localized HTML guide paraphrased the final refresh step as “return to Whereby and press Ctrl+R”. The existing Windows CI regression gate intentionally requires the explicit phrases “вернитесь на вкладку с комнатой Whereby” and “обновите страницу”; removing them weakened the exact beginner instruction and caused the gate to fail.
+- Correction: restore the exact Russian phrases in the Russian guide text, and provide matching “return to your Whereby room tab and refresh the page” wording in English and Ukrainian.
+- Files changed: `installer/browser-installer-template.html` and this log.
+- Verification status: correction committed; a new CI run must pass the browser-guide regression gate, Windows PowerShell 5.1 helper test, Inno Setup compilation, and artifact upload. Run #210 produced browser-package artifacts only; no Windows setup executable was produced.
+- Prevention rule: preserve the existing Windows CI guide markers when rewriting localized instructions. Before changing the guide, inspect every workflow assertion that consumes its text; keep the exact Russian compatibility wording while translating the surrounding instruction.
