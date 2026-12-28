@@ -36,6 +36,7 @@
       ],
       "js": [
         "settings.js",
+        "mask-engine.js",
         "content.js"
       ],
       "run_at": "document_idle"
