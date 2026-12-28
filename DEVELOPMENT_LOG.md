@@ -66,4 +66,4 @@ This is the durable record of known bad builds, the cause found, and the commit 
 
 - A source review found that the rewritten release-version step would write the literal characters `\\n` to `GITHUB_OUTPUT` instead of ending the output variable with a newline.
 - Status: **fixed before any release was attempted**. The affected workflow revision must not be used for tag-based release publishing.
-- Correction: the follow-up commit `[recorded in the next workflow run]` restores the single newline escape. This is a workflow configuration defect, not an extension-package defect.
+- Correction: commit [e64c033](https://github.com/PavelPavlovich/room-mute-hide/commit/e64c033887eaf78ff6eb78b7a71c6950654bcbf2) restores the single newline escape. This is a workflow configuration defect, not an extension-package defect.
