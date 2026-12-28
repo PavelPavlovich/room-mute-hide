@@ -105,9 +105,9 @@ begin
     if Result = '' then Result := ExistingFile(PF86 + '\Vivaldi\Application\vivaldi.exe');
   end else if Key = 'firefox' then begin
     Result := RegistryAppPath('firefox.exe');
-    if Result = '' then Result := ExistingFile(Local + '\\Mozilla Firefox\\firefox.exe');
-    if Result = '' then Result := ExistingFile(PF + '\\Mozilla Firefox\\firefox.exe');
-    if Result = '' then Result := ExistingFile(PF86 + '\\Mozilla Firefox\\firefox.exe');
+    if Result = '' then Result := ExistingFile(Local + '\Mozilla Firefox\firefox.exe');
+    if Result = '' then Result := ExistingFile(PF + '\Mozilla Firefox\firefox.exe');
+    if Result = '' then Result := ExistingFile(PF86 + '\Mozilla Firefox\firefox.exe');
   end else if Key = 'yandex' then begin
     Result := RegistryAppPath('browser.exe');
     if Result = '' then Result := ExistingFile(Local + '\Yandex\YandexBrowser\Application\browser.exe');
@@ -183,8 +183,8 @@ begin
     end else begin
       SelectedBrowser := BrowserKeys[BrowserPage.SelectedValueIndex];
       SelectedBrowserExe := BrowserPaths[BrowserPage.SelectedValueIndex];
-      ExistingInstall := FileExists(ExpandConstant('{app}\\browsers\\' + SelectedBrowser + '\\manifest.json')) or
-        FileExists(ExpandConstant('{app}\\browsers\\firefox\\room-mute-hide-firefox.xpi'));
+      ExistingInstall := FileExists(ExpandConstant('{app}\browsers\' + SelectedBrowser + '\manifest.json')) or
+        FileExists(ExpandConstant('{app}\browsers\firefox\room-mute-hide-firefox.xpi'));
       if ExistingInstall then
         Result := MsgBox('Обнаружена существующая установка Room Mute & Hide.' + #13#10 +
           'Обновить файлы расширения до версии ' + '{#AppVersion}' + '?', mbConfirmation, MB_YESNO) = IDYES;
@@ -223,7 +223,7 @@ begin
       MsgBox(ActionText + #13#10 + #13#10 +
         'Открыт менеджер дополнений Firefox.' + #13#10 +
         'Нажмите кнопку с шестерёнкой → «Установить дополнение из файла…» и выберите room-mute-hide-firefox.xpi из папки:' + #13#10 +
-        ExpandConstant('{app}\\browsers\\firefox') + #13#10 + #13#10 +
+        ExpandConstant('{app}\browsers\firefox') + #13#10 + #13#10 +
         'Для постоянной установки XPI должен быть подписан Mozilla. Неподписанная сборка не устанавливается как обычное постоянное дополнение.',
         mbInformation, MB_OK);
     end else begin
@@ -231,7 +231,7 @@ begin
         'Открыта страница расширений выбранного браузера.' + #13#10 +
         'Включите «Режим разработчика» и нажмите «Загрузить распакованное расширение» (Load unpacked).' + #13#10 +
         'В окне выбора папки укажите:' + #13#10 +
-        ExpandConstant('{app}\\browsers\\' + SelectedBrowser) + #13#10 + #13#10 +
+        ExpandConstant('{app}\browsers\' + SelectedBrowser) + #13#10 + #13#10 +
         'Установщик больше не открывает рядом отдельное окно Проводника.',
         mbInformation, MB_OK);
     end;
