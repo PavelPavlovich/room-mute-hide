@@ -11,8 +11,8 @@
   let settings = { ...globalThis.WB_DEFAULTS };
   let manual = loadManual();     // id -> { mute?, hide? }, chosen in the popup
   let active = new Map();        // id -> what the popup shows
-  const greens = new Set();      // ids recognised as green screens
-  const hits = new Map();        // id -> green checks in a row
+  const matchedProfiles = new Map(); // participant id -> matching profile IDs
+  const hits = new Map(); // participant/profile -> consecutive checks
   const saved = new Map();       // element or track -> { id, undo }
   const frames = new Map();      // unloaded iframe -> original address
   const style = document.createElement('style');
@@ -39,25 +39,39 @@
     tile.querySelector('[class*="_nameBanner_"],[class*="_displayNameLabel_"]')?.textContent.trim()
     || tile.title || '';
 
-  function greenShare(video) {
-    if (video.readyState < 2 || !video.videoWidth) return null;
-    ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
-    const { data } = ctx.getImageData(0, 0, canvas.width, canvas.height);
-    let green = 0;
-    for (let i = 0; i < data.length; i += 4) {
-      const r = data[i], g = data[i + 1], b = data[i + 2];
-      if (g > 70 && g > r * 1.35 && g > b * 1.35) green++;
-    }
-    return green / (data.length / 4);
+  function rgbToHsv(r, g, b) {
+    r/=255; g/=255; b/=255;
+    const max=Math.max(r,g,b), min=Math.min(r,g,b), d=max-min;
+    let h=0;
+    if(d){if(max===r)h=60*(((g-b)/d)%6);else if(max===g)h=60*((b-r)/d+2);else h=60*((r-g)/d+4);}
+    if(h<0)h+=360;
+    return {h,s:max===0?0:d/max*100,v:max*100};
   }
-
-  function checkGreen(tile, id) {
-    if (greens.has(id) || !(settings.greenMute || settings.greenHide)) return;
-    const shares = [...tile.querySelectorAll('video')].map(greenShare).filter(s => s !== null);
-    if (!shares.length) return;
-    const n = Math.max(...shares) >= settings.greenLevel / 100 ? (hits.get(id) ?? 0) + 1 : 0;
-    hits.set(id, n);
-    if (n >= GREEN_CHECKS) greens.add(id);
+  function profileShare(video, profile) {
+    if(video.readyState<2||!video.videoWidth)return null;
+    ctx.drawImage(video,0,0,canvas.width,canvas.height);
+    const {data}=ctx.getImageData(0,0,canvas.width,canvas.height);
+    const hex=profile.color.slice(1), target=rgbToHsv(parseInt(hex.slice(0,2),16),parseInt(hex.slice(2,4),16),parseInt(hex.slice(4,6),16));
+    let count=0;
+    for(let i=0;i<data.length;i+=4){
+      const hsv=rgbToHsv(data[i],data[i+1],data[i+2]);
+      const hue=Math.min(Math.abs(hsv.h-target.h),360-Math.abs(hsv.h-target.h));
+      if(hue<=profile.tolerance && hsv.s>=profile.saturation && hsv.v>=profile.brightness)count++;
+    }
+    return count/(data.length/4);
+  }
+  function checkProfiles(tile,id) {
+    const active=[];
+    for(const p of settings.profiles||[]){
+      const key=id+':'+p.id;
+      if(!p.enabled){hits.delete(key);continue;}
+      const shares=[...tile.querySelectorAll('video')].map(v=>profileShare(v,p)).filter(v=>v!==null);
+      if(!shares.length)continue;
+      const n=Math.max(...shares)>=p.level/100?(hits.get(key)||0)+1:0;
+      hits.set(key,n);
+      if(n>=GREEN_CHECKS)active.push(p);
+    }
+    matchedProfiles.set(id,active);
   }
 
   // Finds the line of the names list that fits: 'Name' or 'Name = nickname'.
@@ -77,8 +91,13 @@
       Object.assign(auto, { mute: true, hide: true, why: 'name' });
     } else if (settings.screens && isScreen(id)) {
       Object.assign(auto, { mute: true, hide: true, why: 'screen' });
-    } else if (greens.has(id) && (settings.greenMute || settings.greenHide)) {
-      Object.assign(auto, { mute: settings.greenMute, hide: settings.greenHide, why: 'green' });
+    } else {
+      const profiles=matchedProfiles.get(id)||[];
+      if(profiles.length){
+        auto.mute=profiles.some(p=>p.mute);
+        auto.hide=profiles.some(p=>p.hide);
+        auto.why='profiles';
+      }
     }
     return { mute: manual[id]?.mute ?? auto.mute, hide: manual[id]?.hide ?? auto.hide, why: auto.why };
   }
@@ -250,7 +269,7 @@
     for (const tile of document.querySelectorAll(TILE)) {
       const id = tile.dataset.clientid;
       const name = nameOf(tile);
-      if (settings.enabled) checkGreen(tile, id);
+      if (settings.enabled) checkProfiles(tile, id);
       const onList = listed(name);
       const want = settings.enabled ? decide(id, onList) : { mute: false, hide: false, why: '' };
       if (want.mute) { muted.add(id); silence(tile, id); }
@@ -294,7 +313,7 @@
 
   function applySettings(values) {
     // A new level means checking everyone again.
-    if ('greenLevel' in values && values.greenLevel !== settings.greenLevel) { greens.clear(); hits.clear(); }
+    if ('profiles' in values) { matchedProfiles.clear(); hits.clear(); }
     Object.assign(settings, values);
   }
 
@@ -307,7 +326,7 @@
       applySettings(msg.values);
     } else if (msg.type === 'reset') {
       manual = {};
-      greens.clear();
+      matchedProfiles.clear();
       hits.clear();
       saveManual();
     }
