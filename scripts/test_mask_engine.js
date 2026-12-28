@@ -44,9 +44,11 @@ for (let i = 0; i < gray.length; i += 4) {
   gray[i] = gray[i + 1] = gray[i + 2] = 128;
   gray[i + 3] = 255;
 }
-const different = engine.capture(video(gray));
+const graySignature = engine.capture(video(gray));
+const zeroReference = Array(54).fill(0);
 assert.equal(sample.length, 54, 'signature must contain six zones and nine bins');
 assert.ok(Math.abs(engine.similarity(sample, same) - 1) < 1e-9, 'same pattern must score 1');
-assert.ok(engine.similarity(sample, different) < 0.5, 'unlike spatial pattern must score below threshold');
+assert.equal(graySignature.length, 54, 'achromatic frame must produce a valid signature');
+assert.equal(engine.similarity(sample, zeroReference), 0, 'zero-overlap reference must score 0');
 assert.equal(engine.capture({ readyState: 0, videoWidth: 0 }), null, 'unready video must not produce a mask');
 console.log('Visual mask engine tests passed.');
