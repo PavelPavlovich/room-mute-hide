@@ -6,6 +6,13 @@
   const RELEASES_PAGE = `https://github.com/${REPOSITORY}/releases/latest`;
   const ALARM = "room-mute-hide-daily-update-check";
   const CURRENT_VERSION = api.runtime.getManifest().version;
+  const ICONS = {16:{on:"icons/on16.png",off:"icons/off16.png"},48:{on:"icons/on48.png",off:"icons/off48.png"},128:{on:"icons/on128.png",off:"icons/off128.png"}};
+  async function syncActionIcon(enabled) {
+    try { await api.action.setIcon({path:Object.fromEntries(Object.entries(ICONS).map(([size,paths])=>[size,paths[enabled?"on":"off"]]))}); }
+    catch (error) { console.warn("АнтиРыжий: action icon update failed", error); }
+  }
+  api.storage.local.get(["enabled"]).then(value=>syncActionIcon(value.enabled !== false));
+  api.storage.onChanged.addListener((changes, area)=>{if(area==="local" && changes.enabled) syncActionIcon(changes.enabled.newValue !== false);});
   const UPDATE_PAGE = "update.html";
 
   function versionParts(value) {
@@ -73,7 +80,7 @@
       const firstInstall = details.reason === "install";
       notify(
         firstInstall ? "room-mute-hide-installed" : "room-mute-hide-updated",
-        firstInstall ? "Room Mute & Hide установлено" : "Room Mute & Hide обновлено",
+        firstInstall ? "АнтиРыжий установлен" : "АнтиРыжий обновлён",
         firstInstall
           ? "Чтобы расширение заработало в открытых комнатах, перезагрузите вкладки Whereby."
           : "Чтобы изменения заработали в Whereby, перезагрузите открытые вкладки с комнатами.",
