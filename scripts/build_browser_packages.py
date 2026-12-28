@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build browser-specific packages without executing extension source code."""
+"""Build browser-specific extension packages and standalone browser installers."""
 import hashlib
 import json
 import shutil
@@ -9,7 +9,17 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "extension"
 OUT = ROOT / "dist"
+INSTALLER_TEMPLATE = ROOT / "installer" / "browser-installer-template.html"
 CHROMIUM = ("chrome", "edge", "brave", "opera", "vivaldi", "yandex")
+BROWSERS = {
+    "chrome": ("Google Chrome", "chrome://extensions", "Включите «Режим разработчика», нажмите «Загрузить распакованное расширение» и выберите распакованную папку."),
+    "edge": ("Microsoft Edge", "edge://extensions", "Включите «Режим разработчика», нажмите «Загрузить распакованное» и выберите распакованную папку."),
+    "brave": ("Brave", "brave://extensions", "Включите «Режим разработчика», нажмите «Загрузить распакованное» и выберите распакованную папку."),
+    "opera": ("Opera", "opera://extensions", "Включите «Режим разработчика» и загрузите распакованную папку расширения."),
+    "vivaldi": ("Vivaldi", "vivaldi://extensions", "Включите «Режим разработчика» и загрузите распакованную папку расширения."),
+    "yandex": ("Яндекс Браузер", "browser://extensions", "Включите режим разработчика и загрузите распакованную папку расширения."),
+    "firefox": ("Mozilla Firefox", "about:debugging#/runtime/this-firefox", "Нажмите «Загрузить временное дополнение…» и выберите скачанный XPI. Временное дополнение отключится после закрытия Firefox; для постоянной установки нужна подпись Mozilla."),
+}
 
 
 def load_manifest():
@@ -54,13 +64,35 @@ def browser_manifest(target, original):
     return manifest
 
 
+def build_installer(target, version):
+    name, extensions_url, instructions = BROWSERS[target]
+    filename = f"room-mute-hide-{target}." + ("xpi" if target == "firefox" else "zip")
+    html = INSTALLER_TEMPLATE.read_text(encoding="utf-8")
+    replacements = {
+        "__BROWSER_KEY__": target,
+        "__BROWSER_NAME__": name,
+        "__EXTENSIONS_URL__": extensions_url,
+        "__PACKAGE_NAME__": filename,
+        "__INSTRUCTIONS__": instructions,
+        "__VERSION__": version,
+    }
+    for key, value in replacements.items():
+        html = html.replace(key, value)
+    output = OUT / f"Install-Room-Mute-Hide-{target.capitalize()}.html"
+    output.write_text(html, encoding="utf-8")
+    return output
+
+
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
     for old in OUT.iterdir():
         shutil.rmtree(old) if old.is_dir() else old.unlink()
 
     original, source_files = load_manifest(), files_to_package()
+    if not INSTALLER_TEMPLATE.is_file():
+        raise SystemExit("Missing installer/browser-installer-template.html")
     packages = []
+    installers = []
 
     for target in (*CHROMIUM, "firefox"):
         filename = f"room-mute-hide-{target}." + ("xpi" if target == "firefox" else "zip")
@@ -75,31 +107,25 @@ def main():
                 json.dumps(browser_manifest(target, original), ensure_ascii=False, indent=2) + "\n",
             )
         packages.append(output)
-        print(f"Built {filename}: {output.stat().st_size} bytes")
-
-    # Optional universal installer bundle; users may download one browser package instead.
-    installer_dir = ROOT / "installer"
-    installer_zip = OUT / "room-mute-hide-universal-installer.zip"
-    with zipfile.ZipFile(installer_zip, "w", zipfile.ZIP_DEFLATED) as archive:
-        for path in sorted(p for p in installer_dir.rglob("*") if p.is_file() and not p.is_symlink()):
-            archive.write(path, path.relative_to(installer_dir).as_posix())
-    packages.append(installer_zip)
+        installers.append(build_installer(target, original["version"]))
+        print(f"Built {filename} and installer for {target}")
 
     info = {
         "name": original["name"],
         "version": original["version"],
         "manifest_version": 3,
         "packages": [p.name for p in packages],
+        "installers": [p.name for p in installers],
         "available_targets": [*CHROMIUM, "firefox"],
         "notes": {
-            "chromium": "Separate packages and manifest metadata; browser-specific functional testing is still required.",
-            "firefox": "XPI is unsigned in CI; Mozilla signing is required for normal permanent distribution.",
-            "universal_installer": "Optional static HTML installer bundle; browser users may instead download only their browser package.",
+            "chromium": "Browser-specific ZIP packages; unpack and load through the browser extension manager.",
+            "firefox": "XPI is unsigned in CI; temporary loading is possible, permanent distribution requires Mozilla signing.",
+            "installers": "Each standalone HTML installer downloads only its matching browser package and guides the user through browser-approved installation.",
         },
     }
     info_path = OUT / "release-info.json"
     info_path.write_text(json.dumps(info, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    sum_files = [*packages, info_path]
+    sum_files = [*packages, *installers, info_path]
     (OUT / "SHA256SUMS.txt").write_text(
         "".join(
             f"{hashlib.sha256(path.read_bytes()).hexdigest()}  {path.name}\n"
