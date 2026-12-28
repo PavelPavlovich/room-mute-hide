@@ -122,7 +122,9 @@ def main() -> int:
     background = (ROOT / "extension" / "background.js").read_text(encoding="utf-8")
     if "action.onClicked" in background or "contextMenus" in background or "setIcon" in background:
         print("Toolbar icon must not toggle enabled state or use a context-menu workaround.", file=sys.stderr); return 1
-    if "closeGaps" not in popup_html or popup_html.index('class="settings-panel"') > popup_html.index('class="language-panel"'):
+    settings_at = popup_html.find('class="fold-panel settings-panel"')
+    language_at = popup_html.find('class="fold-panel language-panel"')
+    if "closeGaps" not in popup_html or settings_at < 0 or language_at < 0 or settings_at > language_at:
         print("Fill-gaps option must remain in Settings, before Language.", file=sys.stderr); return 1
     if "--bg:#f1f3f6" not in popup_css or '--bg:#171a20' not in popup_css or "--bg:#e9e1d4" in popup_css:
         print("Popup must use the classic neutral light/dark theme palettes.", file=sys.stderr); return 1

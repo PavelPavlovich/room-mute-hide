@@ -1094,3 +1094,13 @@ Inspect the latest workflow YAML and CRX3 builder after the latest commit, valid
 - Correction: removed those contradictory assertions and replaced them with checks requiring `default_popup: popup.html`, no contextMenus permission/handlers, no toolbar click toggle, no dynamic toolbar icon changes, and the actual charcoal theme color `#171a20`.
 - Verification status: validator and this failure record updated together; a new complete CI run is required. Run #248 has no usable artifacts.
 - Prevention rule: when changing a user-facing interaction, search the entire validator suite for legacy assertions and update every conflicting check in the same commit, not only the first matching block.
+
+
+### BUILD-UI020-002 — correct the Settings-section selector in the new regression assertion
+
+- Assistant-introduced CI failure: run #249 (ID 52260572431), commit `6027168a3916bab342d48cec26adde3a4b7e47df`.
+- Observable symptom: source validation raised `ValueError: substring not found` while checking that `closeGaps` appears before Language; packaging was skipped.
+- Exact cause: the newly added assertion searched for `class="settings-panel"`, but the actual semantic section class is `class="fold-panel settings-panel"`. The later UI-019 assertion already used the correct full class.
+- Correction: changed the new assertion to use the exact Settings and Language section class strings and validate their order.
+- Verification status: validator and this chronological failure record updated together; a new complete CI run is required. Run #249 has no usable artifacts.
+- Prevention rule: use the exact class selectors from the current HTML and avoid duplicating a second, weaker selector when an existing canonical section-order check is already present.
