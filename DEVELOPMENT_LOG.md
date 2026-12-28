@@ -280,3 +280,11 @@ Inspect the latest workflow YAML and CRX3 builder after the latest commit, valid
 - Previous failing behavior is retained: run #126 / commit `ffb32fbc9adadd9c37ab0a9172e96f66ea4799f0` opened a normal Yandex window without navigating to the extension manager. Do not treat that artifact as fixed.
 - Fix commit: `5e5d683103ec486a9a5eb9ea06342d76f6758b7a`.
 - Verification status at entry: source change committed and re-fetched; CI/runtime results pending.
+
+
+### INSTALLER-021 — correct Inno Setup preprocessing failure
+
+- Workflow #128 built browser packages successfully but failed compiling the Windows EXE. The compiler reported an unknown preprocessor directive at the wrapped `#13#10` line in the newly added launch-error message.
+- Corrected the Inno Setup source by keeping the preprocessor-sensitive message expression on one line and using a conventional `//` source comment.
+- Fix commit: `43f61dafa984298c688366ea04a8de538b3772fd`.
+- The failure is retained in workflow #128; do not treat its browser-package artifact as a complete installer build. Re-run CI and verify both EXE compilation and artifact upload.
