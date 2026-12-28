@@ -1,31 +1,24 @@
 # Установка
 
-Для каждого браузера есть отдельный HTML-установщик. Скачайте файл именно для своего браузера и откройте двойным щелчком.
+## Windows — автоматический установщик
 
-| Браузер | Установщик |
-|---|---|
-| Chrome | [Install-Room-Mute-Hide-Chrome.html](https://github.com/PavelPavlovich/room-mute-hide/releases/latest/download/Install-Room-Mute-Hide-Chrome.html) |
-| Edge | [Install-Room-Mute-Hide-Edge.html](https://github.com/PavelPavlovich/room-mute-hide/releases/latest/download/Install-Room-Mute-Hide-Edge.html) |
-| Brave | [Install-Room-Mute-Hide-Brave.html](https://github.com/PavelPavlovich/room-mute-hide/releases/latest/download/Install-Room-Mute-Hide-Brave.html) |
-| Opera | [Install-Room-Mute-Hide-Opera.html](https://github.com/PavelPavlovich/room-mute-hide/releases/latest/download/Install-Room-Mute-Hide-Opera.html) |
-| Vivaldi | [Install-Room-Mute-Hide-Vivaldi.html](https://github.com/PavelPavlovich/room-mute-hide/releases/latest/download/Install-Room-Mute-Hide-Vivaldi.html) |
-| Яндекс Браузер | [Install-Room-Mute-Hide-Yandex.html](https://github.com/PavelPavlovich/room-mute-hide/releases/latest/download/Install-Room-Mute-Hide-Yandex.html) |
-| Firefox | [Install-Room-Mute-Hide-Firefox.html](https://github.com/PavelPavlovich/room-mute-hide/releases/latest/download/Install-Room-Mute-Hide-Firefox.html) |
+1. Скачайте [Room-Mute-Hide-Setup.exe](https://github.com/PavelPavlovich/room-mute-hide/releases/latest/download/Room-Mute-Hide-Setup.exe).
+2. Запустите установщик.
+3. Он найдёт поддерживаемые браузеры Chromium и покажет список обнаруженных.
+4. Выберите браузер.
+5. Установщик подготовит файлы расширения, откроет страницу расширений выбранного браузера и папку с файлами.
+6. На странице расширений включите «Режим разработчика».
+7. Нажмите «Загрузить распакованное расширение» и выберите открытую папку `extension`.
 
-## Как работают установщики
+Последний шаг нельзя автоматизировать: браузеры запрещают обычным программам устанавливать распакованные расширения без подтверждения пользователя. Установщик не меняет политики безопасности и не устанавливает расширение скрытно.
 
-1. Установщик проверяет последний опубликованный GitHub Release.
-2. Скачивает только пакет для своего браузера.
-3. Открывает страницу управления расширениями и показывает нужные шаги.
-4. После установки нужно обновить открытые вкладки Whereby.
+Поддерживаются Яндекс Браузер, Chrome, Edge, Brave, Opera и Vivaldi. Установщик устанавливает расширение в один выбранный браузер за запуск. Чтобы установить его в другой обнаруженный браузер, запустите EXE ещё раз.
 
-### Chrome, Edge, Brave, Opera, Vivaldi и Яндекс Браузер
+## Другие способы
 
-Браузеры не устанавливают ZIP простым перетаскиванием. Распакуйте скачанный архив, откройте страницу расширений, включите режим разработчика и загрузите распакованную папку.
+В [последнем GitHub Release](https://github.com/PavelPavlovich/room-mute-hide/releases/latest) также доступны отдельные ZIP-пакеты и HTML-инструкции для каждого браузера.
 
-### Firefox
-
-Установщик открывает `about:debugging` и объясняет загрузку XPI как временного дополнения. Текущий XPI не подписан Mozilla, поэтому для постоянной установки требуется подпись через Mozilla Add-ons.
+Firefox распространяется отдельно в виде XPI без подписи Mozilla. Его можно загрузить временно через `about:debugging`; для обычной постоянной установки нужна подпись Mozilla. Windows EXE пока не устанавливает Firefox.
 
 ## Обновление
 
