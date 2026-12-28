@@ -1,0 +1,8 @@
+:root{color-scheme:light dark;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:#101722;color:#edf3fb}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px;background:radial-gradient(ellipse at top,#26364b,#101722 65%)}
+.card{width:min(620px,100%);padding:32px;background:#1a2636;border:1px solid #3b4b61;border-radius:18px;box-shadow:0 18px 55px #0005}
+.eyebrow{font-size:.75rem;letter-spacing:.14em;font-weight:700;color:#9eb8d7}
+h1{font-size:clamp(1.7rem,5vw,2.4rem);line-height:1.15;margin:.5rem 0 1rem}
+p{line-height:1.65;color:#c5d0df}.button{display:inline-block;margin:12px 0;padding:13px 18px;border:0;border-radius:10px;background:#a8d5ff;color:#102033;font:inherit;font-weight:750;text-decoration:none;cursor:pointer}
+.hint,.footer{font-size:.9rem;color:#9eafc3}.footer{margin-top:28px}.footer a{color:#a8d5ff}
+[hidden]{display:none!important}
