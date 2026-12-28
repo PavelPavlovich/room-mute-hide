@@ -853,3 +853,15 @@ Inspect the latest workflow YAML and CRX3 builder after the latest commit, valid
 - Correction: keep the legacy SVG file intact for compatibility/history, but change the old assertion to verify the asset remains present without requiring it to be the active wallpaper. The new UI-013 assertions separately require both PCB variants and all explicit/automatic theme mappings.
 - Verification status: correction committed; CI must rerun source validation, browser package generation, Windows PowerShell 5.1 checks, installer compilation, and artifact upload. Run #213 stopped before package generation and produced no artifacts.
 - Prevention rule: when replacing a visual asset, update both positive assertions for the new implementation and legacy assertions that encoded the old implementation. Do not remove historical assets merely to satisfy a stale check.
+
+
+### UI-014 — increase section-tab icon saturation and OLED-like luminance
+
+- User requested brighter, richer icons on the popup's expandable section tabs, with the visual impression of a vivid OLED display.
+- Reviewed the current popup HTML/CSS/JavaScript, source validator, and the latest DEVELOPMENT_LOG.md entries before editing. The earlier installer failure records and their prevention rules remain unchanged; this change does not modify installer code or browser automation.
+- Reworked only the five expandable section icons (Color profiles, Visual masks, Automatic settings, Name filters, Language/settings): stronger saturated amber, violet, cyan, coral, and blue gradients; slightly larger icon tiles; crisp borders; restrained colored glow and hover lift. Added separate dark-theme gradient values so the colors remain vivid against the OLED-style dark palette without washing out the line artwork.
+- Kept the PCB wallpaper, participant tabs, labels, accessibility semantics, and all behavior unchanged.
+- Advanced extension version to 1.4.4.
+- Files changed: `extension/popup.css`, `extension/manifest.json`, `scripts/validate_source.py`, and this log.
+- Verification status: source edits committed; CI must verify the five icon palettes, luminous styling, dark-theme treatment, JavaScript/source regressions, browser package generation, Windows PowerShell 5.1 checks, installer compilation, and artifact upload. No actual browser screenshot has been observed; visual rendering still requires browser testing.
+- Prevention rule: use high-chroma icon accents and controlled glow only on icon tiles, not on surrounding text or whole panels. Maintain separate dark-theme values and keep icon meaning, tab labels, and interaction behavior unchanged.
