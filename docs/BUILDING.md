@@ -25,8 +25,8 @@ The executable is written to `dist/Room-Mute-Hide-Setup.exe`.
 Workflow: [Build browser extensions](../.github/workflows/build-extension.yml).
 
 - Runs on pushes to `main`, version tags (`v*`) and manual dispatch.
-- Validates source syntax and manifest references before packaging.
-- Builds browser packages on Ubuntu and the Windows setup executable on Windows.
+- Validates source syntax and manifest references before packaging; the native-distribution branch also runs a disposable-key CRX3 signature self-test.
+- Builds development ZIP/XPI packages on Ubuntu and compiles the legacy unpacked-folder helper on Windows. The legacy helper is not a finished browser installer and is marked DO NOT USE for one-click installation.
 - Artifacts: `room-mute-hide-browser-packages` and `room-mute-hide-windows-installer`.
 - Artifacts are retained for 30 days.
 - A GitHub Release is created when a version tag is pushed or when the manual workflow is started with **Publish a GitHub Release from the current main branch** enabled.
@@ -41,11 +41,11 @@ For each supported browser, the build creates:
 - One browser-specific package (`.zip` for Chromium browsers, `.xpi` for Firefox).
 - One standalone guided HTML installer named `Install-Room-Mute-Hide-<Browser>.html`.
 
-The Windows setup executable detects installed supported Chromium browsers, installs the selected browser's unpacked files to the user's local application folder, then opens the browser extension manager and the folder. The user must confirm **Load unpacked** in the browser. Firefox is not included in the EXE because the CI XPI is unsigned.
+The previous Windows setup executable only copies unpacked files and opens the extension manager. It is not a native installer and must not be presented as one. The native-distribution replacement is being developed separately; see [Browser support](BROWSER_SUPPORT.md).
 
 ## Important limitations
 
-- Chromium still requires a user confirmation to load an unpacked extension.
+- No browser-native installer is release-approved yet. CRX3 signing requires a stable protected key; Chrome/Edge/Opera store-based distribution requires publisher authorization; permanent Firefox installation requires Mozilla signing.
 - Firefox XPI is unsigned in CI. It can be loaded temporarily, but permanent installation requires Mozilla signing.
 - Chromium packages currently share the same runtime source; separate browser-specific functional testing is still required.
 - CI compilation does not prove that the installer detects every custom browser installation path on an individual PC.
