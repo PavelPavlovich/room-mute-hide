@@ -310,3 +310,11 @@ Inspect the latest workflow YAML and CRX3 builder after the latest commit, valid
 - Setup instructions are documented in docs/BUILDING.md.
 - Important prerequisite: the repository owner must configure both AMO secrets. Without them, the pipeline intentionally produces an unsigned fallback; do not claim Firefox is permanently installable.
 - Browser packaging/signing and Windows EXE compilation still require a fresh CI run after these commits. Actual Firefox installation and Windows UI behavior remain untested until a real device test.
+
+### INSTALLER-024 — correct Inno Setup type mismatch in Firefox signature detection
+
+- Workflow #137 passed source validation and browser-package preparation, then failed compiling the Windows EXE at the new LoadStringFromFile call. Inno Setup reported a type mismatch for the string output parameter.
+- Replaced the runtime string read with a presence marker: the preparation script creates firefox-signed.marker only when a Mozilla-signed XPI is available; Inno Setup includes it with skipifsourcedoesntexist and checks FileExists after installation.
+- The unsigned fallback remains explicit and does not receive the marker. This preserves the distinction between permanent Mozilla-signed installation and temporary-only unsigned loading.
+- Fix commits: e460978a3a8c682fea072675744f68f24b6c4718 and dcb5dfe63a6c7d495c4890e50ad379eb87d8d045.
+- Verification: rerun CI from the latest branch head. Do not recommend the #137 artifact; Windows EXE compilation failed and no installer artifact was uploaded.
