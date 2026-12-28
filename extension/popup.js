@@ -1,7 +1,7 @@
 const api = globalThis.wbApi;
 const root = globalThis.wbRoot ?? document;
 const $ = id => root.getElementById(id);
-const WHY = { name: 'whyName', screen: 'whyScreen', profiles: 'whyProfile' };
+const WHY = { name: 'whyName', screen: 'whyScreen', profiles: 'whyProfiles' };
 const KIND = { screen: 'kindScreen', embed: 'kindEmbed' };
 let texts = globalThis.wbTexts('auto');
 let tabId, misses = 0, shown = '', currentSettings = null;
