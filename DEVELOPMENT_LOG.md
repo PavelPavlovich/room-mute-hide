@@ -193,3 +193,12 @@ This is the durable record of known bad builds, the cause found, and the commit 
 - Correction in progress: launch the selected Yandex executable directly with `browser://tune`, include a Yandex CRX3 package in the setup payload, and open the exact folder containing that CRX3 file. The installer will explain the drag-and-drop confirmation step.
 - CI signing behavior: use the protected `CRX_PRIVATE_KEY_PEM_B64` secret when configured. If no stable key is configured, CI generates a temporary test key; such a package is for installation testing only and will have a different extension identity on later builds. Do not treat it as an update-stable release package.
 - Verification required: CI package and EXE build, then actual Yandex Browser installation on Windows. The source change alone does not prove browser acceptance.
+
+
+### F-017 — CRX3 key was generated but not exported to the builder process
+
+- Affected CI run: [#120](https://github.com/PavelPavlovich/room-mute-hide/actions/runs/52215129049), commit `ae01e2e479df3a414de90a1ac45a6c52ff949276`.
+- Status: **DO NOT USE run #120**; CRX3 package creation stopped before browser payload upload and Windows installer compilation.
+- Cause: the workflow generated a temporary signing key and wrote it to `GITHUB_ENV`, which only updates subsequent steps. The CRX3 builder was invoked in the same step and therefore did not receive the generated environment variable.
+- Correction: assign the generated base64 key to the current Python process environment before invoking `scripts/build_crx3.py`, while retaining the `GITHUB_ENV` export for later steps.
+- Verification required: rerun CI; confirm CRX3 build, Yandex payload preparation, and Windows EXE compilation all succeed.
