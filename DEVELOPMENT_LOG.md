@@ -901,3 +901,16 @@ Inspect the latest workflow YAML and CRX3 builder after the latest commit, valid
 - Added source and Windows CI regression assertions for the prominent address, copy control, keyboard sequence, and action labels.
 - Verification status: source edits prepared; CI and package generation are pending. Browser clipboard permission behavior and actual visual rendering still require runtime testing.
 - Prevention rule: never render the one essential URL as a low-contrast inline code fragment. Always pair a visible copy action with Ctrl+L/Ctrl+V/Enter instructions, then label every mouse action explicitly.
+
+
+### UI-016 — replace the PCB popup wallpaper with a restrained mobile-OS interface
+
+- User changed the popup visual direction: remove wallpaper entirely and make the extension window more monotone, drawing visual inspiration from iOS, Android Material You, OriginOS, and ColorOS. Apply coordinated palettes to both light and dark themes; icons may be redrawn in the same visual language.
+- Removed the active PCB wallpaper CSS variables and repeating background image. The popup now uses solid theme surfaces, restrained borders, consistent rounded cards, and a neutral light/dark palette with blue primary actions and green enabled-state controls.
+- Unified all section icons into a single SVG line treatment with consistent dimensions, stroke weight, neutral surface tiles, and a restrained accent on hover. Removed the previous per-section multicolor gradients; preserved the original SVG symbols and all control meanings.
+- Kept the legacy PCB SVG assets in the repository for history/compatibility, but they are no longer referenced by the popup stylesheet.
+- Updated the source validator to reject wallpaper/background-image reintroduction, enforce the new light/dark palette and consistent icon treatment, and expect extension version 1.4.6.
+- Advanced extension version from 1.4.5 to 1.4.6.
+- Files changed: `extension/popup.css`, `extension/manifest.json`, `scripts/validate_source.py`, and this log.
+- Verification status: source changes committed. CI must validate source and JavaScript syntax, build browser packages, run Windows PowerShell 5.1 helper checks, compile the Windows installer, and upload artifacts. No real-browser popup screenshot or interaction test has yet been performed.
+- Prevention rule: keep the extension popup wallpaper-free in both explicit and automatic theme modes; keep light/dark surfaces coordinated and section iconography consistent. Do not remove historical assets solely because they are no longer active; validator assertions must test the intended active styling rather than stale visual history.
