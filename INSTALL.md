@@ -1,6 +1,11 @@
 # Room Mute & Hide for Whereby: how to install
 
-The extension is the `extension` folder. `room-mute-hide.zip` holds the same files, for uploading to extension stores.
+Download the files from the [latest release](https://github.com/vtitushyn/room-mute-hide/releases/latest):
+
+- **Computer:** `room-mute-hide.zip`. Unpack it into a new folder named `extension`. That is the `extension` folder the steps below mention.
+- **Phone:** `room-mute-hide.user.js`.
+
+To upload the extension to a store, use the zip as it is.
 After installing, reload any Whereby page that was already open.
 
 The controls are in English or Russian, following the browser's language. You can change it at the bottom of the controls.
