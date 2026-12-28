@@ -1051,3 +1051,12 @@ Inspect the latest workflow YAML and CRX3 builder after the latest commit, valid
 - Correction: validate the presence of the repeated micro-grid pattern and at least 10 explicit component/via circles, while retaining the minimum IC rectangle and trace checks. The UI-019 checks also parse both SVGs as XML.
 - Verification status: correction committed; a fresh complete CI run is required. Run #242 is failed and has no usable artifacts.
 - Prevention rule: when an SVG uses reusable patterns, validate the pattern definition and its rendered structure rather than counting only repeated literal elements in the source text.
+
+
+### BUILD-UI019-003 — superseded wallpaper validation run canceled during final source commit
+
+- Assistant-introduced cancellation: run #243 (ID 52258744745), commit `ce8dc605ee3074ac63bf9de3109e7264545f0a20`.
+- Observable symptom: the intermediate run was canceled before completion when the subsequent log update created the final PR synchronization run.
+- Exact cause: the validator correction and its chronological failure-log entry were committed separately; the workflow uses `cancel-in-progress: true`, so run #244 superseded run #243.
+- Correction: final run #244 (ID 52258758660, commit `3ee9199f2d3d7b31a15e2582d49a80459dc09a75`) completed successfully after validating the corrected SVG density assertion and XML parsing. Its browser packages and Windows installer artifacts were uploaded and independently inspected.
+- Prevention rule: for a validator correction and its failure record, stage the source and log updates together before starting the final CI run.
