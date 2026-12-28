@@ -195,7 +195,7 @@ def main() -> int:
             print(f"PCB wallpaper must contain chips, traces, and micro-components: {asset}", file=sys.stderr); return 1
     if manifest["version"] != "1.4.8": print("Manifest version must be 1.4.8 for the popup UI update.", file=sys.stderr); return 1
     # UI-017: theme-aware PCB wallpaper and saturated, crisp section icons.
-    if '--pcb-wallpaper: url("pcb-light.svg")' not in popup_css or '--pcb-wallpaper: url("pcb-dark.svg")' not in popup_css:
+    if '--pcb-wallpaper:url("pcb-light.svg")' not in popup_css or '--pcb-wallpaper:url("pcb-dark.svg")' not in popup_css:
         print("Light and dark themes must select their matching PCB wallpaper assets.", file=sys.stderr); return 1
     if "background-image: var(--pcb-wallpaper)" not in popup_css or "background-repeat: repeat" not in popup_css:
         print("Popup must visibly tile the selected PCB wallpaper.", file=sys.stderr); return 1

@@ -966,3 +966,13 @@ Inspect the latest workflow YAML and CRX3 builder after the latest commit, valid
 - Installer pre-build review: current InstallExtension.ps1, RoomMuteHide.iss, build-extension.yml, and all recorded installer regression entries (F-001/F-002/F-006/F-015 and INSTALLER-019 through INSTALLER-062, including Windows PowerShell 5.1 encoding, browser process targeting, folder-picker focus, duplicate action, log handling, selected install path, and version handoff) were reviewed before starting this build. Installer source is intentionally unchanged.
 - Verification status: source validator, JavaScript syntax, locale-key parity, browser-specific package builds, Windows PowerShell 5.1 helper startup, Inno Setup compile, and artifact upload must pass in CI. CSS grid/wrapping rules are source-checked; actual visual no-overlap confirmation still requires opening the rebuilt popup in real Chromium and Firefox browser windows at normal and narrow widths. No real-browser rendering is claimed before that test.
 - Prevention rule: never add a third participant action when the same feature already has its own section. Preserve the gap-filling setting. For every popup control, verify all locale strings, accessible labels, responsive font sizes, and minimum-width wrapping; keep the PCB wallpaper visible through translucent surfaces in both themes.
+
+
+### BUILD-UI018-001 — correct the wallpaper validator after compacting CSS variables
+
+- Assistant-introduced CI failure in workflow run #227 (run ID 52255472702), commit a4f6e10230e913ca0c954ad4b48b6b265dd1b506.
+- Observable symptom: the first source-validation job stopped with "Light and dark themes must select their matching PCB wallpaper assets." No browser packages or Windows installer were built or uploaded.
+- Exact cause: the UI-018 CSS theme block was compacted to `--pcb-wallpaper:url(...)`, while the existing UI-017 source validator searched for the old whitespace form `--pcb-wallpaper: url(...)`. The light/dark theme variables and referenced assets were present; this was a stale exact-string test, not a missing wallpaper.
+- Correction: update the validator to match the actual compact CSS token for both `pcb-light.svg` and `pcb-dark.svg`. Keep the regression test checking both themes and the active body background.
+- Verification status: correction committed; a fresh complete CI run is required. Run #227 remains failed and is not treated as a build.
+- Prevention rule: when changing CSS formatting, update source assertions to validate the actual canonical token or parse the declaration rather than relying on obsolete whitespace. Never claim an artifact from a workflow that failed before package generation.
