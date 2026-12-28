@@ -976,3 +976,15 @@ Inspect the latest workflow YAML and CRX3 builder after the latest commit, valid
 - Correction: update the validator to match the actual compact CSS token for both `pcb-light.svg` and `pcb-dark.svg`. Keep the regression test checking both themes and the active body background.
 - Verification status: correction committed; a fresh complete CI run is required. Run #227 remains failed and is not treated as a build.
 - Prevention rule: when changing CSS formatting, update source assertions to validate the actual canonical token or parse the declaration rather than relying on obsolete whitespace. Never claim an artifact from a workflow that failed before package generation.
+
+
+### UI-019 — enlarge popup typography, restore classic themes, separate settings, and make the toolbar icon a switch
+
+- User reported that the 1.4.8 popup text was too small to read comfortably from a distance and that the gap-filling option had been incorrectly placed inside the Language section.
+- Moved `closeGaps` into a dedicated general **Settings** section; the **Language** section now contains only the language selector. The stored setting and its default (`true`) are unchanged.
+- Increased popup width and typography across headings, participant names/actions, labels, form controls, and help text. Kept responsive wrapping for narrow browser windows.
+- Replaced the bronze/teal palette with conventional high-contrast light (white/light gray, graphite text, blue actions) and dark (charcoal/slate, near-white text, blue actions) themes. Removed the active PCB wallpaper from the popup while retaining its source assets in the repository. Section icons now use distinct saturated app-style colors on rounded icon tiles.
+- The toolbar icon now toggles the extension's master `enabled` setting when clicked. The active colored icon carries a red prohibition/stop mark; the inactive icon remains monochrome without the mark. The Windows installer icon uses the same active artwork. A right-click action context menu opens the full settings page in a tab because the toolbar click is reserved for the on/off switch.
+- No participant mute/hide state-machine or installer PowerShell/Inno Setup source was changed. Before this build, reviewed the current installer helper, Inno Setup script, build workflow, and the complete historical installer/failure headings F-001 through F-018 and INSTALLER-019 through INSTALLER-062, including the recorded prevention rules.
+- Verification status: source regression checks and CI must verify manifest/JavaScript syntax, locale parity, package generation, toolbar state icon assets, Windows PowerShell 5.1 helper startup, Inno Setup compilation, and artifact upload. No real-browser toolbar click or popup rendering is claimed until tested in the target browsers.
+- Prevention rule: never place unrelated general settings inside Language. Keep the toolbar icon's state visual synchronized with the same persisted master switch that controls the extension; provide a separate explicit route to settings when the toolbar click is assigned to toggling.
