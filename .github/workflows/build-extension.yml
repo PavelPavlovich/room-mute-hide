@@ -64,6 +64,40 @@ jobs:
       - name: Build browser-specific packages
         run: python scripts/build_browser_packages.py
 
+      - name: Set up Node.js for Mozilla signing
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Sign Firefox package with Mozilla (unlisted)
+        env:
+          AMO_JWT_ISSUER: ${{ secrets.AMO_JWT_ISSUER }}
+          AMO_JWT_SECRET: ${{ secrets.AMO_JWT_SECRET }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ -z "${AMO_JWT_ISSUER}" || -z "${AMO_JWT_SECRET}" ]]; then
+            echo "Mozilla signing skipped: configure AMO_JWT_ISSUER and AMO_JWT_SECRET repository Actions secrets."
+            exit 0
+          fi
+          npm install --global web-ext@10
+          web-ext sign \
+            --channel=unlisted \
+            --source-dir dist/firefox-source \
+            --artifacts-dir dist/firefox-signed \
+            --api-key "${AMO_JWT_ISSUER}" \
+            --api-secret "${AMO_JWT_SECRET}"
+          python - <<'PY'
+          import shutil
+          from pathlib import Path
+          artifacts = sorted(Path("dist/firefox-signed").glob("*.xpi"))
+          if len(artifacts) != 1:
+              raise SystemExit(f"Expected exactly one Mozilla-signed XPI, found {len(artifacts)}")
+          target = Path("dist/room-mute-hide-firefox-signed.xpi")
+          shutil.copy2(artifacts[0], target)
+          print(f"Mozilla-signed unlisted XPI ready: {target}")
+          PY
+
       - name: Install CRX3 test dependency
         run: python -m pip install "cryptography>=42,<47"
 
