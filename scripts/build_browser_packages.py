@@ -56,7 +56,7 @@ def main():
                 rel = path.relative_to(SOURCE)
                 if rel.as_posix() != "manifest.json":
                     archive.write(path, rel.as_posix())
-            archive.writestr("manifest.json", json.dumps(browser_manifest(target, original), ensure_ascii=False, indent=2) + "\\n")
+            archive.writestr("manifest.json", json.dumps(browser_manifest(target, original), ensure_ascii=False, indent=2) + "\n")
         packages.append(output)
         print(f"Built {filename}: {output.stat().st_size} bytes")
     info = {
@@ -71,10 +71,10 @@ def main():
         }
     }
     info_path = OUT / "release-info.json"
-    info_path.write_text(json.dumps(info, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+    info_path.write_text(json.dumps(info, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     sum_files = [*packages, info_path]
     (OUT / "SHA256SUMS.txt").write_text("".join(
-        f"{hashlib.sha256(p.read_bytes()).hexdigest()}  {p.name}\\n" for p in sorted(sum_files)
+        f"{hashlib.sha256(p.read_bytes()).hexdigest()}  {p.name}\n" for p in sorted(sum_files)
     ), encoding="utf-8")
     print(json.dumps(info, ensure_ascii=False, indent=2))
 
