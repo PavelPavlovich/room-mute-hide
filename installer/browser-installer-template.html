@@ -48,9 +48,11 @@ const FILE="__PACKAGE_NAME__";
 const EXTENSIONS_URL="__EXTENSIONS_URL__";
 const API="https://api.github.com/repos/PavelPavlovich/room-mute-hide/releases/latest";
 const $=id=>document.getElementById(id);
+const guideSteps=TARGET==="firefox"?["Откройте Firefox. Если он уже открыт, оставьте его открытым.","Нажмите «Скопировать адрес страницы».","Нажмите Ctrl+L, затем Ctrl+V и Enter.","Нажмите «Загрузить временное дополнение…» и выберите скачанный XPI-файл.","Вернитесь на вкладку Whereby и нажмите Ctrl+R."]:["Откройте выбранный браузер. Если он уже открыт, оставьте его открытым.","Нажмите «Скопировать адрес страницы».","В браузере нажмите Ctrl+L, затем Ctrl+V и Enter.","Включите «Режим разработчика».","Нажмите «Загрузить распакованное расширение» и выберите папку, где лежит manifest.json.","Вернитесь на вкладку Whereby и нажмите Ctrl+R."];
+$("instructions").replaceChildren(...guideSteps.map(value=>{const item=document.createElement("li");item.textContent=value;return item;}));
 let packageUrl="";
 $("copy-url").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(EXTENSIONS_URL);$("copy-url").textContent="Адрес скопирован";}catch{$("note").textContent="Не удалось скопировать. Выделите адрес выше и скопируйте его вручную.";}});
-$("whereby").addEventListener("click",()=>window.open("https://whereby.com/","_blank","noopener"));
+$("whereby").addEventListener("click",()=>window.location.assign("https://whereby.com/"));
 fetch(API,{headers:{"Accept":"application/vnd.github+json"},cache:"no-store"})
 .then(response=>{if(!response.ok)throw new Error("GitHub вернул HTTP "+response.status);return response.json();})
 .then(release=>{
@@ -60,7 +62,7 @@ fetch(API,{headers:{"Accept":"application/vnd.github+json"},cache:"no-store"})
  $("status").textContent="Найдена версия "+(release.tag_name||release.name)+". Можно скачать пакет для __BROWSER_NAME__.";
  $("download").href=packageUrl;
  $("download").hidden=false;
- $("download").addEventListener("click",()=>{$("steps").hidden=false;$("copy-url").hidden=TARGET==="firefox";$("browser-step").hidden=TARGET==="firefox";$("url-line").hidden=TARGET==="firefox";});
+ $("download").addEventListener("click",()=>{$("steps").hidden=false;$("copy-url").hidden=false;$("browser-step").hidden=false;$("url-line").hidden=false;});
  $("note").textContent=TARGET==="firefox"?"XPI не подписан Mozilla; постоянная установка пока недоступна.":"ZIP нужно распаковать перед загрузкой через страницу расширений.";
  if(TARGET!=="firefox"){$("folder-note").hidden=false;$("folder-note").textContent="При выборе «Загрузить распакованное расширение» укажите именно ту папку, куда вы распаковали ZIP. В ней должен находиться manifest.json. Путь зависит от выбранного вами места распаковки; не выбирайте архив ZIP или вложенную папку с исходниками.";}
  $("firefox-note").hidden=TARGET!=="firefox";
