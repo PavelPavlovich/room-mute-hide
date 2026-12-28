@@ -112,7 +112,7 @@ try {
  $heading.Font=New-Object Drawing.Font('Segoe UI',16,[Drawing.FontStyle]::Bold);$heading.ForeColor=[Drawing.Color]::FromArgb(61,45,34);$form.Controls.Add($heading)
  $picture=New-Object Windows.Forms.Panel
  $picture.Location=New-Object Drawing.Point($contentX,226);$picture.Size=New-Object Drawing.Size(650,245)
- $picture.BackColor=[Drawing.Color]::White;$picture.BorderStyle=[Windows.Forms.BorderStyle]::FixedSingle;$form.Controls.Add($picture)
+ $picture.BackColor=[Drawing.Color]::FromArgb(252,247,240);$picture.BorderStyle=[Windows.Forms.BorderStyle]::FixedSingle;$form.Controls.Add($picture)
  $body=New-Object Windows.Forms.TextBox
  $body.Location=New-Object Drawing.Point($contentX,488);$body.Size=New-Object Drawing.Size(650,91)
  $body.Multiline=$true;$body.ReadOnly=$true;$body.BorderStyle=[Windows.Forms.BorderStyle]::None
@@ -140,7 +140,7 @@ try {
   param($sender,$e)
   $g=$e.Graphics;$g.SmoothingMode=[Drawing.Drawing2D.SmoothingMode]::AntiAlias
   $g.Clear([Drawing.Color]::FromArgb(245,237,226))
-  $white=[Drawing.SolidBrush]::new([Drawing.Color]::White);$navy=[Drawing.SolidBrush]::new([Drawing.Color]::FromArgb(69,51,39))
+  $white=[Drawing.SolidBrush]::new([Drawing.Color]::FromArgb(252,247,240));$navy=[Drawing.SolidBrush]::new([Drawing.Color]::FromArgb(69,51,39))
   $muted=[Drawing.SolidBrush]::new([Drawing.Color]::FromArgb(132,110,91));$blue=[Drawing.SolidBrush]::new([Drawing.Color]::FromArgb(190,108,58))
   $pale=[Drawing.SolidBrush]::new([Drawing.Color]::FromArgb(246,226,204));$green=[Drawing.SolidBrush]::new([Drawing.Color]::FromArgb(174,119,65))
   $line=[Drawing.Pen]::new([Drawing.Color]::FromArgb(226,211,194),1)
