@@ -99,11 +99,18 @@
   async function createMask(message){
     const tile=document.querySelector(`${TILE}[data-clientid="${CSS.escape(message.id)}"]`);
     const video=tile?.querySelector('video');
-    const signature=globalThis.WB_MASK_ENGINE?.capture(video);
-    if(!signature)return {ok:false,error:'no-frame'};
+    if(!video)return {ok:false,error:'no-frame'};
+    const samples=[];
+    for(let i=0;i<3;i++){
+      const signature=globalThis.WB_MASK_ENGINE?.capture(video);
+      if(signature)samples.push(signature);
+      if(i<2)await new Promise(resolve=>setTimeout(resolve,180));
+    }
+    if(!samples.length)return {ok:false,error:'no-frame'};
+    const signature=samples[0].map((_,index)=>samples.reduce((sum,sample)=>sum+sample[index],0)/samples.length);
     const masks=[...(settings.masks||[])];
     const name=String(message.name||nameOf(tile)||'Visual mask').trim().slice(0,40)||'Visual mask';
-    masks.push({id:`mask-${Date.now()}`,name,signature,threshold:0.84,enabled:true,mute:false,hide:false});
+    masks.push({id:`mask-${Date.now()}`,name,signature,threshold:0.84,enabled:true,mute:false,hide:false,sampleFrames:samples.length});
     await api.storage.local.set({masks});
     applySettings({masks});
     return {ok:true,name};
