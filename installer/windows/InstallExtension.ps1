@@ -127,11 +127,15 @@ function Invoke-UIElement {
 }
 
 function Get-BrowserWindow {
-    param([string]$ProcessName, [int]$TimeoutSeconds = 30)
+    param([string[]]$ProcessNames, [int]$TimeoutSeconds = 30)
 
     $deadline = (Get-Date).AddSeconds($TimeoutSeconds)
     while ((Get-Date) -lt $deadline) {
-        $processes = @(Get-Process -Name $ProcessName -ErrorAction SilentlyContinue)
+        $processes = @(
+            foreach ($name in $ProcessNames) {
+                Get-Process -Name $name -ErrorAction SilentlyContinue
+            }
+        ) | Sort-Object Id -Unique
         $processIds = @($processes | ForEach-Object { [uint32]$_.Id })
 
         $foreground = [RoomMuteHideWindowApi]::GetForegroundWindow()
@@ -178,13 +182,18 @@ function Focus-BrowserWindow {
         [void][RoomMuteHideWindowApi]::SetForegroundWindow($Window.Handle)
         Start-Sleep -Milliseconds 500
     }
+
+    $foreground = [RoomMuteHideWindowApi]::GetForegroundWindow()
+    if ($foreground -ne $Window.Handle) {
+        throw 'Не удалось перевести выбранное окно браузера на передний план. Ввод с клавиатуры остановлен, чтобы не отправить команды в другое приложение.'
+    }
 }
 
 function Find-FolderPicker {
     param([int]$TimeoutSeconds = 20)
 
     $deadline = (Get-Date).AddSeconds($TimeoutSeconds)
-    $titlePattern = '(?i)select.*(folder|directory)|browse for folder|выберите папку|выбор папки|выбор каталога|папка расширения'
+    $titlePattern = '(?i)(select|choose|browse).*(folder|directory|extension)|folder.*(select|browse)|browse for folder|выберите.*(папк|каталог)|выбор.*(папк|каталог)|папка расширения'
 
     while ((Get-Date) -lt $deadline) {
         $windows = [System.Windows.Automation.AutomationElement]::RootElement.FindAll(
@@ -204,7 +213,19 @@ function Find-FolderPicker {
         Start-Sleep -Milliseconds 300
     }
 
-    throw 'Браузер открыл нераспознанный или не открыл системный диалог выбора папки.'
+    $topWindows = [System.Windows.Automation.AutomationElement]::RootElement.FindAll(
+        [System.Windows.Automation.TreeScope]::Children,
+        [System.Windows.Automation.Condition]::TrueCondition
+    )
+    $names = @()
+    foreach ($candidate in $topWindows) {
+        try {
+            $names += ("'{0}' (class={1}, pid={2})" -f $candidate.Current.Name, $candidate.Current.ClassName, $candidate.Current.ProcessId)
+        }
+        catch {}
+    }
+    Write-InstallLog ("Окна верхнего уровня при поиске диалога: " + ($names -join '; '))
+    throw 'Не удалось распознать системный диалог выбора папки. Список доступных окон записан в журнал.'
 }
 
 try {
@@ -231,15 +252,30 @@ try {
         yandex  = 'browser://extensions/'
     }
     $extensionsUrl = $urls[$Browser]
-    $processName = [IO.Path]::GetFileNameWithoutExtension($BrowserExe)
+    $processNames = switch ($Browser) {
+        'chrome'  { @('chrome') }
+        'edge'    { @('msedge') }
+        'brave'   { @('brave') }
+        'opera'   { @('opera', 'launcher') }
+        'vivaldi' { @('vivaldi') }
+        'yandex'  { @('browser') }
+    }
+    if (-not $processNames -or $processNames.Count -eq 0) {
+        throw "Не задано имя процесса для браузера '$Browser'."
+    }
+    $manifest = Get-Content -LiteralPath $manifestPath -Raw | ConvertFrom-Json
+    $extensionDisplayName = [string]$manifest.name
+    if ([string]::IsNullOrWhiteSpace($extensionDisplayName)) {
+        throw "В manifest.json отсутствует имя расширения: $manifestPath"
+    }
 
-    Write-InstallLog "Проверки пройдены; запускаю браузер: $BrowserExe -> $extensionsUrl"
+    Write-InstallLog "Проверки пройдены; процессы браузера: $($processNames -join ', '); запускаю: $BrowserExe -> $extensionsUrl"
     # First ask the selected browser to open a fresh window at its extension manager.
     # A Chromium single-instance process may forward this request to an already-running
     # browser and exit, so the process returned by Start-Process is not used as the window.
     Start-Process -FilePath $BrowserExe -ArgumentList @('--new-window', $extensionsUrl) | Out-Null
 
-    $window = Get-BrowserWindow -ProcessName $processName
+    $window = Get-BrowserWindow -ProcessNames $processNames
     Write-InstallLog "Окно браузера найдено; HWND=$($window.Handle); PID=$($window.ProcessId)"
     Focus-BrowserWindow -Window $window
 
@@ -252,7 +288,7 @@ try {
     Start-Sleep -Seconds 4
     Write-InstallLog "Переход на страницу расширений выполнен: $extensionsUrl"
 
-    $window = Get-BrowserWindow -ProcessName $processName
+    $window = Get-BrowserWindow -ProcessNames $processNames
     Focus-BrowserWindow -Window $window
     $root = [System.Windows.Automation.AutomationElement]::FromHandle($window.Handle)
 
@@ -349,9 +385,24 @@ try {
     # Leave the browser visible on its extensions page; do not replace the requested
     # browser workflow with a success/instruction popup.
     Start-Sleep -Seconds 3
-    $window = Get-BrowserWindow -ProcessName $processName
+    $window = Get-BrowserWindow -ProcessNames $processNames
     Focus-BrowserWindow -Window $window
-    Write-InstallLog 'SUCCESS: сценарий помощника завершён.'
+
+    # A closed folder picker is not proof of installation. Confirm that the browser
+    # actually exposes the extension card before reporting success.
+    $installed = $false
+    $verifyDeadline = (Get-Date).AddSeconds(25)
+    while ((Get-Date) -lt $verifyDeadline -and -not $installed) {
+        $root = [System.Windows.Automation.AutomationElement]::FromHandle($window.Handle)
+        $card = Find-NamedElement -Root $root -Names @($extensionDisplayName, 'Room Mute & Hide')
+        if ($card) { $installed = $true; break }
+        Start-Sleep -Milliseconds 500
+    }
+    if (-not $installed) {
+        throw "Папка была выбрана, но карточка расширения '$extensionDisplayName' не появилась на странице браузера. Установка не подтверждена."
+    }
+
+    Write-InstallLog "SUCCESS: браузер показал карточку расширения '$extensionDisplayName'; сценарий завершён."
     exit 0
 }
 catch {
